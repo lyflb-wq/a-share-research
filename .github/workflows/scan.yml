@@ -30,6 +30,13 @@ jobs:
           restore-keys: |
             a-share-market-cache-${{ runner.os }}-
           save-always: true
+      - name: Restore free DuckDB historical warehouse
+        uses: actions/cache/restore@v4
+        with:
+          path: data/history_db
+          key: a-share-history-db-scan-${{ github.run_id }}
+          restore-keys: |
+            a-share-history-db-${{ runner.os }}-
       - run: pip install -r requirements.txt
       - name: Run candidate scanner
         run: python src/scanner.py
