@@ -40,24 +40,38 @@ def fetch_spot():
     import akshare as ak
     errors=[]
     for name, fn in [
+        ("Tencent", lambda: ak.stock_zh_a_spot_tx()),
         ("Eastmoney", lambda: ak.stock_zh_a_spot_em()),
         ("Sina", lambda: ak.stock_zh_a_spot_sina()),
     ]:
         try:
-            df=fn()
-            if df is None or df.empty:
+            raw=fn()
+            if raw is None or raw.empty:
                 raise RuntimeError("empty quote snapshot")
-            if "代码" not in df.columns:
-                df=df.rename(columns={"code":"代码","name":"名称","changepercent":"涨跌幅",
-                                      "amount":"成交额","trade":"最新价","symbol":"代码"})
+            df=raw.copy()
+            estimated=False
+            if name=="Tencent" and {"code","name","zdf","hsl","ltsz"}.issubset(df.columns):
+                df["代码"]=df["code"].astype(str)
+                df["名称"]=df["name"].astype(str)
+                df["涨跌幅"]=pd.to_numeric(df["zdf"],errors="coerce")
+                df["成交额"]=pd.to_numeric(df["hsl"],errors="coerce")/100.0*pd.to_numeric(df["ltsz"],errors="coerce")*100_000_000
+                price_col=next((c for c in ("trade","price","最新价") if c in df.columns),None)
+                if price_col:
+                    df["最新价"]=pd.to_numeric(df[price_col],errors="coerce")
+                estimated=True
+            else:
+                if "代码" not in df.columns:
+                    df=df.rename(columns={"code":"代码","name":"名称","changepercent":"涨跌幅",
+                                          "amount":"成交额","trade":"最新价","symbol":"代码"})
             required={"代码","名称","涨跌幅","成交额","最新价"}
             if not required.issubset(df.columns):
                 raise RuntimeError("quote fields missing: "+",".join(df.columns[:12]))
-            df=df.copy()
             df["代码"]=df["代码"].astype(str).str.replace(r"^(sh|sz|bj)","",regex=True).str.zfill(6)
             for c in ("涨跌幅","成交额","最新价"):
                 df[c]=pd.to_numeric(df[c],errors="coerce")
-            logging.info("Intraday snapshot source=%s rows=%d",name,len(df))
+            df.attrs["source"]=name
+            df.attrs["amount_estimated"]=estimated
+            logging.info("Intraday snapshot source=%s rows=%d amount_estimated=%s",name,len(df),estimated)
             return df
         except Exception as e:
             errors.append(name+": "+str(e)[:180])
@@ -78,6 +92,8 @@ def main():
             old.unlink()
     day=now.strftime("%Y%m%d")
     current=fetch_spot()
+    source=current.attrs.get("source","未知")
+    amount_estimated=bool(current.attrs.get("amount_estimated",False))
     current=current[current["代码"].str.startswith(tuple(CFG["mainboard_prefixes"]))]
     current=current[~current["名称"].astype(str).str.upper().apply(
         lambda n:any(k in n for k in CFG["exclude_name_keywords"]))]
@@ -122,8 +138,9 @@ def main():
                      "amount":safe(r["成交额"]),"amount_delta":safe(r["amount_delta"]),
                      "signal":str(r["signal"])})
     payload={"status":"ok","updated_at":now.isoformat(timespec="seconds"),
+             "source":source,"amount_estimated":amount_estimated,
              "comparison_available":previous is not None,
-             "note":"盘中异动观察，不是买入信号；成交额为当日累计值，短时增量为两次快照之差。",
+             "note":"盘中异动观察，不是买入信号；成交额为当日累计值，短时增量为两次快照之差。"+("成交额由换手率与流通市值估算，增量仅作近似观察。" if amount_estimated else ""),
              "count":len(rows),"candidates":rows}
     OUT.parent.mkdir(parents=True,exist_ok=True)
     OUT.write_text(json.dumps(payload,ensure_ascii=False,allow_nan=False),encoding="utf-8")
