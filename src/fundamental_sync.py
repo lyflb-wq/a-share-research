@@ -135,6 +135,29 @@ def latest_report_row(records: list[dict[str, Any]], statement: str, report_date
     rows.sort(key=lambda r: str(r.get("NOTICE_DATE") or r.get("公告日期") or ""), reverse=True)
     return rows[0]
 
+def build_history(raw: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Preserve up to 12 common reporting periods; do not convert cumulative YTD values."""
+    dates = sorted({str(r.get("REPORT_DATE") or r.get("报告期") or "")[:10] for r in raw
+                    if str(r.get("REPORT_DATE") or r.get("报告期") or "")[:10]})
+    history = []
+    for report_date in dates[-12:]:
+        period = {"report_date": report_date, "statements": {}}
+        for statement, fields in METRICS.items():
+            row = latest_report_row(raw, statement, report_date)
+            if row is None:
+                period["statements"][statement] = {"status": "missing", "metrics": {}}
+                continue
+            metrics = {}
+            for metric, aliases in fields.items():
+                value, original = first_value(row, aliases)
+                metrics[metric] = {"raw_value": value, "provider_field": original,
+                                   "verification_status": "vendor_single_source" if value is not None else "unknown"}
+            period["statements"][statement] = {
+                "status": "available", "published_at": str(row.get("NOTICE_DATE") or row.get("公告日期") or "")[:10] or None,
+                "metrics": metrics}
+        history.append(period)
+    return history
+
 def build_company_evidence(code: str, name: str, raw: list[dict[str, Any]],
                            official: dict[str, Any], collected_at: str) -> dict[str, Any]:
     report_dates = sorted({str(r.get("REPORT_DATE") or "")[:10] for r in raw
