@@ -76,7 +76,8 @@ def build_pack(data: dict[str, Any]) -> dict[str, Any]:
                 "Do not issue buy/sell orders or modify scanner scores."),
         },
     }
-    canonical = json.dumps(pack, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    fingerprint_payload = {key: value for key, value in pack.items() if key != "generated_at"}
+    canonical = json.dumps(fingerprint_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     pack["evidence_fingerprint"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
     return pack
 
