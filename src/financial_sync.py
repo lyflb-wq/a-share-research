@@ -47,6 +47,18 @@ def main() -> int:
         """, [str(args.code).zfill(6)]).fetchall()
     finally:
         con.close()
+    rejection_reasons: dict[str, int] = {}
+    for item in rejected:
+        reason = str(item.get("reason", "unknown"))
+        rejection_reasons[reason] = rejection_reasons.get(reason, 0) + 1
+
+    statement_counts: dict[str, int] = {}
+    for item in normalized:
+        key = item["statement_type"]
+        statement_counts[key] = statement_counts.get(key, 0) + 1
+
+    # Expose provider field names without flattening or silently remapping them.
+    provider_field_names = sorted({key for item in raw for key in item.keys()})
     status = {
         "code": str(args.code).zfill(6),
         "source": "AKShare/Eastmoney",
@@ -54,14 +66,22 @@ def main() -> int:
         "raw_rows": len(raw),
         "saved_rows": saved,
         "rejected_rows": len(rejected),
+        "rejection_reasons": rejection_reasons,
+        "rejected_samples": [
+            {"row_index": item.get("row_index"), "reason": item.get("reason"),
+             "raw_fields": sorted((item.get("raw_payload") or {}).keys())}
+            for item in rejected[:10]
+        ],
         "fetch_errors": fetch_errors,
+        "provider_field_names": provider_field_names,
         "statement_coverage": [
             {"statement_type": x[0], "rows": x[1], "earliest_report": str(x[2]),
              "latest_report": str(x[3]), "latest_publication": str(x[4])}
             for x in counts
         ],
+        "accepted_rows_by_statement": statement_counts,
         "database": str(db_path),
-        "status": "success" if saved and not fetch_errors and not rejected else (
+        "status": "success" if saved and not fetch_errors and not rejected and len(statement_counts) == 3 else (
             "partial" if saved else "failed"
         ),
     }
