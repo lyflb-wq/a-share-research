@@ -75,7 +75,7 @@
  };
  document.addEventListener('ashare:data-loaded',e=>applyDashboardData(e.detail||{}));
  if(typeof latest!=='undefined'&&latest)applyDashboardData(latest);
- const meta=document.createElement('div');meta.className='workspace-footer';meta.textContent='辰午财经 · A股研究工作台 | 研究信号仅供人工复核 · 不自动下单';main.appendChild(meta);
+ const meta=document.createElement('div');meta.className='workspace-footer';meta.textContent='辰午财经 · A股研究工作台';main.appendChild(meta);
  
  async function loadAIPack(){
   const meta=document.getElementById('aiPackMeta'),host=document.getElementById('aiPackCandidates');if(!meta||!host)return;
