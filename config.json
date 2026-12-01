@@ -3,7 +3,7 @@
   "minimum_amount_yuan": 20000000,
   "minimum_history_days": 100,
   "cache_hours": 6,
-  "request_pause_seconds": 0.25,
+  "request_pause_seconds": 1.2,
   "exclude_name_keywords": [
     "ST",
     "退"
