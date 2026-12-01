@@ -5,3 +5,5 @@ pytest>=8.0.0
 baostock>=0.9.1
 efinance>=0.5.9
 duckdb>=1.2.0
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
