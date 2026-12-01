@@ -1,5 +1,5 @@
 {
-  "max_stocks_to_analyze": 50,
+  "max_stocks_to_analyze": 5000,
   "minimum_amount_yuan": 20000000,
   "minimum_history_days": 100,
   "cache_hours": 6,
@@ -16,8 +16,11 @@
     "000",
     "001",
     "002",
-    "003"
+    "003",
+    "300",
+    "301"
   ],
   "max_scan_minutes": 20,
-  "minimum_successful_histories": 8
+  "minimum_successful_histories": 8,
+  "uncovered_live_fallback": 50
 }
