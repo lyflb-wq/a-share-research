@@ -131,6 +131,9 @@ def history(code: str):
             latest_source = str(cached.iloc[-1].get("数据源", "")) if len(cached) else ""
             if latest_source in ("BaoStock", "Efinance", "Eastmoney", "Tencent") and now - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(hours=CFG["cache_hours"]):
                 return cached
+            if latest_source not in ("BaoStock", "Efinance", "Eastmoney", "Tencent"):
+                # Rebuild the full lookback once so adjusted prices never mix providers.
+                start_date = (now - timedelta(days=500)).strftime("%Y-%m-%d")
             if "数据源" not in cached.columns:
                 cached["数据源"] = "legacy-cache"
         except Exception as exc:
