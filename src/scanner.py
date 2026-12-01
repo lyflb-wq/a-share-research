@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from market import summarize_market, industry_snapshot, index_snapshot
 from tracking import append_recommendations, update_outcomes
+from evidence import build_evidence_scorecard
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -308,7 +309,19 @@ def evaluate(raw):
     "短线过热":"短期涨幅已明显扩张，当前风险收益比不理想；等待波动收敛或回撤后的新结构。",
     "中期趋势偏弱":"价格仍受制于中期趋势，暂不具备趋势型机会的充分条件。",
     "等待方向确认":"当前趋势、动量或量价证据尚未形成一致方向，先观察，不强行给出交易结论。"}[state]
+    evidence_available = {
+        "price_history": True, "trend": True, "momentum": True,
+        "volume": bool(np.isfinite(vr)), "risk_levels": bool(np.isfinite(invalidation)),
+    }
+    evidence_card = build_evidence_scorecard(evidence_available)
+    evidence_gaps = [f"{item['label']}：缺少" + "、".join(item["missing"])
+                     for item in evidence_card["categories"].values() if item["missing"]]
     return {"score":score,"state":state,"research_thesis":thesis,
+    "evidence_coverage":evidence_card["coverage"],
+    "evidence_present_count":evidence_card["present_count"],
+    "evidence_required_count":evidence_card["required_count"],
+    "evidence_gaps":"；".join(evidence_gaps),
+    "evidence_scorecard":json.dumps(evidence_card,ensure_ascii=False),
     "trend_score":trend_score,"momentum_score":momentum_score,"volume_score":volume_score,"risk_score":risk_score,"location_score":location_score,
     "trend_assessment":trend_text,"momentum_assessment":momentum_text,"volume_assessment":volume_text,
     "r5":r5,"r20":r20,"r60":r60,"r120":r120,"current_price":c,"ma20":ma20,"ma60":ma60,"ma120":ma120,
@@ -485,7 +498,7 @@ def run():
     required_success = min(minimum_success, eligible_count)
     if len(rows) < required_success:
         raise RuntimeError(f"行情历史有效覆盖不足：成功分析 {len(rows)} 只，至少需要 {required_success} 只；保留上次网页数据，不发布空结果。")
-    columns = ["code","name","pct_change","score","state","research_thesis","trend_score","momentum_score","volume_score","risk_score","location_score","trend_assessment","momentum_assessment","volume_assessment","r5","r20","r60","r120","volume_ratio","volatility_ratio","distance_20d_high","distance_60d_high","watch_trigger_price","pullback_zone_low","pullback_zone_high","invalidation_price","sector_evidence","fund_flow_evidence","catalyst_evidence","fundamental_evidence","valuation_interpretation","pe_ttm","pb_mrq","ps_ttm","pcf_ncf_ttm","valuation_date","reasons","risks"]
+    columns = ["code","name","pct_change","score","state","research_thesis","evidence_coverage","evidence_present_count","evidence_required_count","evidence_gaps","evidence_scorecard","trend_score","momentum_score","volume_score","risk_score","location_score","trend_assessment","momentum_assessment","volume_assessment","r5","r20","r60","r120","volume_ratio","volatility_ratio","distance_20d_high","distance_60d_high","watch_trigger_price","pullback_zone_low","pullback_zone_high","invalidation_price","sector_evidence","fund_flow_evidence","catalyst_evidence","fundamental_evidence","valuation_interpretation","pe_ttm","pb_mrq","ps_ttm","pcf_ncf_ttm","valuation_date","reasons","risks"]
     out = pd.DataFrame(rows)
     out["market_regime"], out["market_score"] = market["regime"], market["market_score"]
     out = out.sort_values(["score", "r20"], ascending=False) if len(out) else out
