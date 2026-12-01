@@ -3,7 +3,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import pandas as pd
 from scanner import evaluate, mainboard, normalize_spot
-from market import summarize_market, normalize_index_code, index_snapshot
+from market import summarize_market, normalize_index_code, index_snapshot, industry_snapshot
 from tracking import forward_metrics
 
 def test_mainboard_and_chinext_filter():
@@ -171,3 +171,17 @@ def test_index_snapshot_uses_renamed_sina_daily_endpoint(monkeypatch):
     assert len(result["indices"]) == 3
     assert result["indices"][0]["return_5d"] is not None
     assert result["indices"][0]["return_20d"] is not None
+
+
+
+def test_industry_snapshot_accepts_sina_board_name_column(monkeypatch):
+    import sys
+    class FakeAk:
+        @staticmethod
+        def stock_sector_spot():
+            return pd.DataFrame({"板块": ["半导体", "电力设备"], "涨跌幅": ["2.5", "-1.2"]})
+    monkeypatch.setitem(sys.modules, "akshare", FakeAk)
+    result = industry_snapshot()
+    assert result["status"] == "ok"
+    assert result["leaders"][0]["industry"] == "半导体"
+    assert result["laggards"][0]["industry"] == "电力设备"
