@@ -1,0 +1,45 @@
+name: Financial data pilot
+on:
+  workflow_dispatch:
+    inputs:
+      code:
+        description: "单只股票六位代码（默认平安银行，用于验证三大报表）"
+        required: true
+        default: "000001"
+permissions:
+  contents: read
+concurrency:
+  group: a-share-financial-pilot
+  cancel-in-progress: false
+jobs:
+  pilot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Fetch and store one-security financial statements
+        env:
+          STOCK_CODE: ${{ inputs.code }}
+        run: python src/financial_sync.py --code "$STOCK_CODE"
+      - name: Publish pilot summary
+        if: always()
+        run: |
+          if [ -f data/financial_db/financial-pilot-status.json ]; then
+            cat data/financial_db/financial-pilot-status.json >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload pilot DuckDB and status
+        if: always() && hashFiles('data/financial_db/ashare_financial.duckdb') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: financial-data-pilot
+          path: |
+            data/financial_db/ashare_financial.duckdb
+            data/financial_db/financial-pilot-status.json
+          if-no-files-found: warn
+          compression-level: 1
+          retention-days: 14
