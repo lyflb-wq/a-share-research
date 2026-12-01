@@ -31,7 +31,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/intraday.json data/intraday
-          git diff --cached --quiet || git commit -m "Refresh 15-minute intraday observations"
+          if [ -f site/data/intraday.json ]; then git add site/data/intraday.json; fi
+          if [ -d data/intraday ]; then git add data/intraday; fi
+          if git diff --cached --quiet; then
+            echo "No intraday snapshot was produced in this run; nothing to commit."
+            exit 0
+          fi
+          git commit -m "Refresh 15-minute intraday observations"
           git pull --rebase origin main
           git push
