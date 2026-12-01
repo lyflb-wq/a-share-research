@@ -88,6 +88,28 @@ def cached_spot():
             logging.warning("%s snapshot failed: %s",name,exc)
     raise RuntimeError("所有全市场行情源均失败；"+" | ".join(errors))
 
+def normalize_history(df, provider):
+    """Normalize daily-bar schemas from Eastmoney and Tencent."""
+    if df is None or df.empty:
+        raise RuntimeError(f"{provider}: empty response")
+    aliases={
+        "date":"日期", "open":"开盘", "close":"收盘",
+        "high":"最高", "low":"最低", "volume":"成交量",
+        "amount":"成交额", "turnover":"换手率",
+        "change":"涨跌额", "change_pct":"涨跌幅",
+    }
+    rename={k:v for k,v in aliases.items() if k in df.columns and v not in df.columns}
+    out=df.rename(columns=rename).copy()
+    required={"收盘","成交量","最高"}
+    if not required.issubset(out.columns):
+        raise RuntimeError(f"{provider}: unexpected schema {list(out.columns)[:12]}")
+    for col in required:
+        out[col]=pd.to_numeric(out[col],errors="coerce")
+    out=out.dropna(subset=["收盘","成交量","最高"])
+    if out.empty:
+        raise RuntimeError(f"{provider}: no valid numeric bars")
+    return out
+
 def history(code: str):
     import akshare as ak
     path = CACHE / f"{code}.csv"
@@ -102,39 +124,13 @@ def history(code: str):
     ]
     for name, fetch in providers:
         try:
-            df=fetch()
-            if df is None or df.empty:
-                errors.append(f"{name}: empty response")
-                continue
-            # Tencent's history endpoint returns English field names
-            # (date/open/close/high/low/volume/amount); normalize both
-            # providers to the Chinese schema consumed by evaluate().
-            aliases={
-                "date":"日期", "open":"开盘", "close":"收盘",
-                "high":"最高", "low":"最低", "volume":"成交量",
-                "amount":"成交额", "turnover":"换手率",
-                "change":"涨跌额", "change_pct":"涨跌幅",
-            }
-            rename={k:v for k,v in aliases.items() if k in df.columns and v not in df.columns}
-            if rename:
-                df=df.rename(columns=rename)
-            required={"收盘","成交量","最高"}
-            if not required.issubset(df.columns):
-                errors.append(f"{name}: unexpected schema {list(df.columns)[:12]}")
-                continue
-            df=df.copy()
-            for col in required:
-                df[col]=pd.to_numeric(df[col],errors="coerce")
-            df=df.dropna(subset=["收盘","成交量","最高"])
-            if df.empty:
-                errors.append(f"{name}: no valid numeric bars")
-                continue
+            df=normalize_history(fetch(),name)
             df.to_csv(path,index=False,encoding="utf-8-sig")
             logging.info("%s history source for %s (%d bars)",name,code,len(df))
             time.sleep(float(CFG["request_pause_seconds"]))
             return df
         except Exception as exc:
-            errors.append(f"{name}: {str(exc)[:140]}")
+            errors.append(f"{name}: {str(exc)[:180]}")
             logging.warning("%s history failed for %s: %s",name,code,exc)
     time.sleep(float(CFG["request_pause_seconds"]))
     raise RuntimeError("历史行情源均失败；"+" | ".join(errors))
