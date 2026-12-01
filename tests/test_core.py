@@ -185,3 +185,23 @@ def test_industry_snapshot_accepts_sina_board_name_column(monkeypatch):
     assert result["status"] == "ok"
     assert result["leaders"][0]["industry"] == "半导体"
     assert result["laggards"][0]["industry"] == "电力设备"
+
+
+
+def test_intraday_tencent_quote_fallback_marks_estimated_turnover(monkeypatch):
+    import sys
+    from intraday_scanner import fetch_spot
+    class FakeAk:
+        @staticmethod
+        def stock_zh_a_spot_tx():
+            return pd.DataFrame({
+                "code": ["sh600000"], "name": ["测试银行"], "zdf": ["1.5"],
+                "hsl": ["0.5"], "ltsz": ["1000"], "trade": ["10.25"],
+            })
+    monkeypatch.setitem(sys.modules, "akshare", FakeAk)
+    result = fetch_spot()
+    assert result.loc[0, "代码"] == "600000"
+    assert result.loc[0, "最新价"] == 10.25
+    assert result.loc[0, "成交额"] == 500_000_000
+    assert result.attrs["source"] == "Tencent"
+    assert result.attrs["amount_estimated"] is True
