@@ -127,8 +127,12 @@ def history(code: str):
                 dates = pd.to_datetime(cached["日期"], errors="coerce").dropna()
                 if not dates.empty:
                     start_date = max(dates.max().date() - timedelta(days=7), (now - timedelta(days=500)).date()).strftime("%Y-%m-%d")
-            if now - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(hours=CFG["cache_hours"]):
+            # Legacy cache files predate provider attribution; refresh them once through the new pipeline.
+            latest_source = str(cached.iloc[-1].get("数据源", "")) if len(cached) else ""
+            if latest_source in ("BaoStock", "Efinance", "Eastmoney", "Tencent") and now - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(hours=CFG["cache_hours"]):
                 return cached
+            if "数据源" not in cached.columns:
+                cached["数据源"] = "legacy-cache"
         except Exception as exc:
             logging.warning("Cached history invalid for %s: %s", code, exc)
             cached = None
@@ -155,6 +159,7 @@ def history(code: str):
         while rs.next():
             records.append(rs.get_row_data())
         fresh = normalize_history(pd.DataFrame(records, columns=rs.fields), "BaoStock")
+        fresh["数据源"] = "BaoStock"
         merged = pd.concat([cached, fresh], ignore_index=True) if cached is not None else fresh
         if "日期" in merged.columns:
             merged = merged.drop_duplicates(subset=["日期"], keep="last").sort_values("日期")
@@ -171,6 +176,7 @@ def history(code: str):
         beg, end = start_date.replace("-", ""), end_date.replace("-", "")
         fresh = ef.stock.get_quote_history(code, beg=beg, end=end, klt=101, fqt=1, suppress_error=True)
         fresh = normalize_history(fresh, "Efinance")
+        fresh["数据源"] = "Efinance"
         merged = pd.concat([cached, fresh], ignore_index=True) if cached is not None else fresh
         if "日期" in merged.columns:
             merged = merged.drop_duplicates(subset=["日期"], keep="last").sort_values("日期")
@@ -192,6 +198,7 @@ def history(code: str):
         for name, fetch in providers:
             try:
                 fresh = normalize_history(fetch(), name)
+                fresh["数据源"] = name
                 merged = pd.concat([cached, fresh], ignore_index=True) if cached is not None else fresh
                 if "日期" in merged.columns:
                     merged = merged.drop_duplicates(subset=["日期"], keep="last").sort_values("日期")
