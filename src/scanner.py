@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
 from market import summarize_market
-from tracking import append_recommendations
+from tracking import append_recommendations, update_outcomes
 
 ROOT = Path(__file__).resolve().parents[1]
 CFG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
@@ -123,7 +123,7 @@ def run():
     stamp = datetime.now().strftime("%Y%m%d")
     report_path = REPORTS / f"candidates_{stamp}.csv"
     out.to_csv(report_path, index=False, encoding="utf-8-sig")
-    append_recommendations(report_path, REPORTS / "recommendations_archive.csv")
+    archive_path = REPORTS / "recommendations_archive.csv"\n    append_recommendations(report_path, archive_path)\n    update_outcomes(archive_path, CACHE)
     pd.DataFrame([market]).to_csv(REPORTS / f"market_{stamp}.csv", index=False, encoding="utf-8-sig")
     payload = {"status":"ok", "updated_at":updated, "market":market,
                "candidates":[{k:json_safe(v) for k,v in row.items()} for row in out.to_dict(orient="records")]}
