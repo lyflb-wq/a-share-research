@@ -1,0 +1,1 @@
+Force one scan after legacy cache migration so BaoStock becomes the verified primary daily history source.
