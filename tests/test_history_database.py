@@ -39,7 +39,7 @@ class FakeBaoStock:
 
 def test_universe_handles_missing_ipo_date_and_filters_board_scope():
     universe = hd.get_universe(FakeBaoStock())
-    assert list(universe["code"]) == ["sh.600000", "sz.000001", "sz.300001"]
+    assert list(universe["code"]) == ["sh.600000", "sh.600002", "sz.000001", "sz.300001"]
     assert universe["ipo_date"].isna().all()
     assert universe.loc[universe["code"] == "sh.600002", "listing_status"].iloc[0] == "0"
 
