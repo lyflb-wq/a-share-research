@@ -20,5 +20,15 @@ GitHub Actions 免费额度与缓存空间受账户/仓库政策限制，若达�
 4. 本库是日线研究底座，不代表已经具备全市场分钟级数据、完整财务指标或点时财务数据库。
 5. 不做自动交易。
 
+## 本地迁移（例如 Mac mini）
+数据库目录通过 `ASHARE_DATA_DIR` 环境变量配置；不设置时默认使用仓库内的 `data/`。本地安装依赖后，可将数据库文件放到任意本地数据目录并设置环境变量：
+
+```bash
+export ASHARE_DATA_DIR="$HOME/ashare-data"
+python src/history_database.py --max-symbols 500
+```
+
+数据库文件将位于 `$ASHARE_DATA_DIR/history_db/ashare.duckdb`。代码与数据分离，迁移时复制整个 `history_db` 目录即可；当前 GitHub Actions 缓存中的数据库尚未自动导出到本地，需要在后续增加受控导出/下载步骤。
+
 ## 查看数据库
-在工作流日志中查找 `DATABASE_STATUS`，其中包含累计记录数、证券覆盖数、起止日期和本次失败数量。后续可在分析任务中通过 DuckDB 查询 Parquet/数据库表。
+在工作流日志中查找 `DATABASE_STATUS`，其中包含累计记录数、证券覆盖数、起止日期和本次失败数量。后续可在分析任务中通过 DuckDB 查询数据库表。
