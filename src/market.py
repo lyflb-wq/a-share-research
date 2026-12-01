@@ -93,8 +93,11 @@ def index_snapshot() -> dict:
                 p=pd.to_numeric(row[price_col],errors="coerce")
                 item["latest_price"]=float(p) if pd.notna(p) else None
             try:
-                hist=ak.stock_zh_index_daily(symbol=symbol)
-                close_col=next((c for c in ("close","收盘") if c in hist.columns),None)
+                history_fn = getattr(ak, "index_zh_daily_sina", None) or getattr(ak, "stock_zh_index_daily", None)
+                if history_fn is None:
+                    raise RuntimeError("AKShare新浪指数日线接口不可用")
+                hist=history_fn(symbol=symbol)
+                close_col=next((c for c in ("close","收盘","收盘价") if c in hist.columns),None)
                 if close_col:
                     close=pd.to_numeric(hist[close_col],errors="coerce").dropna()
                     if len(close)>=21:
