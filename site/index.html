@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>A股候选研究台</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364b;--muted:#91a2b8;--text:#edf3fa;--blue:#68a7ff;--green:#40c99a;--red:#ff7b83;--amber:#e8b85c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{padding:22px max(16px,calc((100vw - 1240px)/2));background:#101b2b;border-bottom:1px solid var(--line)}.wrap{max-width:1240px;margin:auto;padding:20px 16px}h1{font-size:23px;margin:0 0 4px}.sub,.muted{color:var(--muted)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pill{border:1px solid #38516e;border-radius:20px;padding:5px 11px;color:#b7d5ff;font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px}.k{font-size:12px;color:var(--muted)}.v{font-size:23px;font-weight:650;margin-top:5px}.v.small{font-size:17px}.section{margin-top:22px}.section h2{font-size:16px;margin:0 0 12px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select{background:#101b2b;border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:8px;min-width:145px}button{background:#26364b;border:0;color:white;border-radius:8px;padding:9px 14px;cursor:pointer}.tablebox{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:900px;background:var(--panel)}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:#a9bad0;font-weight:550;background:#172438;position:sticky;top:0}tr[data-code]{cursor:pointer}tr[data-code]:hover td{background:#172438}.score{font-weight:700;color:#8fc0ff}.up{color:var(--green)}.down{color:var(--red)}.tag{font-size:11px;border:1px solid #3b506b;padding:3px 7px;border-radius:5px}.empty{text-align:center;padding:35px;color:var(--muted)}.foot{padding:20px 0 40px;color:var(--muted);font-size:12px}.notice{border-left:3px solid var(--amber);padding:10px 13px;background:#211e18;color:#d8c59c;border-radius:5px;margin-top:14px;font-size:12px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header{padding:17px 13px}h1{font-size:20px}.v{font-size:20px}.wrap{padding:15px 11px}}
+</style></head><body>
+<header><div class="top"><div><h1>A股候选研究台</h1><div class="sub">沪深主板 · 3—12周观察周期 · 研究筛选，不自动交易</div></div><div class="pill" id="status">正在读取数据…</div></div></header>
+<main class="wrap">
+<div class="grid">
+<div class="card"><div class="k">市场环境</div><div class="v small" id="regime">—</div><div class="k" id="marketHint">等待市场数据</div></div>
+<div class="card"><div class="k">市场强度评分</div><div class="v" id="marketScore">—</div><div class="k">环境参考，不代表收益概率</div></div>
+<div class="card"><div class="k">候选数量</div><div class="v" id="count">—</div><div class="k">通过基础筛选的观察标的</div></div>
+<div class="card"><div class="k">数据更新时间</div><div class="v small" id="updated">—</div><div class="k">最近一次成功扫描</div></div>
+</div>
+<div class="notice">当前评分是可解释的技术面启发式排序，不是上涨概率或买入建议。候选池受公开数据接口、流动性门槛和扫描数量上限影响；系统仍在验证阶段。</div>
+<section class="section"><h2>候选观察名单</h2>
+<div class="toolbar"><input id="search" placeholder="搜索代码或名称"><select id="state"><option value="">全部状态</option><option>初始启动观察</option><option>蓄势观察</option><option>普通观察</option><option>过热风险</option></select><select id="sort"><option value="score">按综合评分</option><option value="r20">按20日涨幅</option><option value="r60">按60日涨幅</option><option value="volume_ratio">按量比</option></select><button id="reload">重新读取</button></div>
+<div class="tablebox"><table><thead><tr><th>排名</th><th>代码</th><th>名称</th><th>评分</th><th>状态</th><th>5日涨幅</th><th>20日涨幅</th><th>60日涨幅</th><th>量比</th><th>波动收缩比</th><th>距20日高点</th></tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">等待扫描数据</td></tr></tbody></table></div></section>
+<section class="section"><h2>个股观察说明</h2><div class="card"><div id="detail" class="muted">点击候选行，查看筛选理由与风险标记。</div></div></section>
+<div class="foot">数据来自项目配置的公开行情接口，可能延迟或因接口变化中断。页面仅用于研究，不构成投资建议。</div>
+</main>
+<script>
+let stocks=[];
+const $=id=>document.getElementById(id);
+const pct=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'—':(Number(x)*100).toFixed(2)+'%';
+const num=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'—':Number(x).toFixed(2);
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function load(){
+ $('status').textContent='读取中…';
+ try{
+  const r=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('首次扫描尚未生成数据文件');
+  const d=await r.json(); stocks=Array.isArray(d.candidates)?d.candidates:[];
+  $('regime').textContent=d.market?.regime||'待更新';
+  $('marketScore').textContent=d.market?.market_score??'—';
+  $('marketHint').textContent=d.market?.up_ratio!=null?'上涨家数占比 '+pct(d.market.up_ratio):'市场宽度待更新';
+  $('count').textContent=stocks.length;
+  $('updated').textContent=d.updated_at||'—';
+  $('status').textContent='数据已载入'; render();
+ }catch(e){$('status').textContent='暂无扫描数据';$('count').textContent='0';$('rows').innerHTML='<tr><td colspan="11" class="empty">页面已部署，等待首次成功扫描。<br>'+esc(e.message)+'</td></tr>';}
+}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),state=$('state').value,key=$('sort').value;
+ const a=stocks.filter(x=>(!q||String(x.code).includes(q)||String(x.name).toLowerCase().includes(q))&&(!state||x.state===state)).sort((x,y)=>(Number(y[key])||0)-(Number(x[key])||0));
+ $('rows').innerHTML=a.length?a.map((x,i)=>'<tr data-code="'+esc(x.code)+'"><td>'+(i+1)+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td class="score">'+num(x.score)+'</td><td><span class="tag">'+esc(x.state)+'</span></td><td>'+pct(x.r5)+'</td><td>'+pct(x.r20)+'</td><td>'+pct(x.r60)+'</td><td>'+num(x.volume_ratio)+'</td><td>'+num(x.volatility_ratio)+'</td><td>'+pct(x.distance_20d_high)+'</td></tr>').join(''):'<tr><td colspan="11" class="empty">没有符合筛选条件的候选</td></tr>';
+ document.querySelectorAll('tr[data-code]').forEach(tr=>tr.addEventListener('click',()=>show(tr.dataset.code)));
+}
+function show(code){const x=stocks.find(v=>String(v.code)===String(code));if(!x)return;$('detail').innerHTML='<b>'+esc(x.code)+' '+esc(x.name)+'</b><p>筛选理由：'+esc(x.reasons||'暂无')+'</p><p>风险标记：'+esc(x.risks||'当前规则未标记')+'</p><p>所属市场环境：'+esc(x.market_regime||'—')+'；个股评分：'+num(x.score)+'</p>';}
+['search','state','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
+$('reload').addEventListener('click',load);load();
+</script></body></html>
