@@ -38,3 +38,28 @@ def test_duckdb_upsert_is_idempotent_and_preserves_multiple_statement_types():
     assert upsert_financial_records(con, rows) == 2
     assert con.execute("select count(*) from financial_reports").fetchone()[0] == 2
     con.close()
+
+
+def test_akshare_adapter_calls_all_three_statements_and_keeps_raw_columns():
+    import pandas as pd
+    from types import SimpleNamespace
+    from src.financial_data import fetch_akshare_financial_records
+
+    calls = []
+    def endpoint(symbol):
+        calls.append(symbol)
+        return pd.DataFrame([{
+            "REPORT_DATE": "2026-09-30", "NOTICE_DATE": "2026-10-28",
+            "metric_original_name": 123
+        }])
+    fake = SimpleNamespace(
+        stock_balance_sheet_by_report_em=endpoint,
+        stock_profit_sheet_by_report_em=endpoint,
+        stock_cash_flow_sheet_by_report_em=endpoint,
+    )
+    records, errors = fetch_akshare_financial_records("000001", fake)
+    assert calls == ["SZ000001"] * 3
+    assert errors == []
+    assert len(records) == 3
+    assert {r["statement_type"] for r in records} == {"资产负债表", "利润表", "现金流量表"}
+    assert all(r["metric_original_name"] == 123 for r in records)
