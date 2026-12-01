@@ -41,7 +41,17 @@ def normalize_spot(df, provider):
     """Normalize Eastmoney/Sina snapshots to the field names used by the scanner."""
     if df is None or df.empty:
         raise RuntimeError(f"{provider}行情快照为空")
-    if "代码" in df.columns:
+    if provider == "Tencent" and {"code","name","zdf","hsl","ltsz"}.issubset(df.columns):
+        out=df.copy()
+        out["代码"]=out["code"].astype(str)
+        out["名称"]=out["name"].astype(str)
+        out["涨跌幅"]=pd.to_numeric(out["zdf"],errors="coerce")
+        # Tencent reports turnover rate (%) and float market value (100m CNY).
+        # Their product gives an estimated traded amount in CNY.
+        turnover=pd.to_numeric(out["hsl"],errors="coerce")
+        float_cap=pd.to_numeric(out["ltsz"],errors="coerce")
+        out["成交额"]=turnover / 100.0 * float_cap * 100_000_000
+    elif "代码" in df.columns:
         out=df.copy()
     else:
         mapping={"code":"代码","name":"名称","changepercent":"涨跌幅","amount":"成交额",
@@ -63,6 +73,7 @@ def cached_spot():
     errors=[]
     providers=[
         ("Eastmoney", lambda: ak.stock_zh_a_spot_em()),
+        ("Tencent", lambda: ak.stock_zh_a_spot_tx()),
         ("Sina", lambda: ak.stock_zh_a_spot_sina()),
     ]
     for name, fetch in providers:
