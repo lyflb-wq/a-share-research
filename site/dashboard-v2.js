@@ -23,7 +23,7 @@
   const heading=document.createElement('div');heading.className='panel-heading';heading.innerHTML='<h2>'+g.label+'</h2><span class="panel-caption">'+(i===0?'市场环境与全局数据':i===1?'动态候选，不设固定名额':i===2?'逐只核查证据和风险':i===3?'观察不等于交易':'研究系统状态')+'</span>';panel.appendChild(heading);
   (g.nodes||[]).forEach(n=>{if(n&&!moved.has(n)){panel.appendChild(n);moved.add(n);}});
   if(g.placeholder){const p=document.createElement('div');p.className='module-placeholder';p.innerHTML='<span class="module-status">'+(g.status||'待接入真实数据')+'</span><h3>'+g.title+'</h3><p>'+g.body+'</p>';panel.appendChild(p);}
-  if(g.id==='research'){const p=document.createElement('div');p.className='card';p.innerHTML='<div class="k">研究范围：本轮已取得历史行情的股票；不代表全市场完整覆盖</div><div class="toolbar"><select id="researchStockSelect" style="min-width:220px;flex:1"><option value="">等待扫描数据</option></select></div><div id="researchStockDetail" class="empty">扫描结果载入后，可在这里逐只查看技术结构、观察价位和证据缺口。</div>';panel.appendChild(p);}
+  if(g.id==='research'){const p=document.createElement('div');p.className='card';p.innerHTML='<div class="k" id="researchDbMeta">正在连接 Mac mini 本地历史数据库…</div><div class="toolbar"><select id="researchStockSelect" style="min-width:220px;flex:1"><option value="">正在读取本地股票库…</option></select></div><div id="researchStockDetail" class="empty">个股研究将直接读取 Mac mini DuckDB 中的日线和估值记录。</div>';panel.appendChild(p);}
   if(g.id==='ai'){const p=document.createElement('div');p.className='card';p.id='aiResearchPack';p.innerHTML='<div class="top"><b>AI研究任务包</b><span class="module-status">离线生成 · 未调用模型</span></div><p class="panel-caption">每日成功扫描后自动生成研究材料。API 尚未配置，因此当前没有 AI 模型结论，也不会产生调用费用。</p><div id="aiPackMeta" class="empty">等待下一次成功扫描生成任务包</div><div id="aiPackCandidates"></div><div class="toolbar"><a id="aiPackJson" href="./data/ai_research_pack.json" target="_blank" rel="noopener">查看结构化 JSON</a><a id="aiPackMarkdown" href="./data/ai_research_pack.md" target="_blank" rel="noopener">查看研究任务 Markdown</a></div>';panel.appendChild(p);}
   if(g.id==='signals'){const p=document.createElement('div');p.className='card';p.id='signalWatchList';p.innerHTML='<div class="empty">等待候选研究数据载入</div>';panel.appendChild(p);}
   panels.appendChild(panel);
@@ -91,31 +91,81 @@
  function fmtPct(v){return v==null||!Number.isFinite(Number(v))?'—':(Number(v)*100).toFixed(2)+'%';}
  function fmtNum(v,d=2){return v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(d);}
  function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+ const LOCAL_DATABASE_API='https://mac-mini.tail3b4bf7.ts.net';
+ let researchStocks=[];
+ let researchLoadToken=0;
+ function miniChart(rows,key,label){
+  const values=rows.map(r=>Number(r[key])).filter(v=>Number.isFinite(v));
+  if(values.length<2)return '<div class="empty">'+label+'：有效数据不足</div>';
+  const w=760,h=170,pad=12,min=Math.min(...values),max=Math.max(...values),span=max-min||1;
+  const points=values.map((v,i)=>(pad+i*(w-2*pad)/(values.length-1)).toFixed(1)+','+(h-pad-(v-min)*(h-2*pad)/span).toFixed(1)).join(' ');
+  return '<div style="margin:12px 0"><div class="panel-caption">'+label+' · 最低 '+fmtNum(min)+' · 最高 '+fmtNum(max)+'</div><svg viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+label+'" style="width:100%;height:auto;background:#0e1928;border-radius:8px"><polyline fill="none" stroke="#68a7ff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="'+points+'"/></svg></div>';
+ }
+ async function loadResearchDatabase(){
+  const select=document.getElementById('researchStockSelect'),detail=document.getElementById('researchStockDetail'),meta=document.getElementById('researchDbMeta');
+  if(!select||!detail||!meta)return;
+  const token=++researchLoadToken;
+  meta.textContent='正在读取 Mac mini DuckDB 股票目录…';
+  try{
+   const response=await fetch(LOCAL_DATABASE_API+'/api/database/stocks?limit=5000',{cache:'no-store'});
+   if(!response.ok)throw new Error('本地股票目录接口 HTTP '+response.status);
+   const data=await response.json();
+   if(token!==researchLoadToken)return;
+   researchStocks=data.items||[];
+   meta.textContent='数据源：Mac mini 本地 DuckDB · 已覆盖 '+researchStocks.length+' 只 · 仅列出数据库中真实存在历史记录的证券';
+   const previous=select.value;
+   select.innerHTML='<option value="">选择一只本地数据库股票（'+researchStocks.length+'只）</option>'+researchStocks.map(x=>'<option value="'+safe(x.code)+'">'+safe(x.name||'未命名')+'（'+safe(x.code)+'） · '+safe(x.last_trade_date||'无日期')+'</option>').join('');
+   if(researchStocks.some(x=>String(x.code)===previous))select.value=previous;
+   if(select.value)await drawResearchStock(select.value,token);
+   else detail.innerHTML='<div class="empty">请选择股票。当前本地数据库实际覆盖 '+researchStocks.length+' 只；未入库证券不会出现在此列表中。</div>';
+  }catch(error){
+   if(token!==researchLoadToken)return;
+   meta.textContent='本地数据库连接失败：'+error.message;
+   detail.innerHTML='<div class="empty">无法读取 Mac mini 历史数据库。请确认 Mac mini 后端、Tailscale 和只读网关在线。</div>';
+   select.innerHTML='<option value="">本地数据库暂不可用</option>';
+  }
+ }
+ async function drawResearchStock(code,token){
+  const detail=document.getElementById('researchStockDetail');
+  const stock=researchStocks.find(x=>String(x.code)===String(code));
+  if(!stock||!detail)return;
+  detail.innerHTML='<div class="empty">正在读取 '+safe(stock.name)+'（'+safe(stock.code)+'）的历史行情和估值记录…</div>';
+  try{
+   const [historyResponse,valuationResponse]=await Promise.all([
+    fetch(LOCAL_DATABASE_API+'/api/database/history/'+encodeURIComponent(code)+'?limit=250',{cache:'no-store'}),
+    fetch(LOCAL_DATABASE_API+'/api/database/valuation/'+encodeURIComponent(code)+'?limit=250',{cache:'no-store'}).catch(()=>null)
+   ]);
+   if(token!==researchLoadToken)return;
+   if(!historyResponse.ok)throw new Error('历史行情接口 HTTP '+historyResponse.status);
+   const history=await historyResponse.json();
+   let valuation=null,valuationError='';
+   if(valuationResponse&&valuationResponse.ok)valuation=await valuationResponse.json();
+   else valuationError='该证券目前没有可用的估值历史记录';
+   const bars=history.items||[],vals=valuation?.items||[],latestBar=bars[bars.length-1]||{},latestVal=vals[vals.length-1]||{};
+   const historyRows=bars.slice(-12).reverse().map(r=>'<tr><td>'+safe(r.trade_date)+'</td><td>'+fmtNum(r.open)+'</td><td>'+fmtNum(r.high)+'</td><td>'+fmtNum(r.low)+'</td><td>'+fmtNum(r.close)+'</td><td>'+fmtNum(r.pct_change)+'</td><td>'+(r.amount==null?'—':(Number(r.amount)/1e8).toFixed(2)+'亿')+'</td></tr>').join('');
+   const valuationMetrics=[
+    ['PE-TTM',fmtNum(latestVal.pe_ttm)],['PB-MRQ',fmtNum(latestVal.pb_mrq)],
+    ['PS-TTM',fmtNum(latestVal.ps_ttm)],['PCF-TTM',fmtNum(latestVal.pcf_ncf_ttm)],
+    ['换手率',latestVal.turnover_rate==null?'—':fmtNum(latestVal.turnover_rate)+'%'],
+    ['估值日期',latestVal.trade_date||'—']
+   ].map(([k,v])=>'<div class="metric"><span class="k">'+k+'</span><b>'+v+'</b></div>').join('');
+   detail.innerHTML='<div class="candidate-head"><div><div class="stockname">'+safe(stock.name||'未命名')+' <span class="code">'+safe(stock.code)+'</span></div><div class="panel-caption">数据来源：Mac mini 本地 DuckDB · BaoStock · 非静态候选快照</div></div><div class="score">'+fmtNum(latestBar.close)+'<div class="k">最新收盘价</div></div></div>'+
+    '<div class="metrics"><div class="metric"><span class="k">日线记录</span><b>'+history.count+'</b></div><div class="metric"><span class="k">日线起始</span><b>'+safe(history.first_trade_date)+'</b></div><div class="metric"><span class="k">日线最新</span><b>'+safe(history.last_trade_date)+'</b></div><div class="metric"><span class="k">估值记录</span><b>'+(valuation?.count??0)+'</b></div></div>'+
+    miniChart(bars,'close','收盘价历史（最近最多250个交易日）')+
+    '<h3>最新估值快照</h3><div class="metrics">'+valuationMetrics+'</div>'+
+    (valuation?miniChart(vals.filter(x=>x.pe_ttm!=null&&Number(x.pe_ttm)>0),'pe_ttm','PE-TTM历史（正值）'):'<div class="notice">'+safe(valuationError)+'</div>')+
+    '<h3>最近12个交易日</h3><div class="tablebox"><table><thead><tr><th>日期</th><th>开盘</th><th>最高</th><th>最低</th><th>收盘</th><th>涨跌幅</th><th>成交额</th></tr></thead><tbody>'+historyRows+'</tbody></table></div>'+
+    '<p class="panel-caption" style="margin-top:10px">行情记录 '+safe(history.first_trade_date)+' 至 '+safe(history.last_trade_date)+'；估值最新日期 '+safe(valuation?.last_trade_date||'暂无')+'。图表和表格直接来自本地数据库查询，不是扫描器静态候选字段。</p>';
+  }catch(error){
+   if(token!==researchLoadToken)return;
+   detail.innerHTML='<div class="empty">读取个股数据库记录失败：'+safe(error.message)+'</div>';
+  }
+ }
  function renderResearch(){
-  if(typeof latest==='undefined'||!latest||!Array.isArray(latest.candidates))return;
-  const select=document.getElementById('researchStockSelect'),detail=document.getElementById('researchStockDetail');if(!select||!detail)return;
-  const rows=latest.candidates.slice().sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0));
-  const previous=select.value;
-  select.innerHTML='<option value="">选择一只已分析股票（'+rows.length+'只）</option>'+rows.map(x=>'<option value="'+safe(x.code)+'">'+safe(x.name)+'（'+safe(x.code)+'） · '+safe(x.state)+' · '+fmtNum(x.score,0)+'</option>').join('');
-  if(rows.some(x=>String(x.code)===previous))select.value=previous;
-  const draw=()=>{
-   const x=rows.find(y=>String(y.code)===select.value);
-   if(!x){detail.innerHTML='<div class="empty">请选择股票。当前仅展示扫描器已取得历史行情并完成技术计算的样本，不代表全市场已完成研究。</div>';return;}
-   const qualifies=['突破临界观察','趋势回撤观察','趋势修复观察'].includes(x.state)&&Number(x.score)>=60;
-    let evidence={};try{evidence=typeof x.evidence_scorecard==='string'?JSON.parse(x.evidence_scorecard):(x.evidence_scorecard||{});}catch(_err){evidence={};}
-    const evidenceNames={market:'市场环境',technical:'技术结构',sector:'行业景气',fundamental:'公司基本面',valuation:'估值水平',capital:'资金行为',catalyst:'政策与事件'};
-    const evidenceRows=Object.entries(evidence.categories||{}).map(([key,cat])=>'<div class="evidence-row"><div class="evidence-row-head"><b>'+safe(cat.label||evidenceNames[key]||key)+'</b><span class="evidence-state '+safe(cat.status||'missing')+'">'+({complete:'完整',partial:'部分',missing:'缺失'}[cat.status]||'未知')+'</span></div><div class="evidence-row-detail">已有：'+safe((cat.present||[]).join('、')||'无')+'<br>缺口：'+safe((cat.missing||[]).join('、')||'无')+'</div>'+(cat.source?'<div class="evidence-source">来源：'+safe(cat.source)+' · 采集：'+safe(cat.collected_at||'未记录')+'</div>':'')+'</div>').join('');
-    const evidenceCoverage=Number(evidence.coverage??x.evidence_coverage);
-    const evidenceSummary=Number.isFinite(evidenceCoverage)?(evidenceCoverage*100).toFixed(1)+'%':'—';
-   detail.innerHTML='<div class="candidate-head"><div><div class="stockname">'+safe(x.name)+' <span class="code">'+safe(x.code)+'</span></div><div class="hint">'+safe(x.state)+' · '+(qualifies?'达到当前雷达展示条件':'未达到机会雷达展示条件')+'</div></div><div class="score">'+fmtNum(x.score,0)+'<div class="k">研究优先级 / 100</div></div></div>'+
-    '<div class="metrics"><div class="metric"><span class="k">最新价</span><b>'+fmtNum(x.current_price)+'</b></div><div class="metric"><span class="k">5日涨幅</span><b>'+fmtPct(x.r5)+'</b></div><div class="metric"><span class="k">20日涨幅</span><b>'+fmtPct(x.r20)+'</b></div><div class="metric"><span class="k">60日涨幅</span><b>'+fmtPct(x.r60)+'</b></div><div class="metric"><span class="k">20日均线</span><b>'+fmtNum(x.ma20)+'</b></div><div class="metric"><span class="k">60日均线</span><b>'+fmtNum(x.ma60)+'</b></div><div class="metric"><span class="k">量比</span><b>'+fmtNum(x.volume_ratio)+'</b></div><div class="metric"><span class="k">ATR占比</span><b>'+fmtPct(x.atr_pct)+'</b></div></div>'+
-    '<div class="module-placeholder"><h3>当前研究判断</h3><p>'+safe(x.research_thesis)+'</p><p style="margin-top:8px">'+safe(x.reasons)+'</p></div>'+
-    '<div class="levels"><div class="level">突破观察条件：<b>'+fmtNum(x.watch_trigger_price)+'</b></div><div class="level">回撤观察区：<b>'+fmtNum(x.pullback_zone_low)+'—'+fmtNum(x.pullback_zone_high)+'</b></div><div class="level">逻辑失效参考：<b>'+fmtNum(x.invalidation_price)+'</b></div></div>'+
-    '<div class="notice"><b>证据缺口</b><br>行业：'+safe(x.sector_evidence)+'<br>资金：'+safe(x.fund_flow_evidence)+'<br>事件：'+safe(x.catalyst_evidence)+'<br>财务：'+safe(x.fundamental_evidence)+'<br>估值：'+safe(x.valuation_interpretation)+'</div>'+
-    '<p class="risk" style="margin-top:10px"><b>风险：</b>'+safe(x.risks||'扫描规则未标记额外风险，仍需人工复核。')+'</p>'+
-    '<p class="panel-caption">数据时点：'+safe(x.as_of||latest.updated_at)+'。评分仅为技术研究优先级，不是上涨概率或交易建议。</p>';
-  };
-  select.onchange=draw;draw();
+  const select=document.getElementById('researchStockSelect');
+  if(!select)return;
+  select.onchange=()=>{const token=researchLoadToken;drawResearchStock(select.value,token);};
+  loadResearchDatabase();
  }
  function renderSignals(){
   if(typeof latest==='undefined'||!latest||!Array.isArray(latest.candidates))return;
