@@ -85,6 +85,45 @@ def main() -> int:
             "partial" if saved else "failed"
         ),
     }
+    # Export latest filing metric candidates for field/unit verification.
+    # Values remain raw until provider units are independently confirmed.
+    latest_date = "2026-09-30"
+    metric_candidates = {
+        "资产负债表": ["TOTAL_ASSETS", "TOTAL_LIABILITIES", "TOTAL_EQUITY", "LIAB_EQUITY_BALANCE"],
+        "利润表": ["OPERATE_INCOME", "OPERATE_INCOME_BALANCE", "OPERATE_INCOME_OTHER",
+                   "NETPROFIT", "PARENT_NETPROFIT", "DEDUCT_PARENT_NETPROFIT"],
+        "现金流量表": ["NETCASH_OPERATE", "FBNETCASH_OPERATE", "OPERATE_NETCASH_BALANCE",
+                   "OPERATE_NETCASH_OTHER"],
+    }
+    latest_detail = []
+    for item in raw:
+        report_date = str(item.get("REPORT_DATE") or item.get("报告期") or "")[:10]
+        if report_date != latest_date:
+            continue
+        statement = str(item.get("statement_type") or "")
+        keys = metric_candidates.get(statement, [])
+        latest_detail.append({
+            "statement_type": statement,
+            "code": item.get("code") or item.get("SECURITY_CODE") or item.get("SECUCODE"),
+            "company_name": item.get("SECURITY_NAME_ABBR"),
+            "report_date": report_date,
+            "published_at": item.get("NOTICE_DATE"),
+            "report_type": item.get("REPORT_TYPE"),
+            "currency": item.get("CURRENCY"),
+            "metric_candidates": {k: item.get(k) for k in keys if k in item},
+            "provider_raw_fields": sorted(item.keys()),
+        })
+    detail = {
+        "code": str(args.code).zfill(6),
+        "source": "AKShare/Eastmoney",
+        "latest_report_date_requested": latest_date,
+        "provider_unit": "unverified; raw values retained without conversion",
+        "candidate_rows": latest_detail,
+        "rejected_rows_diagnostic": status["rejected_samples"],
+    }
+    detail_path = db_path.parent / "financial-pilot-detail.json"
+    detail_path.write_text(json.dumps(detail, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+    status["detail_export"] = str(detail_path)
     print(json.dumps(status, ensure_ascii=False, indent=2))
     status_path = db_path.parent / "financial-pilot-status.json"
     status_path.write_text(json.dumps(status, ensure_ascii=False, indent=2), encoding="utf-8")
