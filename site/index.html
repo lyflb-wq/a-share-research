@@ -39,10 +39,33 @@ async function loadIntraday(){
  try{const r=await fetch('./data/intraday.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('尚无盘中数据');const d=await r.json();$('intradayMeta').textContent='更新时间：'+(d.updated_at||'—')+' · 行情源：'+(d.source||'—')+' · 成交额：'+(d.amount_estimated?'估算':'源数据')+' · '+(d.comparison_available?'已比较上一轮':'首次快照，等待下一轮比较')+' · '+(d.count??0)+'只';$('intradayMeta').title=d.note||'';const a=d.candidates||[];$('intradayRows').innerHTML=a.length?a.slice(0,25).map(x=>'<tr><td>'+esc(x.name)+' ('+esc(x.code)+')</td><td>'+esc(x.signal)+'</td><td>'+num(x.day_change_pct)+'%</td><td>'+(x.interval_change_pct==null?'—':num(x.interval_change_pct)+'%')+'</td><td>'+(x.amount_delta==null?'—':(Number(x.amount_delta)/1000000).toFixed(1)+'百万元')+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">暂无达到条件的异动观察</td></tr>';}catch(e){$('intradayMeta').textContent='盘中数据暂不可用：'+e.message;}
 }
 async function load(){
- $('status').textContent='读取中…';
- try{const r=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('尚无成功扫描结果');const d=await r.json();latest=d;const all=Array.isArray(d.candidates)?d.candidates:[];stocks=all.filter(x=>['突破临界观察','趋势回撤观察','趋势修复观察'].includes(x.state)&&Number(x.score)>=60).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0));
- $('status').textContent=d.status==='ok'?'扫描数据已载入':'数据状态异常';$('regime').textContent=d.market?.regime||'—';$('marketScore').textContent=d.market?.market_score??'—';$('marketHint').textContent=d.market?.attack_assessment||'市场广度待更新';$('marketDetail').textContent=d.market?('上涨 '+(d.market.up_count??'—')+' · 下跌 '+(d.market.down_count??'—')+' · 涨停估算 '+(d.market.limit_up_proxy??'—')+' · 跌停估算 '+(d.market.limit_down_proxy??'—')+' · '+(d.market.style?.label||'风格待判断')):'';$('updated').textContent=d.updated_at?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(d.updated_at))+' 北京时间':'—';$('topCount').textContent=stocks.length+' 只';$('analyzed').textContent=d.coverage?.analyzed??'—';const cov=d.coverage||{},hasWarehouseMetrics=Number.isFinite(Number(cov.database_covered_eligible)),dbCovered=cov.database_covered_eligible??0,eligible=cov.eligible_after_filters??'—',fallback=cov.live_fallback_analyzed??0,missing=cov.not_yet_covered??'—';
- $('coverageHint').textContent=hasWarehouseMetrics?('历史库覆盖 '+dbCovered+' / '+eligible+' · 实时补查 '+fallback+' · 尚未覆盖 '+missing+' · 估值覆盖 '+(cov.valuation_covered_eligible??0)):'当前为旧版扫描数据；等待历史库接入后的新版覆盖统计';$('sampleCount').textContent=['3w','6w','12w'].map(h=>d.performance?.[h]?.samples||0).join(' / ');
+ $('status').textContent='正在连接 Mac mini…';
+ let source='static';
+ try{
+  let d;
+  try{
+   const api='https://mac-mini.tail3b4bf7.ts.net';
+   const [marketResponse,dbResponse]=await Promise.all([
+    fetch(api+'/api/market/latest?t='+Date.now(),{cache:'no-store'}),
+    fetch(api+'/api/database/status?t='+Date.now(),{cache:'no-store'})
+   ]);
+   if(!marketResponse.ok)throw Error('Mac mini行情接口 HTTP '+marketResponse.status);
+   if(!dbResponse.ok)throw Error('Mac mini数据库接口 HTTP '+dbResponse.status);
+   d=await marketResponse.json();
+   const db=await dbResponse.json();
+   d.coverage=d.coverage||{};
+   d.coverage.database=db;
+   d.local_database=db;
+   source='mac';
+  }catch(apiError){
+   const fallback=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});
+   if(!fallback.ok)throw Error('Mac mini不可用，且GitHub静态快照也不可用：'+apiError.message);
+   d=await fallback.json();
+   d.local_api_error=apiError.message;
+  }
+  latest=d;const all=Array.isArray(d.candidates)?d.candidates:[];stocks=all.filter(x=>['突破临界观察','趋势回撤观察','趋势修复观察'].includes(x.state)&&Number(x.score)>=60).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0));
+ $('status').textContent=source==='mac'?'Mac mini已连接 · 数据通道正常':'Mac mini离线 · 当前为静态快照（非实时）';$('regime').textContent=d.market?.regime||'—';$('marketScore').textContent=d.market?.market_score??'—';$('marketHint').textContent=d.market?.attack_assessment||'市场广度待更新';$('marketDetail').textContent=d.market?('上涨 '+(d.market.up_count??'—')+' · 下跌 '+(d.market.down_count??'—')+' · 涨停估算 '+(d.market.limit_up_proxy??'—')+' · 跌停估算 '+(d.market.limit_down_proxy??'—')+' · '+(d.market.style?.label||'风格待判断')):'';$('updated').textContent=d.updated_at?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(d.updated_at))+' 北京时间':'—';$('topCount').textContent=stocks.length+' 只';$('analyzed').textContent=d.coverage?.analyzed??'—';const cov=d.coverage||{},hasWarehouseMetrics=Number.isFinite(Number(cov.database_covered_eligible)),dbCovered=cov.database_covered_eligible??0,eligible=cov.eligible_after_filters??'—',fallback=cov.live_fallback_analyzed??0,missing=cov.not_yet_covered??'—';
+ $('coverageHint').textContent=(d.local_database&&d.local_database.available?'Mac mini本地库：'+(d.local_database.covered_symbols??0)+'只 · 估值覆盖 '+(d.local_database.valuation_symbols??0)+'只 · 最新交易日 '+(d.local_database.last_trade_date||'—')+'；':'')+(hasWarehouseMetrics?('扫描覆盖 '+dbCovered+' / '+eligible+' · 实时补查 '+fallback+' · 尚未覆盖 '+missing+' · 估值覆盖 '+(cov.valuation_covered_eligible??0)):'扫描覆盖统计尚未接入');$('sampleCount').textContent=['3w','6w','12w'].map(h=>d.performance?.[h]?.samples||0).join(' / ');
  $('summary').textContent=hasWarehouseMetrics?('全市场符合流动性条件 '+eligible+' 只；历史库已覆盖 '+dbCovered+' 只，本轮有效分析 '+(cov.analyzed??all.length)+' 只。'+(Number(missing)>0?'历史数据库仍在分批建库，尚有 '+missing+' 只未覆盖；未覆盖股票不能视为已完成技术分析。':'历史库已覆盖全部符合条件的股票。')+(stocks.length?' 页面仅展示评分靠前且未触发过热风险的不设固定数量上限。':' 本轮没有达到展示条件的候选。')):('当前显示的是旧版扫描结果，个股历史行情源仍限于最多50只成交额靠前股票。全市场历史数据库已接入新版扫描程序，但尚未产出首份新版覆盖统计。');
  if((d.coverage?.analyzed||0)<8){$('qualityNotice').textContent='有效行情覆盖不足，当前数据不应作为投资决策依据。请等待数据源恢复后重新扫描。';}
  if(hasWarehouseMetrics&&Number(missing)>0){$('qualityNotice').textContent+=' 历史数据库尚未完成全市场建库，本轮属于部分覆盖扫描；系统会显示已覆盖数量，不会把未覆盖股票算作已分析。';}
@@ -53,7 +76,7 @@ async function load(){
  for(const h of ['3w','6w','12w']){const p=d.performance?.[h]||{};$('perf'+h).textContent=p.samples?p.samples+'个样本 · 胜率 '+pct(p.win_rate):'待积累';$('perf'+h+'ret').textContent=p.mean_return==null?'完整未来窗口后统计':'平均收益 '+pct(p.mean_return)+' · 中位回撤 '+pct(p.median_max_drawdown);}
  render();
  document.dispatchEvent(new CustomEvent('ashare:data-loaded',{detail:d}));
- }catch(e){$('status').textContent='暂无有效扫描结果';$('topCount').textContent='0只';$('analyzed').textContent='—';$('summary').textContent='扫描数据尚未成功生成。当前不展示旧候选作为投资机会。';$('candidates').innerHTML='<div class="empty">暂无可用的真实扫描结果。等待行情接口修复并完成至少8只有效历史行情分析后，才会展示候选。</div>';}
+ }catch(e){$('status').textContent='数据读取失败：'+e.message;$('topCount').textContent='0只';$('analyzed').textContent='—';$('summary').textContent='扫描数据尚未成功生成。当前不展示旧候选作为投资机会。';$('candidates').innerHTML='<div class="empty">暂无可用的真实扫描结果。等待行情接口修复并完成至少8只有效历史行情分析后，才会展示候选。</div>';}
 }
 ['search','state','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));$('reload').addEventListener('click',load);
 const DISPATCH_API='https://a-share-research-dispatch.lyf-lb.workers.dev/dispatch';
