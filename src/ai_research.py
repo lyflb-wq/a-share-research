@@ -134,7 +134,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", type=Path, default=ROOT / "site/data/latest.json")
     parser.add_argument("--json-out", type=Path, default=ROOT / "site/data/ai_research_pack.json")
-    parser.add_argument("--markdown-out", type=Path, default=ROOT / "reports/ai_research_pack.md")
+    parser.add_argument("--markdown-out", type=Path, default=ROOT / "site/data/ai_research_pack.md")
     args = parser.parse_args()
     pack = write_pack(args.input, args.json_out, args.markdown_out)
     print(f"AI research pack generated: {pack['research_candidate_count']} candidates; "
