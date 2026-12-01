@@ -1,0 +1,1 @@
+Trigger a real scan using BaoStock history, Tencent-first snapshots, and incremental cache.
