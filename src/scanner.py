@@ -103,12 +103,36 @@ def history(code: str):
     for name, fetch in providers:
         try:
             df=fetch()
-            if df is not None and not df.empty and {"收盘","成交量","最高"}.issubset(df.columns):
-                df.to_csv(path,index=False,encoding="utf-8-sig")
-                logging.info("%s history source for %s",name,code)
-                time.sleep(float(CFG["request_pause_seconds"]))
-                return df
-            errors.append(f"{name}: empty or unexpected schema")
+            if df is None or df.empty:
+                errors.append(f"{name}: empty response")
+                continue
+            # Tencent's history endpoint returns English field names
+            # (date/open/close/high/low/volume/amount); normalize both
+            # providers to the Chinese schema consumed by evaluate().
+            aliases={
+                "date":"日期", "open":"开盘", "close":"收盘",
+                "high":"最高", "low":"最低", "volume":"成交量",
+                "amount":"成交额", "turnover":"换手率",
+                "change":"涨跌额", "change_pct":"涨跌幅",
+            }
+            rename={k:v for k,v in aliases.items() if k in df.columns and v not in df.columns}
+            if rename:
+                df=df.rename(columns=rename)
+            required={"收盘","成交量","最高"}
+            if not required.issubset(df.columns):
+                errors.append(f"{name}: unexpected schema {list(df.columns)[:12]}")
+                continue
+            df=df.copy()
+            for col in required:
+                df[col]=pd.to_numeric(df[col],errors="coerce")
+            df=df.dropna(subset=["收盘","成交量","最高"])
+            if df.empty:
+                errors.append(f"{name}: no valid numeric bars")
+                continue
+            df.to_csv(path,index=False,encoding="utf-8-sig")
+            logging.info("%s history source for %s (%d bars)",name,code,len(df))
+            time.sleep(float(CFG["request_pause_seconds"]))
+            return df
         except Exception as exc:
             errors.append(f"{name}: {str(exc)[:140]}")
             logging.warning("%s history failed for %s: %s",name,code,exc)
