@@ -28,14 +28,16 @@ def test_incomplete_horizon():
 
 from tracking import update_outcomes
 
-def test_outcome_tracker_waits_for_complete_future_window(tmp_path):
-    cache=tmp_path/"cache"; cache.mkdir()
-    closes=[10.0+i*0.1 for i in range(61)]
-    bars=pd.DataFrame({"日期":pd.bdate_range("2024-01-02",periods=61).strftime("%Y-%m-%d"),"收盘":closes})
-    bars.to_csv(cache/"600000.csv",index=False)
+def test_outcome_tracker_uses_full_market_daily_snapshots(tmp_path):
+    from tracking import update_outcomes
+    snapshots=tmp_path/"snapshots"; snapshots.mkdir()
+    dates=pd.bdate_range("2024-01-02",periods=61)
+    for i,date in enumerate(dates):
+        pd.DataFrame({"代码":["600000"],"最新价":[10.0+i*0.1]}).to_csv(
+            snapshots/(date.strftime("%Y%m%d")+".csv"),index=False)
     archive=tmp_path/"archive.csv"
     pd.DataFrame([{"code":"600000","as_of":"2024-01-02T15:10:00+08:00"}]).to_csv(archive,index=False)
-    result=update_outcomes(archive,cache)
+    result=update_outcomes(archive,snapshots)
     assert pd.notna(result.loc[0,"3w_return"])
     assert pd.notna(result.loc[0,"6w_return"])
     assert pd.notna(result.loc[0,"12w_return"])
