@@ -48,7 +48,7 @@
   const gaps=(m.data_gaps||[]);document.querySelector('#marketWarnings').textContent=gaps.length?'数据限制：'+gaps.join('；'):'当前扫描未报告额外数据缺口。';
   const c=d.coverage||{},db=c.database||{};
   document.querySelector('#systemMetrics').innerHTML=[
-   ['数据更新时间',d.updated_at||'—'],
+   ['数据更新时间',d.updated_at?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(d.updated_at))+' 北京时间':'—'],
    ['行情快照范围',m.universe||'—'],
    ['符合筛选条件',c.eligible_after_filters??'—'],
    ['已完成深度分析',c.analyzed??'—'],
