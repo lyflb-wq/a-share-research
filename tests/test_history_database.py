@@ -63,3 +63,33 @@ def test_duckdb_schema_and_incremental_batch_selection(tmp_path, monkeypatch):
         assert con.execute("SELECT count(*) FROM daily_bars").fetchone()[0] == 0
     finally:
         con.close()
+
+
+
+class FakeValuationBaoStock:
+    def query_history_k_data_plus(self, code, fields, **kwargs):
+        assert "peTTM" in fields and "pbMRQ" in fields
+        result = FakeResult([
+            ["2026-11-30", code, "12.5", "10.2", "1.1", "2.3", "3.4", "0.8", "1", "0"],
+        ])
+        result.fields = ["date", "code", "close", "peTTM", "pbMRQ", "psTTM",
+                         "pcfNcfTTM", "turn", "tradestatus", "isST"]
+        return result
+
+
+def test_valuation_snapshots_are_stored_separately(tmp_path, monkeypatch):
+    monkeypatch.setattr(hd, "STORE", tmp_path)
+    monkeypatch.setattr(hd, "DB_PATH", tmp_path / "test.duckdb")
+    con = hd.connect()
+    try:
+        row = SimpleNamespace(code="sh.600000", ipo_date=None)
+        count = hd.fetch_valuation(FakeValuationBaoStock(), con, row)
+        assert count == 1
+        saved = con.execute(
+            "SELECT pe_ttm, pb_mrq, ps_ttm, pcf_ncf_ttm, trade_status, is_st "
+            "FROM valuation_daily WHERE code = ?", ["sh.600000"]
+        ).fetchone()
+        assert saved == (10.2, 1.1, 2.3, 3.4, "1", "0")
+        assert con.execute("SELECT count(*) FROM daily_bars").fetchone()[0] == 0
+    finally:
+        con.close()
