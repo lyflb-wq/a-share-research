@@ -1,5 +1,9 @@
 name: Financial data pilot
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/financial-pilot.trigger"
   workflow_dispatch:
     inputs:
       code:
