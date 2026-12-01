@@ -129,11 +129,17 @@ def run():
     out.to_csv(report_path, index=False, encoding="utf-8-sig")
     archive_path = REPORTS / "recommendations_archive.csv"
     append_recommendations(report_path, archive_path)
-    update_outcomes(archive_path, snapshot_dir)
+    outcomes = update_outcomes(archive_path, snapshot_dir)
+    performance = {}
+    for horizon in ("3w", "6w", "12w"):
+        returns = pd.to_numeric(outcomes.get(f"{horizon}_return"), errors="coerce").dropna() if outcomes is not None and f"{horizon}_return" in outcomes else pd.Series(dtype="float64")
+        drawdowns = pd.to_numeric(outcomes.get(f"{horizon}_max_drawdown"), errors="coerce").dropna() if outcomes is not None and f"{horizon}_max_drawdown" in outcomes else pd.Series(dtype="float64")
+        performance[horizon] = {"samples":int(len(returns)),"win_rate":float((returns > 0).mean()) if len(returns) else None,"mean_return":float(returns.mean()) if len(returns) else None,"median_max_drawdown":float(drawdowns.median()) if len(drawdowns) else None}
     pd.DataFrame([market]).to_csv(REPORTS / f"market_{stamp}.csv", index=False, encoding="utf-8-sig")
     payload = {"status":"ok", "updated_at":updated, "market":market,
                "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),"selection":"按当日成交额排序，最多扫描配置数量；非全主板覆盖"},
                "industries":industries,
+               "performance":performance,
                "candidates":[{k:json_safe(v) for k,v in row.items()} for row in out.to_dict(orient="records")]}
     public_data = ROOT / "site" / "data"
     public_data.mkdir(parents=True, exist_ok=True)
