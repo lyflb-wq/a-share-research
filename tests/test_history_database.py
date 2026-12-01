@@ -1,0 +1,65 @@
+import sys
+from pathlib import Path
+from types import SimpleNamespace
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import pandas as pd
+import history_database as hd
+
+
+class FakeResult:
+    error_code = "0"
+    error_msg = ""
+    fields = ["code", "code_name", "type", "status"]
+
+    def __init__(self, rows):
+        self.rows = iter(rows)
+
+    def next(self):
+        try:
+            self.current = next(self.rows)
+            return True
+        except StopIteration:
+            return False
+
+    def get_row_data(self):
+        return self.current
+
+
+class FakeBaoStock:
+    def query_stock_basic(self):
+        return FakeResult([
+            ["sh.600000", "浦发银行", "1", "1"],
+            ["sz.300001", "特锐德", "1", "1"],
+            ["sh.688001", "科创样本", "1", "1"],
+            ["sz.000001", "平安银行", "1", "1"],
+        ])
+
+
+def test_universe_handles_missing_ipo_date_and_filters_board_scope():
+    universe = hd.get_universe(FakeBaoStock())
+    assert list(universe["code"]) == ["sh.600000", "sz.000001"]
+    assert universe["ipo_date"].isna().all()
+
+
+def test_duckdb_schema_and_incremental_batch_selection(tmp_path, monkeypatch):
+    monkeypatch.setattr(hd, "STORE", tmp_path)
+    monkeypatch.setattr(hd, "DB_PATH", tmp_path / "test.duckdb")
+    con = hd.connect()
+    try:
+        universe = pd.DataFrame([
+            {"code": "sh.600000", "code_name": "浦发银行", "ipo_date": None},
+            {"code": "sz.000001", "code_name": "平安银行", "ipo_date": None},
+            {"code": "sh.600001", "code_name": "邮信银行", "ipo_date": None},
+        ])
+        batch = hd.select_batch(con, universe, 2)
+        assert [row.code for row in batch] == ["sh.600000", "sh.600001"]
+        con.execute(
+            "INSERT INTO sync_state (code, stock_name, last_trade_date, status) VALUES (?, ?, ?, ?)",
+            ["sh.600000", "浦发银行", "2026-11-30", "ok"],
+        )
+        batch = hd.select_batch(con, universe, 2)
+        assert "sh.600000" not in [row.code for row in batch]
+        assert con.execute("SELECT count(*) FROM daily_bars").fetchone()[0] == 0
+    finally:
+        con.close()
