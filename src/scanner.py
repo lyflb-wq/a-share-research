@@ -104,8 +104,10 @@ def normalize_history(df, provider):
     required={"收盘","成交量","最高"}
     if not required.issubset(out.columns):
         raise RuntimeError(f"{provider}: unexpected schema {list(out.columns)[:12]}")
-    for col in required:
-        out[col]=pd.to_numeric(out[col],errors="coerce")
+    numeric_columns = ("开盘", "收盘", "最高", "最低", "成交量", "成交额", "换手率", "涨跌幅")
+    for col in numeric_columns:
+        if col in out.columns:
+            out[col] = pd.to_numeric(out[col], errors="coerce")
     out=out.dropna(subset=["收盘","成交量","最高"])
     if out.empty:
         raise RuntimeError(f"{provider}: no valid numeric bars")
