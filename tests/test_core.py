@@ -2,7 +2,7 @@ import sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import pandas as pd
-from scanner import evaluate, mainboard
+from scanner import evaluate, mainboard, normalize_spot
 from market import summarize_market
 from tracking import forward_metrics
 
@@ -51,3 +51,16 @@ def test_trading_calendar_blocks_non_trading_day(tmp_path, monkeypatch):
     pd.DataFrame({"trade_date":[(today-timedelta(days=1)).isoformat()]}).to_csv(
         tmp_path/"trade_dates.csv",index=False)
     assert scanner.is_trading_day() is False
+
+
+def test_tencent_spot_normalization_estimates_turnover():
+    raw=pd.DataFrame({
+        "code":["sh600000"], "name":["测试银行"], "zdf":["1.5"],
+        "hsl":["0.5"], "ltsz":["1000"],
+    })
+    result=normalize_spot(raw,"Tencent")
+    assert result.loc[0,"代码"]=="600000"
+    assert result.loc[0,"名称"]=="测试银行"
+    assert result.loc[0,"涨跌幅"]==1.5
+    assert result.loc[0,"成交额"]==500_000_000
+    assert bool(result.loc[0,"成交额估算"])
