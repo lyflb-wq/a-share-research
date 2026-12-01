@@ -123,9 +123,10 @@ def select_batch(con, universe, limit):
 
 def fetch_one(bs, con, row):
     code, name = row.code, row.code_name
-    prior = con.execute(
+    prior_rows = con.execute(
         "SELECT max(trade_date) FROM daily_bars WHERE code = ?", [code]
-    ).fetchone()[0]
+    ).fetchall()
+    prior = prior_rows[0][0]
     if prior:
         begin = max(START_DATE, prior - timedelta(days=10))
     else:
@@ -162,9 +163,10 @@ def fetch_one(bs, con, row):
         con.register("incoming_bars", frame)
         con.execute("INSERT OR REPLACE INTO daily_bars SELECT * FROM incoming_bars")
         con.unregister("incoming_bars")
-    latest = con.execute(
+    latest_rows = con.execute(
         "SELECT max(trade_date) FROM daily_bars WHERE code = ?", [code]
-    ).fetchone()[0]
+    ).fetchall()
+    latest = latest_rows[0][0]
     con.execute("""
         INSERT OR REPLACE INTO sync_state
         VALUES (?, ?, ?, ?, ?, ?)
