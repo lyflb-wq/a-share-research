@@ -20,6 +20,20 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
 def mainboard(code: str) -> bool:
     return str(code).zfill(6).startswith(tuple(CFG["mainboard_prefixes"]))
 
+def is_trading_day():
+    import akshare as ak
+    path = CACHE / "trade_dates.csv"
+    if path.exists() and datetime.now() - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(days=30):
+        calendar = pd.read_csv(path)
+    else:
+        calendar = ak.tool_trade_date_hist_sina()
+        calendar.to_csv(path, index=False, encoding="utf-8-sig")
+    date_col = next((c for c in ("trade_date", "日期") if c in calendar.columns), None)
+    if date_col is None:
+        raise RuntimeError("Trading calendar API returned an unknown schema; refusing to create a false trading-day snapshot.")
+    dates = pd.to_datetime(calendar[date_col], errors="coerce").dt.date
+    return datetime.now().date() in set(dates.dropna())
+
 def cached_spot():
     import akshare as ak
     path = CACHE / "spot.csv"
@@ -94,6 +108,9 @@ def json_safe(value):
     return value
 
 def run():
+    if not is_trading_day():
+        logging.info("Today is not an exchange trading day; no snapshot or forward-label observation will be created.")
+        return
     logging.info("Fetching market snapshot")
     spot = cached_spot()
     snapshot_dir = ROOT / "data" / "snapshots"
