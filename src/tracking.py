@@ -5,7 +5,8 @@ import pandas as pd
 
 HORIZONS={"3w":15,"6w":30,"12w":60}
 
-def forward_metrics(close, entry_index:int, horizon:int):
+def forward_metrics(close, entry_index:int, horizon:int, round_trip_cost_rate:float=0.002):
+    """Measure gross and estimated net returns; default 20bp round-trip cost is an explicit model assumption."""
     prices=pd.Series(close,dtype="float64").reset_index(drop=True)
     end=entry_index+horizon
     if entry_index<0 or end>=len(prices): return None
@@ -13,7 +14,10 @@ def forward_metrics(close, entry_index:int, horizon:int):
     path=prices.iloc[entry_index+1:end+1]
     if entry<=0 or path.empty: return None
     peak=pd.concat([pd.Series([entry]),path]).cummax().iloc[1:]
-    return {"forward_return":float(path.iloc[-1]/entry-1),
+    gross=float(path.iloc[-1]/entry-1)
+    return {"forward_return":gross,
+            "net_forward_return":gross-round_trip_cost_rate,
+            "round_trip_cost_rate":float(round_trip_cost_rate),
             "max_drawdown":float((path/peak-1).min())}
 
 def append_recommendations(report_path:Path, archive_path:Path):
@@ -27,7 +31,7 @@ def append_recommendations(report_path:Path, archive_path:Path):
     combined.to_csv(archive_path,index=False,encoding="utf-8-sig")
     return combined
 
-def update_outcomes(archive_path:Path, snapshot_dir:Path, output_path:Path|None=None):
+def update_outcomes(archive_path:Path, snapshot_dir:Path, output_path:Path|None=None, round_trip_cost_rate:float=0.002):
     """Use daily full-market snapshots, so outcomes do not depend on today's candidate universe."""
     if not archive_path.exists(): return None
     archive=pd.read_csv(archive_path,dtype={"code":str})
@@ -54,7 +58,7 @@ def update_outcomes(archive_path:Path, snapshot_dir:Path, output_path:Path|None=
     dates=sorted(history["date"].drop_duplicates().tolist())
     date_index={d:i for i,d in enumerate(dates)}
     for horizon in HORIZONS:
-        for metric in ("return","max_drawdown"):
+        for metric in ("return","net_return","max_drawdown"):
             col=f"{horizon}_{metric}"
             if col not in archive: archive[col]=float("nan")
     grouped={code:group.reset_index(drop=True) for code,group in history.groupby("code")}
@@ -72,9 +76,10 @@ def update_outcomes(archive_path:Path, snapshot_dir:Path, output_path:Path|None=
         entry=match[0]
         prices=bars["close"]
         for label,days in HORIZONS.items():
-            metrics=forward_metrics(prices,entry,days)
+            metrics=forward_metrics(prices,entry,days,round_trip_cost_rate=round_trip_cost_rate)
             if metrics is None: continue
             archive.at[idx,f"{label}_return"]=metrics["forward_return"]
+            archive.at[idx,f"{label}_net_return"]=metrics["net_forward_return"]
             archive.at[idx,f"{label}_max_drawdown"]=metrics["max_drawdown"]
     target=output_path or archive_path
     archive.to_csv(target,index=False,encoding="utf-8-sig")
