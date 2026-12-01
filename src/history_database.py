@@ -94,6 +94,8 @@ def select_batch(con, universe, limit):
         last = known.get(code)
         if pd.isna(last):
             last = None
+        elif isinstance(last, (pd.Timestamp, datetime)):
+            last = last.date()
         # Missing symbols first, then the stalest update. A small overlap
         # refreshes recent sessions and repairs temporary source gaps.
         sort_date = last or date(1900, 1, 1)
