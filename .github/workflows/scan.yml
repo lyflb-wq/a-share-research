@@ -36,7 +36,7 @@ jobs:
           path: data/history_db
           key: a-share-history-db-scan-${{ github.run_id }}
           restore-keys: |
-            a-share-history-db-${{ runner.os }}-
+            a-share-history-db-v2-${{ runner.os }}-
       - run: pip install -r requirements.txt
       - name: Run candidate scanner
         run: python src/scanner.py
