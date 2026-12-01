@@ -19,7 +19,7 @@ def test_evaluate_insufficient():
     assert evaluate(pd.DataFrame({"close":[1,2],"volume":[1,2]})) is None
 
 def test_forward_metrics():
-    result=forward_metrics([10,10,11,9,12,11],0,3)
+    result=forward_metrics([10,10,11,9,12,11],0,4)
     assert result is not None and round(result["forward_return"],3)==0.2
     assert round(result["max_drawdown"],3)==-0.182
 
