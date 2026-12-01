@@ -48,5 +48,5 @@ function render(){
 }
 function show(code){const x=stocks.find(v=>String(v.code)===String(code));if(!x)return;$('detail').innerHTML='<b>'+esc(x.code)+' '+esc(x.name)+'</b><p>筛选理由：'+esc(x.reasons||'暂无')+'</p><p>风险标记：'+esc(x.risks||'当前规则未标记')+'</p><p>所属市场环境：'+esc(x.market_regime||'—')+'；个股评分：'+num(x.score)+'</p>';}
 ['search','state','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
-$('reload').addEventListener('click',load);load();
+$('reload').addEventListener('click',load);load();setInterval(load,300000);
 </script></body></html>
