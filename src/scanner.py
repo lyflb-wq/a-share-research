@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Explainable main-board A-share scanner. Research only; no trading."""
 from __future__ import annotations
-import json, time, logging
+import json, time, logging, socket
 from pathlib import Path
 from datetime import datetime, timedelta
 import numpy as np
@@ -136,6 +136,7 @@ def history(code: str):
     # Primary: BaoStock independent data service; only request the recent window.
     try:
         import baostock as bs
+        socket.setdefaulttimeout(15)
         global _BAOSTOCK_SESSION_READY
         if not _BAOSTOCK_SESSION_READY:
             login = bs.login()
