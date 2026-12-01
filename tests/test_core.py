@@ -79,3 +79,20 @@ def test_tencent_history_english_schema_normalization():
     assert list(result["成交量"])==[100000,120000]
     assert list(result["最高"])==[10.3,10.5]
     assert "日期" in result.columns and "成交额" in result.columns
+
+
+def test_baostock_history_schema_normalization():
+    from scanner import normalize_history
+    raw = pd.DataFrame({
+        "date": ["2026-11-30", "2026-12-01"],
+        "open": ["10.0", "10.2"], "close": ["10.1", "10.4"],
+        "high": ["10.3", "10.5"], "low": ["9.9", "10.0"],
+        "volume": ["100000", "120000"], "amount": ["1000000", "1250000"],
+        "turn": ["0.5", "0.6"], "pctChg": ["1.0", "2.9"],
+    })
+    result = normalize_history(raw, "BaoStock")
+    assert list(result["收盘"]) == [10.1, 10.4]
+    assert list(result["成交量"]) == [100000, 120000]
+    assert list(result["最高"]) == [10.3, 10.5]
+    assert list(result["换手率"]) == [0.5, 0.6]
+    assert list(result["涨跌幅"]) == [1.0, 2.9]
