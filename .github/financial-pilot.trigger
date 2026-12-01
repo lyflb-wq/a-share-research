@@ -1,1 +1,1 @@
-Run one-stock financial data pilot using the default configured code.
+Retry financial data pilot after input fallback fix.
