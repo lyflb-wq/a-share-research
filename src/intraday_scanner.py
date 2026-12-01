@@ -18,6 +18,24 @@ def in_market_session(now):
     t = now.hour * 60 + now.minute
     return 9 * 60 + 30 <= t <= 11 * 60 + 30 or 13 * 60 <= t <= 15 * 60
 
+def is_trading_day(now):
+    import akshare as ak
+    calendar_path=ROOT / "data" / "cache" / "trade_dates.csv"
+    calendar_path.parent.mkdir(parents=True,exist_ok=True)
+    if calendar_path.exists() and datetime.now().timestamp()-calendar_path.stat().st_mtime < 30*86400:
+        calendar=pd.read_csv(calendar_path)
+    else:
+        fn=getattr(ak,"calendar_trade_date_hist_sina",None) or getattr(ak,"tool_trade_date_hist_sina",None)
+        if fn is None:
+            raise RuntimeError("交易日历接口不可用，停止盘中扫描以避免节假日误报")
+        calendar=fn()
+        calendar.to_csv(calendar_path,index=False,encoding="utf-8-sig")
+    col=next((c for c in ("trade_date","日期") if c in calendar.columns),None)
+    if col is None:
+        raise RuntimeError("交易日历字段不匹配，停止盘中扫描")
+    dates=pd.to_datetime(calendar[col],errors="coerce").dt.date
+    return now.date() in set(dates.dropna())
+
 def fetch_spot():
     import akshare as ak
     errors=[]
@@ -51,7 +69,13 @@ def main():
     if now.weekday() >= 5 or not in_market_session(now):
         logging.info("Outside A-share trading session; no intraday scan.")
         return
+    if not is_trading_day(now):
+        logging.info("Exchange holiday; no intraday scan.")
+        return
     CACHE.mkdir(parents=True,exist_ok=True)
+    for old in CACHE.glob("*.csv"):
+        if not old.name.startswith(now.strftime("%Y%m%d")+"_"):
+            old.unlink()
     day=now.strftime("%Y%m%d")
     current=fetch_spot()
     current=current[current["代码"].str.startswith(tuple(CFG["mainboard_prefixes"]))]
