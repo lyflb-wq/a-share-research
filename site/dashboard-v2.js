@@ -23,6 +23,7 @@
   (g.nodes||[]).forEach(n=>{if(n&&!moved.has(n)){panel.appendChild(n);moved.add(n);}});
   if(g.placeholder){const p=document.createElement('div');p.className='module-placeholder';p.innerHTML='<span class="module-status">待接入真实数据</span><h3>'+g.title+'</h3><p>'+g.body+'</p>';panel.appendChild(p);}
   if(g.id==='research'){const p=document.createElement('div');p.className='card';p.innerHTML='<div class="k">研究范围：本轮已取得历史行情的股票；不代表全市场完整覆盖</div><div class="toolbar"><select id="researchStockSelect" style="min-width:220px;flex:1"><option value="">等待扫描数据</option></select></div><div id="researchStockDetail" class="empty">扫描结果载入后，可在这里逐只查看技术结构、观察价位和证据缺口。</div>';panel.appendChild(p);}
+  if(g.id==='signals'){const p=document.createElement('div');p.className='card';p.id='signalWatchList';p.innerHTML='<div class="empty">等待候选研究数据载入</div>';panel.appendChild(p);}
   panels.appendChild(panel);
  });
  // Existing data sections are moved, not cloned, so the current render functions keep working.
@@ -94,6 +95,17 @@
   };
   select.onchange=draw;draw();
  }
- document.addEventListener('ashare:data-loaded',()=>{renderResearch();});
- setTimeout(renderResearch,0);
+ function renderSignals(){
+  if(typeof latest==='undefined'||!latest||!Array.isArray(latest.candidates))return;
+  const host=document.getElementById('signalWatchList');if(!host)return;
+  const rows=latest.candidates;
+  const watch=rows.filter(x=>['突破临界观察','趋势回撤观察','趋势修复观察'].includes(x.state))
+   .sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0));
+  const counts=['突破临界观察','趋势回撤观察','趋势修复观察','短线过热','等待方向确认','中期趋势偏弱']
+   .map(state=>({state,count:rows.filter(x=>x.state===state).length}));
+  const table=watch.slice(0,30).map(x=>'<tr><td>'+safe(x.name)+'<div class="panel-caption">'+safe(x.code)+'</div></td><td>'+safe(x.state)+'</td><td>'+fmtNum(x.current_price)+'</td><td>'+fmtNum(x.watch_trigger_price)+'</td><td>'+fmtNum(x.pullback_zone_low)+'—'+fmtNum(x.pullback_zone_high)+'</td><td>'+fmtNum(x.invalidation_price)+'</td><td>'+fmtNum(x.score,0)+'</td></tr>').join('');
+  host.innerHTML='<div class="k">技术观察池：'+watch.length+'只 · 本轮已分析：'+rows.length+'只</div><div class="metrics">'+counts.map(x=>'<div class="metric"><span class="k">'+x.state+'</span><b>'+x.count+'</b></div>').join('')+'</div><div class="tablebox" style="margin-top:12px"><table><thead><tr><th>股票</th><th>观察状态</th><th>现价</th><th>突破观察价</th><th>回撤观察区</th><th>失效参考</th><th>优先级</th></tr></thead><tbody>'+(table||'<tr><td colspan="7" class="empty">当前没有符合观察状态的候选，不为凑数而生成信号。</td></tr>')+'</tbody></table></div><p class="panel-caption" style="margin-top:10px">以上为扫描器生成的技术观察状态，不是已触发买入信号。价格条件需要新鲜行情复核；评分是研究优先级，不是上涨概率。数据时间：'+safe(latest.updated_at)+'</p>';
+ }
+ document.addEventListener('ashare:data-loaded',()=>{renderResearch();renderSignals();});
+ setTimeout(()=>{renderResearch();renderSignals();},0);
 })();
