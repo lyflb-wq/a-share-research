@@ -1,92 +1,56 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>A股候选研究台</title>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101827"><title>A股投资机会研究台</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#26364b;--muted:#91a2b8;--text:#edf3fa;--blue:#68a7ff;--green:#40c99a;--red:#ff7b83;--amber:#e8b85c}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{padding:22px max(16px,calc((100vw - 1240px)/2));background:#101b2b;border-bottom:1px solid var(--line)}.wrap{max-width:1240px;margin:auto;padding:20px 16px}h1{font-size:23px;margin:0 0 4px}.sub,.muted{color:var(--muted)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pill{border:1px solid #38516e;border-radius:20px;padding:5px 11px;color:#b7d5ff;font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px}.k{font-size:12px;color:var(--muted)}.v{font-size:23px;font-weight:650;margin-top:5px}.v.small{font-size:17px}.section{margin-top:22px}.section h2{font-size:16px;margin:0 0 12px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select{background:#101b2b;border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:8px;min-width:145px}button{background:#26364b;border:0;color:white;border-radius:8px;padding:9px 14px;cursor:pointer}.tablebox{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:900px;background:var(--panel)}th,td{text-align:left;padding:10px 11px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:#a9bad0;font-weight:550;background:#172438;position:sticky;top:0}tr[data-code]{cursor:pointer}tr[data-code]:hover td{background:#172438}.score{font-weight:700;color:#8fc0ff}.up{color:var(--green)}.down{color:var(--red)}.tag{font-size:11px;border:1px solid #3b506b;padding:3px 7px;border-radius:5px}.empty{text-align:center;padding:35px;color:var(--muted)}.foot{padding:20px 0 40px;color:var(--muted);font-size:12px}.notice{border-left:3px solid var(--amber);padding:10px 13px;background:#211e18;color:#d8c59c;border-radius:5px;margin-top:14px;font-size:12px}
-@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}header{padding:17px 13px}h1{font-size:20px}.v{font-size:20px}.wrap{padding:15px 11px}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{padding:22px max(16px,calc((100vw - 1120px)/2));background:#101b2b;border-bottom:1px solid var(--line)}.wrap{max-width:1120px;margin:auto;padding:20px 16px}h1{font-size:23px;margin:0 0 4px}.sub,.muted,.hint{color:var(--muted)}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.pill,.tag{border:1px solid #38516e;border-radius:20px;padding:4px 10px;color:#b7d5ff;font-size:12px}.section{margin-top:22px}.section h2{font-size:16px;margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:15px}.k{font-size:12px;color:var(--muted)}.v{font-size:22px;font-weight:650;margin-top:5px}.v.small{font-size:17px}.hero{border:1px solid #38516e;background:linear-gradient(135deg,#172a42,#121d2e);border-radius:14px;padding:18px;margin-top:18px}.hero h2{font-size:18px;margin:0 0 5px}.hero p{margin:4px 0;color:var(--muted)}.candidate{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:16px;margin:10px 0}.candidate-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.stockname{font-size:18px;font-weight:700}.code{font-size:12px;color:var(--muted);margin-left:7px}.score{font-size:22px;font-weight:700;color:#8fc0ff}.reason{margin:12px 0 8px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.metric{background:#0e1928;border-radius:8px;padding:9px}.metric b{display:block;font-size:15px;margin-top:3px}.levels{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.level{border:1px solid var(--line);padding:7px 10px;border-radius:8px;font-size:12px}.risk{color:#e8c27b}.up{color:var(--green)}.down{color:var(--red)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}.toolbar input,.toolbar select{background:#101b2b;border:1px solid var(--line);color:var(--text);padding:9px 11px;border-radius:8px;min-width:145px}button{background:#26364b;border:0;color:white;border-radius:8px;padding:9px 14px;cursor:pointer}button:disabled{opacity:.5}.notice{border-left:3px solid var(--amber);padding:10px 13px;background:#211e18;color:#d8c59c;border-radius:5px;margin-top:14px;font-size:12px}.tablebox{overflow:auto;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:650px;background:var(--panel)}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:#a9bad0;background:#172438}.empty{text-align:center;padding:30px;color:var(--muted)}.foot{padding:20px 0 40px;color:var(--muted);font-size:12px}
+@media(max-width:700px){header{padding:16px 13px}.wrap{padding:14px 11px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.stockname{font-size:16px}.candidate{padding:13px}}
 </style></head><body>
-<header><div class="top"><div><h1>A股候选研究台</h1><div class="sub">沪深主板 · 3—12周观察周期 · 研究筛选，不自动交易</div></div><div class="pill" id="status">正在读取数据…</div></div></header>
+<header><div class="top"><div><h1>A股投资机会研究台</h1><div class="sub">沪深主板 · 3—12周研究周期 · 只研究、不自动交易</div></div><div class="pill" id="status">正在读取数据…</div></div></header>
 <main class="wrap">
-<div class="grid">
-<div class="card"><div class="k">市场环境</div><div class="v small" id="regime">—</div><div class="k" id="marketHint">等待市场数据</div></div>
-<div class="card"><div class="k">市场强度评分</div><div class="v" id="marketScore">—</div><div class="k">环境参考，不代表收益概率</div></div>
-<div class="card"><div class="k">候选数量</div><div class="v" id="count">—</div><div class="k" id="coverageHint">通过基础筛选的观察标的</div></div>
-<div class="card"><div class="k">数据更新时间</div><div class="v small" id="updated">—</div><div class="k">最近一次成功扫描</div></div>
+<div class="hero"><h2>今天最值得研究的机会</h2><p id="summary">正在读取最新扫描结果。系统只展示达到数据质量门槛的候选，不为凑数量强行推荐。</p><div class="top" style="margin-top:12px"><div><span class="k">本轮重点观察</span><div class="v" id="topCount">—</div></div><div><span class="k">市场环境</span><div class="v small" id="regime">—</div></div><div><span class="k">数据时间</span><div class="v small" id="updated">—</div></div></div></div>
+<div class="grid" style="margin-top:14px">
+<div class="card"><div class="k">市场强度</div><div class="v" id="marketScore">—</div><div class="k" id="marketHint">等待市场数据</div></div>
+<div class="card"><div class="k">有效分析股票</div><div class="v" id="analyzed">—</div><div class="k" id="coverageHint">等待扫描</div></div>
+<div class="card"><div class="k">历史跟踪样本</div><div class="v" id="sampleCount">—</div><div class="k">3周 / 6周 / 12周完整窗口</div></div>
 </div>
-<div class="notice">当前评分是可解释的技术面启发式排序，不是上涨概率或买入建议。候选池受公开数据接口、流动性门槛和扫描数量上限影响；系统仍在验证阶段。</div>
-<section class="section"><h2>历史候选表现</h2><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card"><div class="k">3周 · 样本 / 胜率</div><div class="v small" id="perf3w">待积累</div><div class="k" id="perf3wret">完整未来窗口后统计</div></div><div class="card"><div class="k">6周 · 样本 / 胜率</div><div class="v small" id="perf6w">待积累</div><div class="k" id="perf6wret">完整未来窗口后统计</div></div><div class="card"><div class="k">12周 · 样本 / 胜率</div><div class="v small" id="perf12w">待积累</div><div class="k" id="perf12wret">完整未来窗口后统计</div></div></div><div class="k">统计对象为历史每日候选名单，不代表未来表现；未成熟样本不计入。</div></section>
-<section class="section"><h2>行业轮动</h2><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card"><div class="k">涨幅靠前行业</div><div id="leaders" class="muted">等待行业数据</div></div><div class="card"><div class="k">跌幅靠前行业</div><div id="laggards" class="muted">等待行业数据</div></div></div></section>
-<section class="section"><h2>盘中异动观察 · 每15分钟更新</h2><div class="card"><div class="k" id="intradayMeta">等待盘中快照</div><div class="tablebox" style="margin-top:10px"><table style="min-width:700px"><thead><tr><th>代码</th><th>名称</th><th>信号</th><th>当日涨跌</th><th>近15分钟变化</th><th>近15分钟成交额增量</th></tr></thead><tbody id="intradayRows"><tr><td colspan="6" class="empty">等待首次盘中扫描</td></tr></tbody></table></div><div class="k" style="margin-top:8px">盘中数据为异动观察，不是买入信号；首次快照没有上一时点可比较。GitHub Actions 定时可能延迟。</div></div></section>
-<section class="section"><h2>候选观察名单</h2>
-<div class="toolbar"><button id="manualScan" type="button">手动扫描</button><span id="scanHint" class="muted" style="align-self:center;font-size:12px">点击后直接启动 GitHub Actions 扫描</span><input id="search" placeholder="搜索代码或名称"><select id="state"><option value="">全部状态</option><option>初始启动观察</option><option>蓄势观察</option><option>普通观察</option><option>过热风险</option></select><select id="sort"><option value="score">按综合评分</option><option value="r20">按20日涨幅</option><option value="r60">按60日涨幅</option><option value="volume_ratio">按量比</option></select><button id="reload">重新读取</button></div>
-<div class="tablebox"><table><thead><tr><th>排名</th><th>代码</th><th>名称</th><th>评分</th><th>状态</th><th>5日涨幅</th><th>20日涨幅</th><th>60日涨幅</th><th>量比</th><th>波动收缩比</th><th>距20日高点</th></tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">等待扫描数据</td></tr></tbody></table></div></section>
-<section class="section"><h2>个股观察说明</h2><div class="card"><div id="detail" class="muted">点击候选行，查看筛选理由与风险标记。</div></div></section>
-<div class="foot">数据来自项目配置的公开行情接口，可能延迟或因接口变化中断。页面仅用于研究，不构成投资建议。</div>
+<div class="notice" id="qualityNotice">当前结果仍需验证。技术筛选不能代替基本面、政策催化和资金行为研究；没有可靠证据的项目不会被编造成上涨理由。</div>
+<section class="section"><div class="top"><h2>重点候选</h2><span class="hint" id="candidateMeta">按综合研究评分排序</span></div><div class="toolbar"><input id="search" placeholder="搜索代码或名称"><select id="state"><option value="">全部状态</option><option>初始启动观察</option><option>蓄势观察</option><option>普通观察</option><option>过热风险</option></select><select id="sort"><option value="score">综合评分优先</option><option value="r20">20日趋势优先</option><option value="r60">60日趋势优先</option></select><button id="reload">刷新结果</button></div><div id="candidates"><div class="empty">等待扫描数据</div></div></section>
+<section class="section"><h2>历史候选实测表现</h2><div class="grid"><div class="card"><div class="k">3周</div><div class="v small" id="perf3w">待积累</div><div class="k" id="perf3wret">完整未来窗口后统计</div></div><div class="card"><div class="k">6周</div><div class="v small" id="perf6w">待积累</div><div class="k" id="perf6wret">完整未来窗口后统计</div></div><div class="card"><div class="k">12周</div><div class="v small" id="perf12w">待积累</div><div class="k" id="perf12wret">完整未来窗口后统计</div></div></div></section>
+<section class="section"><h2>盘中异动观察 · 每15分钟</h2><div class="card"><div class="k" id="intradayMeta">等待盘中快照</div><div class="tablebox" style="margin-top:10px"><table><thead><tr><th>股票</th><th>信号</th><th>当日涨跌</th><th>近15分钟变化</th><th>成交额增量</th></tr></thead><tbody id="intradayRows"><tr><td colspan="5" class="empty">等待首次盘中扫描</td></tr></tbody></table></div></div></section>
+<section class="section"><h2>行业资金与轮动线索</h2><div class="grid"><div class="card"><div class="k">涨幅靠前行业</div><div id="leaders" class="muted">等待行业数据</div></div><div class="card"><div class="k">跌幅靠前行业</div><div id="laggards" class="muted">等待行业数据</div></div></div></section>
+<section class="section"><div class="card"><div class="top"><b>手动启动完整扫描</b><button id="manualScan">手动扫描</button></div><div id="scanHint" class="k" style="margin-top:8px">启动后会执行行情获取、候选筛选和研究结果更新。</div></div></section>
+<div class="foot">观察触发价与趋势风险线仅由历史技术数据计算，不是买入价、止损指令或收益预测。基本面、宏观政策、行业景气、资金流和事件催化模块尚未全部接入；系统会明确标示缺失项。公开行情数据可能延迟或中断。</div>
 </main>
 <script>
-let stocks=[];
-const $=id=>document.getElementById(id);
-const pct=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'—':(Number(x)*100).toFixed(2)+'%';
-const num=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'—':Number(x).toFixed(2);
+let stocks=[],latest=null;const $=id=>document.getElementById(id);
+const pct=x=>x==null||!Number.isFinite(Number(x))?'—':(Number(x)*100).toFixed(2)+'%';
+const price=x=>x==null||!Number.isFinite(Number(x))?'—':Number(x).toFixed(2);
+const num=x=>x==null||!Number.isFinite(Number(x))?'—':Number(x).toFixed(2);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),st=$('state').value,key=$('sort').value;
+ const a=stocks.filter(x=>(!q||String(x.code).includes(q)||String(x.name).toLowerCase().includes(q))&&(!st||x.state===st)).sort((x,y)=>(Number(y[key])||0)-(Number(x[key])||0));
+ $('candidateMeta').textContent='当前显示 '+a.length+' / '+stocks.length+' 只；不是买入指令';
+ if(!a.length){$('candidates').innerHTML='<div class="empty">本轮没有达到展示条件的候选。市场环境较弱或数据覆盖不足时，空仓观察也是有效结果。</div>';return;}
+ $('candidates').innerHTML=a.map((x,i)=>'<article class="candidate"><div class="candidate-head"><div><div class="stockname">'+esc(x.name)+'<span class="code">'+esc(x.code)+'</span></div><div class="hint" style="margin-top:4px">'+esc(x.state||'观察')+' · 排名 '+(i+1)+'</div></div><div style="text-align:right"><div class="score">'+num(x.score)+'</div><div class="k">研究评分</div></div></div><div class="reason"><b>入选依据：</b>'+esc(x.reasons||'当前规则未生成明确理由')+'</div><div class="metrics"><div class="metric"><span class="k">现价</span><b>'+price(x.current_price)+'</b></div><div class="metric"><span class="k">20日涨幅</span><b>'+pct(x.r20)+'</b></div><div class="metric"><span class="k">60日涨幅</span><b>'+pct(x.r60)+'</b></div><div class="metric"><span class="k">量比</span><b>'+num(x.volume_ratio)+'</b></div></div><div class="levels"><div class="level">观察触发参考：<b>'+price(x.watch_trigger_price)+'</b></div><div class="level">趋势风险参考：<b>'+price(x.trend_risk_line)+'</b></div><div class="level">20日高点：<b>'+price(x.recent_high_20d)+'</b></div></div><div class="risk" style="margin-top:10px"><b>风险：</b>'+esc(x.risks||'暂无规则风险标记，仍需人工核查')+'</div><div class="k" style="margin-top:7px">目前依据为技术面初筛；行业催化、财务质量、估值与资金证据需进一步核验。</div></article>').join('');
+}
 async function loadIntraday(){
- try{
-  const r=await fetch('./data/intraday.json?t='+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw Error('尚无盘中数据');
-  const d=await r.json();
-  $('intradayMeta').textContent='更新时间：'+(d.updated_at||'—')+' · '+(d.comparison_available?'已与上一轮快照比较':'首次快照，下一轮开始计算短时变化')+' · 观察标的 '+(d.count??0);
-  const a=Array.isArray(d.candidates)?d.candidates:[];
-  $('intradayRows').innerHTML=a.length?a.slice(0,30).map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td><span class="tag">'+esc(x.signal)+'</span></td><td>'+num(x.day_change_pct)+'%</td><td>'+ (x.interval_change_pct==null?'—':num(x.interval_change_pct)+'%')+'</td><td>'+ (x.amount_delta==null?'—':(Number(x.amount_delta)/1000000).toFixed(1)+'百万元')+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">本轮没有达到流动性门槛的观察标的</td></tr>';
- }catch(e){$('intradayMeta').textContent='盘中数据暂不可用：'+e.message;}
+ try{const r=await fetch('./data/intraday.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('尚无盘中数据');const d=await r.json();$('intradayMeta').textContent='更新时间：'+(d.updated_at||'—')+' · '+(d.comparison_available?'已比较上一轮':'首次快照，等待下一轮比较')+' · '+(d.count??0)+'只';const a=d.candidates||[];$('intradayRows').innerHTML=a.length?a.slice(0,25).map(x=>'<tr><td>'+esc(x.name)+' ('+esc(x.code)+')</td><td>'+esc(x.signal)+'</td><td>'+num(x.day_change_pct)+'%</td><td>'+(x.interval_change_pct==null?'—':num(x.interval_change_pct)+'%')+'</td><td>'+(x.amount_delta==null?'—':(Number(x.amount_delta)/1000000).toFixed(1)+'百万元')+'</td></tr>').join(''):'<tr><td colspan="5" class="empty">暂无达到条件的异动观察</td></tr>';}catch(e){$('intradayMeta').textContent='盘中数据暂不可用：'+e.message;}
 }
 async function load(){
  $('status').textContent='读取中…';
- try{
-  const r=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});
-  if(!r.ok)throw Error('首次扫描尚未生成数据文件');
-  const d=await r.json(); stocks=Array.isArray(d.candidates)?d.candidates:[];
-  if(d.coverage)$('count').title='过滤后符合条件 '+d.coverage.eligible_after_filters+'；实际分析 '+d.coverage.analyzed+'；'+d.coverage.selection;
-  $('regime').textContent=d.market?.regime||'待更新';
-  $('marketScore').textContent=d.market?.market_score??'—';
-  $('marketHint').textContent=d.market?.up_ratio!=null?'上涨家数占比 '+pct(d.market.up_ratio)+' · '+(d.market.universe||''):'市场宽度待更新';
-  const showBoards=(id,items)=>$(id).innerHTML=items?.length?items.map(x=>'<div style="display:flex;justify-content:space-between;padding:4px 0"><span>'+esc(x.industry)+'</span><b>'+Number(x.change_pct).toFixed(2)+'%</b></div>').join(''):'暂无行业数据';
-  showBoards('leaders',d.industries?.leaders);showBoards('laggards',d.industries?.laggards);
-  for(const h of ['3w','6w','12w']){const p=d.performance?.[h]||{};$('perf'+h).textContent=p.samples? p.samples+' / '+pct(p.win_rate):'待积累';$('perf'+h+'ret').textContent=p.mean_return==null?'完整未来窗口后统计':'平均收益 '+pct(p.mean_return)+' · 中位回撤 '+pct(p.median_max_drawdown);}
-  if(d.coverage)$('coverageHint').textContent='符合条件 '+d.coverage.eligible_after_filters+' · 实际分析 '+d.coverage.analyzed+'（按成交额取前120）';
-  $('count').textContent=stocks.length;
-  $('updated').textContent=d.updated_at||'—';
-  $('status').textContent=d.status==='ok'?'数据已载入':'等待首次扫描'; render();
- }catch(e){$('status').textContent='暂无扫描数据';$('count').textContent='0';$('rows').innerHTML='<tr><td colspan="11" class="empty">页面已部署，等待首次成功扫描。<br>'+esc(e.message)+'</td></tr>';}
+ try{const r=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('尚无成功扫描结果');const d=await r.json();latest=d;stocks=Array.isArray(d.candidates)?d.candidates:[];
+ $('status').textContent=d.status==='ok'?'扫描数据已载入':'数据状态异常';$('regime').textContent=d.market?.regime||'—';$('marketScore').textContent=d.market?.market_score??'—';$('marketHint').textContent=d.market?.up_ratio!=null?'上涨占比 '+pct(d.market.up_ratio):'市场广度待更新';$('updated').textContent=d.updated_at||'—';$('topCount').textContent=stocks.length+' 只';$('analyzed').textContent=d.coverage?.analyzed??'—';$('coverageHint').textContent='过滤后 '+(d.coverage?.eligible_after_filters??'—')+' 只候选';$('sampleCount').textContent=['3w','6w','12w'].map(h=>d.performance?.[h]?.samples||0).join(' / ');
+ $('summary').textContent=stocks.length?'已完成 '+(d.coverage?.analyzed??stocks.length)+' 只股票的有效分析。候选按研究评分排序，逐只查看入选依据、观察触发参考和风险线。':'本轮没有通过筛选的候选；不为了凑数量强行推荐。';
+ if((d.coverage?.analyzed||0)<8){$('qualityNotice').textContent='有效行情覆盖不足，当前数据不应作为投资决策依据。请等待数据源恢复后重新扫描。';}
+ if(d.coverage?.amount_estimated){$('qualityNotice').textContent+=' 本轮全市场成交额使用腾讯换手率估算，流动性排序存在误差。';}
+ const show=(id,items)=>$(id).innerHTML=items?.length?items.map(x=>'<div style="display:flex;justify-content:space-between;padding:4px 0"><span>'+esc(x.industry)+'</span><b>'+num(x.change_pct)+'%</b></div>').join(''):'暂无行业数据';show('leaders',d.industries?.leaders);show('laggards',d.industries?.laggards);
+ for(const h of ['3w','6w','12w']){const p=d.performance?.[h]||{};$('perf'+h).textContent=p.samples?p.samples+'个样本 · 胜率 '+pct(p.win_rate):'待积累';$('perf'+h+'ret').textContent=p.mean_return==null?'完整未来窗口后统计':'平均收益 '+pct(p.mean_return)+' · 中位回撤 '+pct(p.median_max_drawdown);}
+ render();
+ }catch(e){$('status').textContent='暂无有效扫描结果';$('topCount').textContent='0只';$('analyzed').textContent='—';$('summary').textContent='扫描数据尚未成功生成。当前不展示旧候选作为投资机会。';$('candidates').innerHTML='<div class="empty">暂无可用的真实扫描结果。等待行情接口修复并完成至少8只有效历史行情分析后，才会展示候选。</div>';}
 }
-function render(){
- const q=$('search').value.trim().toLowerCase(),state=$('state').value,key=$('sort').value;
- const a=stocks.filter(x=>(!q||String(x.code).includes(q)||String(x.name).toLowerCase().includes(q))&&(!state||x.state===state)).sort((x,y)=>(Number(y[key])||0)-(Number(x[key])||0));
- $('rows').innerHTML=a.length?a.map((x,i)=>'<tr data-code="'+esc(x.code)+'"><td>'+(i+1)+'</td><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td class="score">'+num(x.score)+'</td><td><span class="tag">'+esc(x.state)+'</span></td><td>'+pct(x.r5)+'</td><td>'+pct(x.r20)+'</td><td>'+pct(x.r60)+'</td><td>'+num(x.volume_ratio)+'</td><td>'+num(x.volatility_ratio)+'</td><td>'+pct(x.distance_20d_high)+'</td></tr>').join(''):'<tr><td colspan="11" class="empty">没有符合筛选条件的候选</td></tr>';
- document.querySelectorAll('tr[data-code]').forEach(tr=>tr.addEventListener('click',()=>show(tr.dataset.code)));
-}
-function show(code){const x=stocks.find(v=>String(v.code)===String(code));if(!x)return;$('detail').innerHTML='<b>'+esc(x.code)+' '+esc(x.name)+'</b><p>筛选理由：'+esc(x.reasons||'暂无')+'</p><p>风险标记：'+esc(x.risks||'当前规则未标记')+'</p><p>所属市场环境：'+esc(x.market_regime||'—')+'；个股评分：'+num(x.score)+'</p>';}
-['search','state','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));
-$('reload').addEventListener('click',load);
+['search','state','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));$('reload').addEventListener('click',load);
 const DISPATCH_API='https://a-share-research-dispatch.lyf-lb.workers.dev/dispatch';
-$('manualScan').addEventListener('click',async()=>{
- const button=$('manualScan'),hint=$('scanHint');
- let secret=sessionStorage.getItem('aShareScanButtonSecret');
- if(!secret){secret=prompt('请输入扫描授权码（由系统管理员设置；仅保存在当前浏览器会话）');if(!secret)return;sessionStorage.setItem('aShareScanButtonSecret',secret);}
- button.disabled=true;button.textContent='正在启动…';hint.textContent='正在向 GitHub Actions 提交扫描任务';
- try{
-  const response=await fetch(DISPATCH_API,{method:'POST',headers:{'Authorization':'Bearer '+secret,'Content-Type':'application/json'},body:'{}'});
-  const result=await response.json().catch(()=>({}));
-  if(!response.ok){if(response.status===401)sessionStorage.removeItem('aShareScanButtonSecret');throw new Error(result.error==='unauthorized'?'授权码不正确':(result.error||'请求失败'));}
-  if(result.already_running){
-   hint.textContent='已有扫描任务正在运行（Run #'+result.run_id+'），未重复启动';
-  }else{
-   hint.textContent='已成功触发 GitHub Actions；扫描正在排队或启动';
-  }
-  button.textContent='手动扫描';
- }catch(e){
-  hint.textContent='启动失败：'+e.message;
-  button.textContent='重试扫描';
- }finally{button.disabled=false;}
-});
+$('manualScan').addEventListener('click',async()=>{const b=$('manualScan'),h=$('scanHint');let secret=sessionStorage.getItem('aShareScanButtonSecret');if(!secret){secret=prompt('请输入扫描授权码');if(!secret)return;sessionStorage.setItem('aShareScanButtonSecret',secret);}b.disabled=true;b.textContent='启动中…';h.textContent='正在提交扫描任务';try{const r=await fetch(DISPATCH_API,{method:'POST',headers:{'Authorization':'Bearer '+secret,'Content-Type':'application/json'},body:'{}'});const d=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401)sessionStorage.removeItem('aShareScanButtonSecret');throw Error(d.error==='unauthorized'?'授权码不正确':(d.error||'请求失败'));}h.textContent=d.already_running?'已有扫描运行中（Run #'+d.run_id+'）':'已提交扫描任务，等待运行完成';}catch(e){h.textContent='启动失败：'+e.message;}finally{b.disabled=false;b.textContent='手动扫描';}});
 load();loadIntraday();setInterval(load,300000);setInterval(loadIntraday,60000);
 </script></body></html>
