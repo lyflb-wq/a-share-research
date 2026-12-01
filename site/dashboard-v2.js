@@ -29,17 +29,7 @@
  main.insertBefore(nav,main.firstChild);main.insertBefore(panels,nav.nextSibling);
  // Preserve original footer and move it outside the tab panels.
  const foot=main.querySelector('.foot');if(foot){foot.className='workspace-footer';}
- const activate=(id)=>{nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.panel===id));panels.querySelectorAll('.workspace-panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+id));};nav.addEventListener('click',e=>{const b=e.target.closest('button[data-panel]');if(b)activate(b.dataset.panel);});panels.addEventListener('click',e=>{if(e.target.id==='openRadarFromResearch')activate('radar');});
- // Keep candidate research available in both opportunity radar and individual research views.
- if(candidate){
-  const researchPanel=document.querySelector('#panel-research');
-  const intro=document.createElement('div');intro.className='module-placeholder';intro.innerHTML='<span class="module-status">研究档案预览</span><h3>候选个股研究卡片</h3><p>这里同步展示机会雷达中的真实候选卡片。后续将补充财报趋势、行业景气、资金流、公告事件和估值分位，形成逐股完整研究档案。</p>';
-  researchPanel.appendChild(intro);
-  const mirror=document.createElement('div');mirror.id='researchCandidateMirror';researchPanel.appendChild(mirror);
-  const source=document.querySelector('#candidates');
-  const sync=()=>{mirror.innerHTML=source.innerHTML;};
-  new MutationObserver(sync).observe(source,{childList:true,subtree:true,characterData:true});sync();
- }
+ const activate=(id)=>{nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.panel===id));panels.querySelectorAll('.workspace-panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+id));};nav.addEventListener('click',e=>{const b=e.target.closest('button[data-panel]');if(b)activate(b.dataset.panel);});panels.addEventListener('click',e=>{const b=e.target.closest('[data-open-panel]');if(b)activate(b.dataset.openPanel);});
  const marketPanel=document.querySelector('#panel-market');
  const breadth=document.createElement('div');breadth.className='card breadth-card';breadth.innerHTML='<div class="top"><b>全市场涨跌广度</b><span class="panel-caption" id="breadthRatio">等待数据</span></div><div class="breadth-track"><span id="breadthUp"></span><span id="breadthFlat"></span><span id="breadthDown"></span></div><div class="breadth-legend"><span id="breadthUpLabel">上涨 —</span><span id="breadthFlatLabel">平盘 —</span><span id="breadthDownLabel">下跌 —</span></div><div class="market-facts" id="marketFacts"></div><div class="market-warnings" id="marketWarnings"></div>';
  if(summaryGrid)summaryGrid.after(breadth);else marketPanel.appendChild(breadth);
@@ -97,17 +87,6 @@
   };
   select.onchange=draw;draw();
  }
- function renderMarketWorkspace(){
-  if(typeof latest==='undefined'||!latest)return;
-  const panel=document.getElementById('panel-market');if(!panel)return;
-  let box=document.getElementById('marketWorkspaceMetrics');
-  if(!box){box=document.createElement('div');box.id='marketWorkspaceMetrics';box.className='section';const heading=panel.querySelector('.panel-heading');heading.after(box);}
-  const m=latest.market||{},c=latest.coverage||{},up=Number(m.up_ratio)||0,down=Number(m.down_ratio)||0;
-  const turnover=m.total_turnover_yuan==null?'—':(Number(m.total_turnover_yuan)/1e12).toFixed(2)+'万亿元';
-  const breadth=m.up_count==null?'—':Number(m.up_count).toLocaleString()+'家上涨 / '+Number(m.down_count||0).toLocaleString()+'家下跌';
-  const analyzed=Number(c.analyzed)||0,eligible=Number(c.eligible_after_filters)||0,ratio=eligible?Math.min(100,analyzed/eligible*100):0;
-  box.innerHTML='<div class="grid"><div class="card"><div class="k">全市场涨跌广度</div><div class="v small">'+(m.breadth==null?'—':(Number(m.breadth)*100).toFixed(1)+'个百分点')+'</div><div class="k">'+breadth+'</div><div style="height:8px;border-radius:8px;background:#29394d;overflow:hidden;margin-top:10px"><div style="height:100%;width:'+(up*100)+'%;background:#42c99a"></div></div><div class="k" style="margin-top:5px">上涨占比 '+(up*100).toFixed(1)+'% · 下跌占比 '+(down*100).toFixed(1)+'%</div></div><div class="card"><div class="k">全市场成交额</div><div class="v small">'+turnover+'</div><div class="k">'+(latest.market?.data_gaps?.some(x=>x.includes('估算'))?'成交额存在估算口径':'以行情源快照统计')+'</div></div><div class="card"><div class="k">行情快照与深度研究</div><div class="v small">'+analyzed+' / '+eligible+'</div><div class="k">已分析 / 符合初筛条件</div><div style="height:8px;border-radius:8px;background:#29394d;overflow:hidden;margin-top:10px"><div style="height:100%;width:'+ratio+'%;background:#79b5ff"></div></div><div class="k" style="margin-top:5px">深度分析覆盖 '+ratio.toFixed(1)+'%</div></div></div><div class="notice">市场判断：'+safe(m.regime)+' · '+safe(m.attack_assessment)+'。涨停/跌停数量为阈值估算，成交额口径可能存在估算；指数和行业数据当前状态见下方模块。</div>';
- }
- document.addEventListener('ashare:data-loaded',()=>{renderResearch();renderMarketWorkspace();});
- setTimeout(()=>{renderResearch();renderMarketWorkspace();},0);
+ document.addEventListener('ashare:data-loaded',()=>{renderResearch();});
+ setTimeout(renderResearch,0);
 })();
