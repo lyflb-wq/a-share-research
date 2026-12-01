@@ -118,11 +118,10 @@ def run():
                 rows.append({"code":code, "name":str(stock["名称"]), "pct_change":json_safe(pd.to_numeric(stock.get("涨跌幅"), errors="coerce")), **result})
         except Exception as exc:
             logging.warning("Skip %s: %s", code, exc)
-    if not rows:
-        raise RuntimeError("No candidates generated; inspect upstream data/API availability.")
-    out = pd.DataFrame(rows)
+    columns = ["code","name","pct_change","score","state","r5","r20","r60","volume_ratio","volatility_ratio","distance_20d_high","reasons","risks"]
+    out = pd.DataFrame(rows) if rows else pd.DataFrame(columns=columns)
     out["market_regime"], out["market_score"] = market["regime"], market["market_score"]
-    out = out.sort_values(["score", "r20"], ascending=False)
+    out = out.sort_values(["score", "r20"], ascending=False) if len(out) else out
     updated = datetime.now().astimezone().isoformat(timespec="seconds")
     out["as_of"] = updated
     stamp = datetime.now().strftime("%Y%m%d")
