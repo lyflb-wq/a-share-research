@@ -37,7 +37,7 @@ async function load(){
   $('marketHint').textContent=d.market?.up_ratio!=null?'上涨家数占比 '+pct(d.market.up_ratio):'市场宽度待更新';
   $('count').textContent=stocks.length;
   $('updated').textContent=d.updated_at||'—';
-  $('status').textContent='数据已载入'; render();
+  $('status').textContent=d.status==='ok'?'数据已载入':'等待首次扫描'; render();
  }catch(e){$('status').textContent='暂无扫描数据';$('count').textContent='0';$('rows').innerHTML='<tr><td colspan="11" class="empty">页面已部署，等待首次成功扫描。<br>'+esc(e.message)+'</td></tr>';}
 }
 function render(){
