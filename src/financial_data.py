@@ -27,7 +27,7 @@ def _first(row: dict[str, Any], names: tuple[str, ...]) -> Any:
     return None
 
 def _date(value: Any) -> str | None:
-    if value is None:
+    if value is None or str(value).strip().lower() in {"", "0", "--", "-", "nan", "none", "null"}:
         return None
     parsed = pd.to_datetime(value, errors="coerce")
     if pd.isna(parsed):
