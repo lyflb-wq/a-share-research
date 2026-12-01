@@ -41,12 +41,12 @@
   new MutationObserver(sync).observe(source,{childList:true,subtree:true,characterData:true});sync();
  }
  const marketPanel=document.querySelector('#panel-market');
- const breadth=document.createElement('div');breadth.className='card breadth-card';breadth.innerHTML='<div class="top"><b>全市场涨跌广度</b><span class="panel-caption" id="breadthRatio">等待数据</span></div><div class="breadth-track"><span id="breadthUp"></span><span id="breadthFlat"></span><span id="breadthDown"></span></div><div class="breadth-legend"><span id="breadthUpLabel">上涨 —</span><span id="breadthFlatLabel">平盘 —</span><span id="breadthDownLabel">下跌 —</span></div><div class="market-facts" id="marketFacts"></div>';
+ const breadth=document.createElement('div');breadth.className='card breadth-card';breadth.innerHTML='<div class="top"><b>全市场涨跌广度</b><span class="panel-caption" id="breadthRatio">等待数据</span></div><div class="breadth-track"><span id="breadthUp"></span><span id="breadthFlat"></span><span id="breadthDown"></span></div><div class="breadth-legend"><span id="breadthUpLabel">上涨 —</span><span id="breadthFlatLabel">平盘 —</span><span id="breadthDownLabel">下跌 —</span></div><div class="market-facts" id="marketFacts"></div><div class="market-warnings" id="marketWarnings"></div>';
  if(summaryGrid)summaryGrid.after(breadth);else marketPanel.appendChild(breadth);
  const systemPanel=document.querySelector('#panel-system');
  const sys=document.createElement('div');sys.className='system-grid';sys.id='systemMetrics';sys.innerHTML='<div class="system-item"><span class="panel-caption">行情扫描</span><b>等待数据</b></div><div class="system-item"><span class="panel-caption">历史数据库</span><b>待接入</b></div><div class="system-item"><span class="panel-caption">分析覆盖</span><b>待接入</b></div>';systemPanel.insertBefore(sys,systemPanel.children[2]||null);
- document.addEventListener('ashare:data-loaded',e=>{
-  const d=e.detail||{},m=d.market||{},total=(Number(m.up_count)||0)+(Number(m.down_count)||0)+(Number(m.flat_count)||0);
+ const applyDashboardData=(d)=>{
+  const m=d.market||{},total=(Number(m.up_count)||0)+(Number(m.down_count)||0)+(Number(m.flat_count)||0);
   const up=Number(m.up_count)||0,down=Number(m.down_count)||0,flat=Number(m.flat_count)||0;
   if(total>0){document.querySelector('#breadthUp').style.width=(up/total*100)+'%';document.querySelector('#breadthFlat').style.width=(flat/total*100)+'%';document.querySelector('#breadthDown').style.width=(down/total*100)+'%';}
   document.querySelector('#breadthRatio').textContent='涨跌比 '+(down? (up/down).toFixed(2):'—');
@@ -55,6 +55,7 @@
   document.querySelector('#breadthDownLabel').textContent='下跌 '+down.toLocaleString();
   const amount=Number(m.total_turnover_yuan);
   document.querySelector('#marketFacts').innerHTML='<div><span>两市成交额</span><b>'+(Number.isFinite(amount)?(amount/1e8).toFixed(0)+'亿元':'—')+'</b></div><div><span>涨停估算</span><b>'+(m.limit_up_proxy??'—')+'</b></div><div><span>跌停估算</span><b>'+(m.limit_down_proxy??'—')+'</b></div><div><span>市场环境</span><b>'+(m.attack_assessment||m.regime||'—')+'</b></div>';
+  const gaps=(m.data_gaps||[]);document.querySelector('#marketWarnings').textContent=gaps.length?'数据限制：'+gaps.join('；'):'当前扫描未报告额外数据缺口。';
   const c=d.coverage||{},db=c.database||{};
   document.querySelector('#systemMetrics').innerHTML=[
    ['数据更新时间',d.updated_at||'—'],
@@ -67,7 +68,9 @@
    ['本轮扫描状态',c.partial?'部分覆盖':'完整覆盖/未知'],
    ['运行位置',location.hostname.includes('github.io')?'GitHub Pages 静态前端':'本地/自托管前端']
   ].map(([k,v])=>'<div class="system-item"><span class="panel-caption">'+k+'</span><b>'+String(v)+'</b></div>').join('');
- });
+ };
+ document.addEventListener('ashare:data-loaded',e=>applyDashboardData(e.detail||{}));
+ if(typeof latest!=='undefined'&&latest)applyDashboardData(latest);
  const meta=document.createElement('div');meta.className='workspace-footer';meta.textContent='辰午财经 · A股研究工作台 | 研究信号仅供人工复核 · 不自动下单';main.appendChild(meta);
  
  function fmtPct(v){return v==null||!Number.isFinite(Number(v))?'—':(Number(v)*100).toFixed(2)+'%';}
