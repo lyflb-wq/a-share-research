@@ -39,3 +39,15 @@ In repository Settings → Pages, set Build and deployment → Source to **GitHu
 `https://lyflb-wq.github.io/a-share-research/`
 
 The first published page may show “waiting for first scan” until the first successful data collection completes.
+
+## Direct manual scan button
+
+The dashboard button calls a dedicated Cloudflare Worker, which securely invokes GitHub Actions `workflow_dispatch`. It does not expose the GitHub token in the public page and checks for an already-running scan before dispatching another one.
+
+One-time setup:
+1. Create a GitHub fine-grained personal access token limited to this repository, with **Actions: Read and write**. Add it as repository secret `GH_DISPATCH_TOKEN`.
+2. In Cloudflare, create an API token with **Account / Workers Scripts / Edit** permission. Add repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+3. Generate a long random button password (at least 32 characters) and add it as repository secret `DASHBOARD_BUTTON_SECRET`. The dashboard prompts for this code when you click the button; it is never embedded in the public HTML.
+4. After the Worker deployment workflow succeeds, its endpoint is `https://a-share-research-dispatch.lyf-lb.workers.dev/dispatch`. If this Cloudflare account uses a different workers.dev subdomain, update `DISPATCH_API` in `site/index.html` to the actual deployed Worker URL.
+
+The Worker is deployed by `.github/workflows/deploy-dispatch-worker.yml`. The dashboard itself is redeployed by the existing GitHub Pages workflow.
