@@ -8,6 +8,16 @@ INDEX_MAP = {
     "sz399006": "创业板指",
 }
 
+def normalize_index_code(value) -> str:
+    code = str(value or "").strip().lower()
+    code = code.replace(".", "")
+    if code.isdigit():
+        if code == "000001":
+            return "sh000001"
+        if code in ("399001", "399006"):
+            return "sz" + code
+    return code
+
 def summarize_market(spot: pd.DataFrame) -> dict:
     """Summarize full-market breadth and liquidity; unavailable dimensions stay explicit."""
     pct = pd.to_numeric(spot["涨跌幅"], errors="coerce") if "涨跌幅" in spot else pd.Series(dtype=float)
@@ -60,20 +70,25 @@ def index_snapshot() -> dict:
         if spot_fn is None:
             raise RuntimeError("AKShare新浪指数快照接口不可用")
         raw=spot_fn()
-        code_col=next((c for c in ("代码","symbol","code") if c in raw.columns),None)
-        name_col=next((c for c in ("名称","name") if c in raw.columns),None)
-        price_col=next((c for c in ("最新价","trade","现价") if c in raw.columns),None)
-        pct_col=next((c for c in ("涨跌幅","changepercent","涨跌幅(%)") if c in raw.columns),None)
+        code_col=next((c for c in ("代码","symbol","code","指数代码") if c in raw.columns),None)
+        name_col=next((c for c in ("名称","name","指数名称") if c in raw.columns),None)
+        price_col=next((c for c in ("最新价","trade","现价","最新") if c in raw.columns),None)
+        pct_col=next((c for c in ("涨跌幅","changepercent","涨跌幅(%)","涨跌幅%") if c in raw.columns),None)
         if code_col is None or pct_col is None:
-            raise RuntimeError("指数快照字段不匹配")
+            raise RuntimeError(f"指数快照字段不匹配: {list(raw.columns)[:15]}")
+        normalized=raw.copy()
+        normalized["_normalized_code"]=normalized[code_col].map(normalize_index_code)
         rows=[]
         for symbol,label in INDEX_MAP.items():
-            match=raw[raw[code_col].astype(str).str.lower()==symbol]
+            match=normalized[normalized["_normalized_code"]==symbol]
             if match.empty:
                 continue
             row=match.iloc[0]
+            pct_value=pd.to_numeric(str(row[pct_col]).replace("%","").replace(",",""),errors="coerce")
+            if pd.isna(pct_value):
+                continue
             item={"code":symbol,"name":str(row[name_col]) if name_col else label,
-                  "change_pct":float(pd.to_numeric(row[pct_col],errors="coerce"))}
+                  "change_pct":float(pct_value)}
             if price_col:
                 p=pd.to_numeric(row[price_col],errors="coerce")
                 item["latest_price"]=float(p) if pd.notna(p) else None
