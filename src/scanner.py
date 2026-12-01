@@ -95,8 +95,8 @@ def normalize_history(df, provider):
     aliases={
         "date":"日期", "open":"开盘", "close":"收盘",
         "high":"最高", "low":"最低", "volume":"成交量",
-        "amount":"成交额", "turnover":"换手率",
-        "change":"涨跌额", "change_pct":"涨跌幅",
+        "amount":"成交额", "turnover":"换手率", "turn":"换手率",
+        "change":"涨跌额", "change_pct":"涨跌幅", "pctChg":"涨跌幅",
     }
     rename={k:v for k,v in aliases.items() if k in df.columns and v not in df.columns}
     out=df.rename(columns=rename).copy()
@@ -111,29 +111,99 @@ def normalize_history(df, provider):
     return out
 
 def history(code: str):
-    import akshare as ak
+    """Fetch adjusted daily bars from BaoStock and incrementally update local history."""
     path = CACHE / f"{code}.csv"
-    if path.exists() and datetime.now() - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(hours=CFG["cache_hours"]):
-        return pd.read_csv(path)
-    start = (datetime.now() - timedelta(days=500)).strftime("%Y%m%d")
-    end = datetime.now().strftime("%Y%m%d")
-    errors=[]
-    providers=[
-        ("Eastmoney", lambda: ak.stock_zh_a_hist_em(symbol=code, period="daily", start_date=start, end_date=end, adjust="qfq")),
-        ("Tencent", lambda: ak.stock_zh_a_hist_tx(symbol=("sh" if code.startswith(("6","9")) else "sz")+code, start_date=start, end_date=end, adjust="qfq")),
-    ]
-    for name, fetch in providers:
+    now = datetime.now()
+    cached = None
+    start_date = (now - timedelta(days=500)).strftime("%Y-%m-%d")
+    if path.exists():
         try:
-            df=normalize_history(fetch(),name)
-            df.to_csv(path,index=False,encoding="utf-8-sig")
-            logging.info("%s history source for %s (%d bars)",name,code,len(df))
-            time.sleep(float(CFG["request_pause_seconds"]))
-            return df
+            cached = normalize_history(pd.read_csv(path), "cache")
+            if "日期" in cached.columns:
+                dates = pd.to_datetime(cached["日期"], errors="coerce").dropna()
+                if not dates.empty:
+                    start_date = max(dates.max().date() - timedelta(days=7), (now - timedelta(days=500)).date()).strftime("%Y-%m-%d")
+            if now - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(hours=CFG["cache_hours"]):
+                return cached
         except Exception as exc:
-            errors.append(f"{name}: {str(exc)[:180]}")
-            logging.warning("%s history failed for %s: %s",name,code,exc)
-    time.sleep(float(CFG["request_pause_seconds"]))
-    raise RuntimeError("历史行情源均失败；"+" | ".join(errors))
+            logging.warning("Cached history invalid for %s: %s", code, exc)
+            cached = None
+
+    end_date = now.strftime("%Y-%m-%d")
+    errors = []
+
+    # Primary: BaoStock independent data service; only request the recent window.
+    try:
+        import baostock as bs
+        login = bs.login()
+        if getattr(login, "error_code", "1") != "0":
+            raise RuntimeError(f"BaoStock login failed: {getattr(login, 'error_msg', '')}")
+        try:
+            bs_code = ("sh." if code.startswith(("6", "9")) else "sz.") + code
+            fields = "date,open,high,low,close,volume,amount,turn,pctChg"
+            rs = bs.query_history_k_data_plus(bs_code, fields, start_date=start_date, end_date=end_date, frequency="d", adjustflag="2")
+            if getattr(rs, "error_code", "1") != "0":
+                raise RuntimeError(f"BaoStock query failed: {getattr(rs, 'error_msg', '')}")
+            records = []
+            while rs.next():
+                records.append(rs.get_row_data())
+            fresh = normalize_history(pd.DataFrame(records, columns=rs.fields), "BaoStock")
+            merged = pd.concat([cached, fresh], ignore_index=True) if cached is not None else fresh
+            if "日期" in merged.columns:
+                merged = merged.drop_duplicates(subset=["日期"], keep="last").sort_values("日期")
+            merged.to_csv(path, index=False, encoding="utf-8-sig")
+            logging.info("History source for %s: BaoStock (+%d bars; total %d)", code, len(fresh), len(merged))
+            return merged.reset_index(drop=True)
+        finally:
+            bs.logout()
+    except Exception as exc:
+        errors.append(f"BaoStock: {str(exc)[:180]}")
+        logging.warning("BaoStock history failed for %s: %s", code, exc)
+
+    # Fallback 1: Efinance.
+    try:
+        import efinance as ef
+        beg, end = start_date.replace("-", ""), end_date.replace("-", "")
+        fresh = ef.stock.get_quote_history(code, beg=beg, end=end, klt=101, fqt=1, suppress_error=True)
+        fresh = normalize_history(fresh, "Efinance")
+        merged = pd.concat([cached, fresh], ignore_index=True) if cached is not None else fresh
+        if "日期" in merged.columns:
+            merged = merged.drop_duplicates(subset=["日期"], keep="last").sort_values("日期")
+        merged.to_csv(path, index=False, encoding="utf-8-sig")
+        logging.info("History source for %s: Efinance (+%d bars; total %d)", code, len(fresh), len(merged))
+        return merged.reset_index(drop=True)
+    except Exception as exc:
+        errors.append(f"Efinance: {str(exc)[:180]}")
+        logging.warning("Efinance history failed for %s: %s", code, exc)
+
+    # Fallback 2: existing AKShare Eastmoney/Tencent adapters.
+    try:
+        import akshare as ak
+        beg, end = start_date.replace("-", ""), end_date.replace("-", "")
+        providers = [
+            ("Eastmoney", lambda: ak.stock_zh_a_hist_em(symbol=code, period="daily", start_date=beg, end_date=end, adjust="qfq")),
+            ("Tencent", lambda: ak.stock_zh_a_hist_tx(symbol=("sh" if code.startswith(("6","9")) else "sz")+code, start_date=beg, end_date=end, adjust="qfq")),
+        ]
+        for name, fetch in providers:
+            try:
+                fresh = normalize_history(fetch(), name)
+                merged = pd.concat([cached, fresh], ignore_index=True) if cached is not None else fresh
+                if "日期" in merged.columns:
+                    merged = merged.drop_duplicates(subset=["日期"], keep="last").sort_values("日期")
+                merged.to_csv(path, index=False, encoding="utf-8-sig")
+                logging.info("History source for %s: %s (+%d bars; total %d)", code, name, len(fresh), len(merged))
+                return merged.reset_index(drop=True)
+            except Exception as exc:
+                errors.append(f"{name}: {str(exc)[:160]}")
+    except Exception as exc:
+        errors.append(f"AKShare import: {str(exc)[:160]}")
+
+    if cached is not None and len(cached) >= int(CFG["minimum_history_days"]):
+        logging.warning("All refresh providers failed for %s; using cached bars (%d rows)", code, len(cached))
+        return cached
+    raise RuntimeError("历史行情源均失败；" + " | ".join(errors))
+
+
 
 def evaluate(raw):
     if raw is None or len(raw) < int(CFG["minimum_history_days"]):
