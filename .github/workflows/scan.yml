@@ -18,6 +18,9 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+      - name: Sync latest main before scanning
+        run: |
+          git pull --rebase origin main
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
