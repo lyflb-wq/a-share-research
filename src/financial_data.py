@@ -156,3 +156,24 @@ def upsert_financial_records(connection: Any, records: list[dict[str, Any]]) -> 
     """)
     connection.unregister("_incoming_financial_reports")
     return len(records)
+
+def record_financial_audit(
+    connection: Any,
+    source: str,
+    collected_at: str,
+    accepted_rows: int,
+    rejected_rows: list[dict[str, Any]],
+    fetch_errors: list[str] | None = None,
+) -> None:
+    """Persist rejected rows and upstream failures for operational review."""
+    ensure_financial_schema(connection)
+    next_id = connection.execute(
+        "SELECT COALESCE(MAX(audit_id), 0) + 1 FROM financial_ingest_audit"
+    ).fetchone()[0]
+    payload = {"rejected_rows": rejected_rows, "fetch_errors": fetch_errors or []}
+    connection.execute(
+        """INSERT INTO financial_ingest_audit
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        [next_id, source, pd.to_datetime(collected_at, utc=True).tz_localize(None).to_pydatetime(),
+         int(accepted_rows), len(rejected_rows), json.dumps(payload, ensure_ascii=False, default=str)],
+    )
