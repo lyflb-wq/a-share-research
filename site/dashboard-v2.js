@@ -9,9 +9,9 @@
   {id:'market',label:'市场总览',nodes:[hero,summaryGrid,indices,industry]},
   {id:'radar',label:'机会雷达',nodes:[candidate]},
   {id:'research',label:'个股研究',nodes:[candidate],note:'个股卡片展示当前可用的技术证据、观察条件与证据缺口。完整基本面、行业、资金和事件研究接入后在此扩展。'},
-  {id:'signals',label:'信号中心',placeholder:true,title:'信号生命周期与触发复核',body:'当前版本尚未接入持久化信号引擎。后续将展示观察中、条件触发待复核、逻辑失效和过期信号，并记录规则版本与触发依据。当前不会生成买入指令，也不会连接券商。'},
-  {id:'strategy',label:'策略表现',nodes:[performance],placeholder:true,title:'模拟组合与策略评估',body:'回测与模拟组合尚未接入。未来统计将纳入交易成本、印花税、滑点、涨跌停、停牌、T+1和仓位约束；在有完整历史样本前不展示虚构胜率或收益曲线。'},
-  {id:'system',label:'系统监控',nodes:[quality,intraday,scan],placeholder:true,title:'数据质量与服务状态',body:'本页面当前读取 GitHub Pages 静态扫描结果。Mac mini 本地后端、实时任务队列、数据库状态与远程服务健康检查将在本地部署阶段接通。'}
+  {id:'signals',label:'信号中心',placeholder:true,status:'技术观察池已接入；持久化信号引擎待接入',title:'信号生命周期与触发复核',body:'当前已根据真实候选扫描结果展示突破、回撤、修复等技术观察状态和对应价位。条件触发复核、信号历史、规则版本追踪仍待持久化引擎接入；当前不会生成买入指令，也不会连接券商。'},
+  {id:'strategy',label:'策略表现',nodes:[performance],placeholder:true,status:'历史跟踪已接入；回测引擎待接入',title:'模拟组合与策略评估',body:'当前展示真实历史候选的3周、6周、12周跟踪结果；样本不足时不计算胜率。回测与模拟组合尚未接入，后续纳入交易成本、印花税、滑点、涨跌停、停牌、T+1和仓位约束。'},
+  {id:'system',label:'系统监控',nodes:[quality,intraday,scan],placeholder:true,status:'静态数据在线；本地后端待接入',title:'数据质量与服务状态',body:'本页面当前读取 GitHub Pages 静态扫描结果，盘中观察由独立15分钟任务更新。Mac mini 本地后端、持久化任务队列、数据库状态与远程服务健康检查将在本地部署阶段接通。'}
  ];
  const nav=document.createElement('nav');nav.className='workspace-nav';nav.setAttribute('aria-label','研究工作区');
  const panels=document.createElement('div');panels.id='workspacePanels';
@@ -21,7 +21,7 @@
   const panel=document.createElement('section');panel.className='workspace-panel'+(i===0?' active':'');panel.id='panel-'+g.id;
   const heading=document.createElement('div');heading.className='panel-heading';heading.innerHTML='<h2>'+g.label+'</h2><span class="panel-caption">'+(i===0?'市场环境与全局数据':i===1?'动态候选，不设固定名额':i===2?'逐只核查证据和风险':i===3?'观察不等于交易':'研究系统状态')+'</span>';panel.appendChild(heading);
   (g.nodes||[]).forEach(n=>{if(n&&!moved.has(n)){panel.appendChild(n);moved.add(n);}});
-  if(g.placeholder){const p=document.createElement('div');p.className='module-placeholder';p.innerHTML='<span class="module-status">待接入真实数据</span><h3>'+g.title+'</h3><p>'+g.body+'</p>';panel.appendChild(p);}
+  if(g.placeholder){const p=document.createElement('div');p.className='module-placeholder';p.innerHTML='<span class="module-status">'+(g.status||'待接入真实数据')+'</span><h3>'+g.title+'</h3><p>'+g.body+'</p>';panel.appendChild(p);}
   if(g.id==='research'){const p=document.createElement('div');p.className='card';p.innerHTML='<div class="k">研究范围：本轮已取得历史行情的股票；不代表全市场完整覆盖</div><div class="toolbar"><select id="researchStockSelect" style="min-width:220px;flex:1"><option value="">等待扫描数据</option></select></div><div id="researchStockDetail" class="empty">扫描结果载入后，可在这里逐只查看技术结构、观察价位和证据缺口。</div>';panel.appendChild(p);}
   if(g.id==='signals'){const p=document.createElement('div');p.className='card';p.id='signalWatchList';p.innerHTML='<div class="empty">等待候选研究数据载入</div>';panel.appendChild(p);}
   panels.appendChild(panel);
