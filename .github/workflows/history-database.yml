@@ -11,7 +11,7 @@ on:
       max_symbols:
         description: "本次最多更新股票数量（首次建库建议从100开始）"
         required: false
-        default: "100"
+        default: "500"
 permissions:
   contents: read
 concurrency:
@@ -20,7 +20,7 @@ concurrency:
 jobs:
   update-history:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -37,7 +37,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Incrementally build historical daily bars
         env:
-          MAX_SYMBOLS: ${{ github.event.inputs.max_symbols || '100' }}
+          MAX_SYMBOLS: ${{ github.event.inputs.max_symbols || '500' }}
         run: python src/history_database.py --max-symbols "$MAX_SYMBOLS"
       - name: Report database status
         if: always()
@@ -47,3 +47,30 @@ jobs:
           else
             echo "数据库状态文件未生成" >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Prepare downloadable database package
+        if: always()
+        run: |
+          if [ -f data/history_db/ashare.duckdb ]; then
+            python - <<'PY'
+            import hashlib, pathlib
+            p = pathlib.Path("data/history_db/ashare.duckdb")
+            digest = hashlib.sha256(p.read_bytes()).hexdigest()
+            pathlib.Path("data/history_db/ashare.duckdb.sha256").write_text(
+                f"{digest}  ashare.duckdb\\n", encoding="utf-8"
+            )
+            print(f"Database size: {p.stat().st_size} bytes")
+            PY
+          fi
+      - name: Upload database for Mac mini bootstrap
+        if: always() && hashFiles('data/history_db/ashare.duckdb') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ashare-duckdb-bootstrap
+          path: |
+            data/history_db/ashare.duckdb
+            data/history_db/status.json
+            data/history_db/ashare.duckdb.sha256
+          if-no-files-found: warn
+          compression-level: 1
+          retention-days: 14
