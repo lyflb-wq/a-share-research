@@ -6,7 +6,7 @@ from pathlib import Path
 from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
-from market import summarize_market, industry_snapshot
+from market import summarize_market, industry_snapshot, index_snapshot
 from tracking import append_recommendations, update_outcomes
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -298,6 +298,9 @@ def run():
     spot.to_csv(snapshot_dir / f"{snapshot_date}.csv", index=False, encoding="utf-8-sig")
     spot["代码"] = spot["代码"].astype(str).str.zfill(6)
     market = summarize_market(spot)
+    indices = index_snapshot()
+    if indices.get("status") != "ok":
+        market.setdefault("data_gaps", []).append("主要指数行情不可用：" + str(indices.get("reason", "未知原因"))[:160])
     industries = industry_snapshot()
     eligible = spot[spot["代码"].map(mainboard)].copy()
     eligible = eligible[~eligible["名称"].astype(str).apply(lambda n: any(k in n.upper() for k in CFG["exclude_name_keywords"]))]
@@ -345,7 +348,7 @@ def run():
         drawdowns = pd.to_numeric(outcomes.get(f"{horizon}_max_drawdown"), errors="coerce").dropna() if outcomes is not None and f"{horizon}_max_drawdown" in outcomes else pd.Series(dtype="float64")
         performance[horizon] = {"samples":int(len(returns)),"win_rate":float((returns > 0).mean()) if len(returns) else None,"mean_return":float(returns.mean()) if len(returns) else None,"median_max_drawdown":float(drawdowns.median()) if len(drawdowns) else None}
     pd.DataFrame([market]).to_csv(REPORTS / f"market_{stamp}.csv", index=False, encoding="utf-8-sig")
-    payload = {"status":"ok", "updated_at":updated, "market":market,
+    payload = {"status":"ok", "updated_at":updated, "market":market, "indices":indices,
                "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),"selection":"按当日成交额排序，最多扫描配置数量；非全主板覆盖", "amount_estimated":bool("成交额估算" in spot.columns and spot["成交额估算"].fillna(False).any()), "time_budget_minutes":float(CFG.get("max_scan_minutes",20)), "partial":len(rows) < eligible_count},
                "industries":industries,
                "performance":performance,
