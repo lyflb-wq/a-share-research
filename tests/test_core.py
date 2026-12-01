@@ -132,8 +132,9 @@ def test_research_brief_has_separate_evidence_dimensions():
     assert result is not None
     assert sum(result[k] for k in ("trend_score","momentum_score","volume_score","risk_score","location_score")) == result["score"]
     assert "research_thesis" in result and result["research_thesis"]
-    assert result["invalidation_price"] > 0
+    assert 0 < result["invalidation_price"] < result["current_price"]
     assert result["pullback_zone_low"] < result["pullback_zone_high"]
+    assert result["pullback_zone_label"] in ("回撤承接观察区", "均线修复观察区")
     assert result["sector_evidence"].startswith("待补证")
     assert result["fund_flow_evidence"].startswith("待补证")
     assert result["catalyst_evidence"].startswith("待补证")
