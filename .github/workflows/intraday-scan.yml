@@ -1,5 +1,9 @@
 name: Intraday A-share scan
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/intraday-scan.trigger"
   schedule:
     # UTC: 09:00-11:45 and 13:00-15:45 China time, every 15 minutes.
     # The script itself only runs inside the actual 09:30-11:30 / 13:00-15:00 sessions.
