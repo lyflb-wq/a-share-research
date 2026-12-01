@@ -31,6 +31,42 @@
  const foot=main.querySelector('.foot');if(foot){foot.className='workspace-footer';}
  const activate=(id)=>{nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.panel===id));panels.querySelectorAll('.workspace-panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+id));};nav.addEventListener('click',e=>{const b=e.target.closest('button[data-panel]');if(b)activate(b.dataset.panel);});panels.addEventListener('click',e=>{if(e.target.id==='openRadarFromResearch')activate('radar');});
  // Keep candidate research available in both opportunity radar and individual research views.
- if(candidate){const researchPanel=document.querySelector('#panel-research');const copy=document.createElement('div');copy.className='panel-caption';copy.textContent='候选列表由同一份扫描数据驱动；可在“机会雷达”筛选，在这里查看研究证据。';researchPanel.insertBefore(copy,researchPanel.children[1]);}
+ if(candidate){
+  const researchPanel=document.querySelector('#panel-research');
+  const intro=document.createElement('div');intro.className='module-placeholder';intro.innerHTML='<span class="module-status">研究档案预览</span><h3>候选个股研究卡片</h3><p>这里同步展示机会雷达中的真实候选卡片。后续将补充财报趋势、行业景气、资金流、公告事件和估值分位，形成逐股完整研究档案。</p>';
+  researchPanel.appendChild(intro);
+  const mirror=document.createElement('div');mirror.id='researchCandidateMirror';researchPanel.appendChild(mirror);
+  const source=document.querySelector('#candidates');
+  const sync=()=>{mirror.innerHTML=source.innerHTML;};
+  new MutationObserver(sync).observe(source,{childList:true,subtree:true,characterData:true});sync();
+ }
+ const marketPanel=document.querySelector('#panel-market');
+ const breadth=document.createElement('div');breadth.className='card breadth-card';breadth.innerHTML='<div class="top"><b>全市场涨跌广度</b><span class="panel-caption" id="breadthRatio">等待数据</span></div><div class="breadth-track"><span id="breadthUp"></span><span id="breadthFlat"></span><span id="breadthDown"></span></div><div class="breadth-legend"><span id="breadthUpLabel">上涨 —</span><span id="breadthFlatLabel">平盘 —</span><span id="breadthDownLabel">下跌 —</span></div><div class="market-facts" id="marketFacts"></div>';
+ if(summaryGrid)summaryGrid.after(breadth);else marketPanel.appendChild(breadth);
+ const systemPanel=document.querySelector('#panel-system');
+ const sys=document.createElement('div');sys.className='system-grid';sys.id='systemMetrics';sys.innerHTML='<div class="system-item"><span class="panel-caption">行情扫描</span><b>等待数据</b></div><div class="system-item"><span class="panel-caption">历史数据库</span><b>待接入</b></div><div class="system-item"><span class="panel-caption">分析覆盖</span><b>待接入</b></div>';systemPanel.insertBefore(sys,systemPanel.children[2]||null);
+ document.addEventListener('ashare:data-loaded',e=>{
+  const d=e.detail||{},m=d.market||{},total=(Number(m.up_count)||0)+(Number(m.down_count)||0)+(Number(m.flat_count)||0);
+  const up=Number(m.up_count)||0,down=Number(m.down_count)||0,flat=Number(m.flat_count)||0;
+  if(total>0){document.querySelector('#breadthUp').style.width=(up/total*100)+'%';document.querySelector('#breadthFlat').style.width=(flat/total*100)+'%';document.querySelector('#breadthDown').style.width=(down/total*100)+'%';}
+  document.querySelector('#breadthRatio').textContent='涨跌比 '+(down? (up/down).toFixed(2):'—');
+  document.querySelector('#breadthUpLabel').textContent='上涨 '+up.toLocaleString();
+  document.querySelector('#breadthFlatLabel').textContent='平盘 '+flat.toLocaleString();
+  document.querySelector('#breadthDownLabel').textContent='下跌 '+down.toLocaleString();
+  const amount=Number(m.total_turnover_yuan);
+  document.querySelector('#marketFacts').innerHTML='<div><span>两市成交额</span><b>'+(Number.isFinite(amount)?(amount/1e8).toFixed(0)+'亿元':'—')+'</b></div><div><span>涨停估算</span><b>'+(m.limit_up_proxy??'—')+'</b></div><div><span>跌停估算</span><b>'+(m.limit_down_proxy??'—')+'</b></div><div><span>市场环境</span><b>'+(m.attack_assessment||m.regime||'—')+'</b></div>';
+  const c=d.coverage||{},db=c.database||{};
+  document.querySelector('#systemMetrics').innerHTML=[
+   ['数据更新时间',d.updated_at||'—'],
+   ['行情快照范围',m.universe||'—'],
+   ['符合筛选条件',c.eligible_after_filters??'—'],
+   ['已完成深度分析',c.analyzed??'—'],
+   ['历史库覆盖股票',db.covered_symbols??0],
+   ['尚未覆盖股票',c.not_yet_covered??'—'],
+   ['估值数据覆盖',c.valuation_covered_eligible??0],
+   ['本轮扫描状态',c.partial?'部分覆盖':'完整覆盖/未知'],
+   ['运行位置',location.hostname.includes('github.io')?'GitHub Pages 静态前端':'本地/自托管前端']
+  ].map(([k,v])=>'<div class="system-item"><span class="panel-caption">'+k+'</span><b>'+String(v)+'</b></div>').join('');
+ });
  const meta=document.createElement('div');meta.className='workspace-footer';meta.textContent='辰午财经 · A股研究工作台 | 研究信号仅供人工复核 · 不自动下单';main.appendChild(meta);
 })();
