@@ -39,44 +39,55 @@ def is_trading_day(now):
 def fetch_spot():
     socket.setdefaulttimeout(15)
     import akshare as ak
+    import requests
+    original_request = requests.sessions.Session.request
+
+    def bounded_request(self, method, url, **kwargs):
+        kwargs.setdefault("timeout", 15)
+        return original_request(self, method, url, **kwargs)
+
     errors=[]
-    for name, fn in [
-        ("Tencent", lambda: ak.stock_zh_a_spot_tx()),
-        ("Eastmoney", lambda: ak.stock_zh_a_spot_em()),
-        ("Sina", lambda: ak.stock_zh_a_spot_sina()),
-    ]:
-        try:
-            raw=fn()
-            if raw is None or raw.empty:
-                raise RuntimeError("empty quote snapshot")
-            df=raw.copy()
-            estimated=False
-            if name=="Tencent" and {"code","name","zdf","hsl","ltsz"}.issubset(df.columns):
-                df["代码"]=df["code"].astype(str)
-                df["名称"]=df["name"].astype(str)
-                df["涨跌幅"]=pd.to_numeric(df["zdf"],errors="coerce")
-                df["成交额"]=pd.to_numeric(df["hsl"],errors="coerce")/100.0*pd.to_numeric(df["ltsz"],errors="coerce")*100_000_000
-                price_col=next((c for c in ("trade","price","最新价") if c in df.columns),None)
-                if price_col:
-                    df["最新价"]=pd.to_numeric(df[price_col],errors="coerce")
-                estimated=True
-            else:
-                if "代码" not in df.columns:
-                    df=df.rename(columns={"code":"代码","name":"名称","changepercent":"涨跌幅",
-                                          "amount":"成交额","trade":"最新价","symbol":"代码"})
-            required={"代码","名称","涨跌幅","成交额","最新价"}
-            if not required.issubset(df.columns):
-                raise RuntimeError("quote fields missing: "+",".join(df.columns[:12]))
-            df["代码"]=df["代码"].astype(str).str.replace(r"^(sh|sz|bj)","",regex=True).str.zfill(6)
-            for c in ("涨跌幅","成交额","最新价"):
-                df[c]=pd.to_numeric(df[c],errors="coerce")
-            df.attrs["source"]=name
-            df.attrs["amount_estimated"]=estimated
-            logging.info("Intraday snapshot source=%s rows=%d amount_estimated=%s",name,len(df),estimated)
-            return df
-        except Exception as e:
-            errors.append(name+": "+str(e)[:180])
-            logging.warning("%s quote failed: %s",name,e)
+    requests.sessions.Session.request = bounded_request
+    try:
+        for name, fn in [
+            ("Tencent", lambda: ak.stock_zh_a_spot_tx()),
+            ("Eastmoney", lambda: ak.stock_zh_a_spot_em()),
+            ("Sina", lambda: ak.stock_zh_a_spot_sina()),
+        ]:
+            try:
+                raw=fn()
+                if raw is None or raw.empty:
+                    raise RuntimeError("empty quote snapshot")
+                df=raw.copy()
+                estimated=False
+                if name=="Tencent" and {"code","name","zdf","hsl","ltsz"}.issubset(df.columns):
+                    df["代码"]=df["code"].astype(str)
+                    df["名称"]=df["name"].astype(str)
+                    df["涨跌幅"]=pd.to_numeric(df["zdf"],errors="coerce")
+                    df["成交额"]=pd.to_numeric(df["hsl"],errors="coerce")/100.0*pd.to_numeric(df["ltsz"],errors="coerce")*100_000_000
+                    price_col=next((c for c in ("trade","price","最新价") if c in df.columns),None)
+                    if price_col:
+                        df["最新价"]=pd.to_numeric(df[price_col],errors="coerce")
+                    estimated=True
+                else:
+                    if "代码" not in df.columns:
+                        df=df.rename(columns={"code":"代码","name":"名称","changepercent":"涨跌幅",
+                                              "amount":"成交额","trade":"最新价","symbol":"代码"})
+                required={"代码","名称","涨跌幅","成交额","最新价"}
+                if not required.issubset(df.columns):
+                    raise RuntimeError("quote fields missing: "+",".join(df.columns[:12]))
+                df["代码"]=df["代码"].astype(str).str.replace(r"^(sh|sz|bj)","",regex=True).str.zfill(6)
+                for c in ("涨跌幅","成交额","最新价"):
+                    df[c]=pd.to_numeric(df[c],errors="coerce")
+                df.attrs["source"]=name
+                df.attrs["amount_estimated"]=estimated
+                logging.info("Intraday snapshot source=%s rows=%d amount_estimated=%s",name,len(df),estimated)
+                return df
+            except Exception as e:
+                errors.append(name+": "+str(e)[:180])
+                logging.warning("%s quote failed: %s",name,e)
+    finally:
+        requests.sessions.Session.request = original_request
     raise RuntimeError("all quote sources failed: "+" | ".join(errors))
 
 def main():
