@@ -80,3 +80,14 @@
 - AKShare: https://github.com/akfamily/akshare
 
 本文件是工程与数据准入审查，不构成法律意见。数据源许可未确认的项目应保持保守处理。
+### 5. quant-stock-data/stock-data-share（补充审查）
+- 软件许可证：Apache-2.0。
+- Provider 源码可直接核对：BaoStockProvider.valuation_history() 使用 BaoStock 日线查询字段 peTTM、pbMRQ、psTTM、pcfNcfTTM、turn、tradestatus、isST。
+- 数据源说明将腾讯用于行情、巨潮用于公告、新浪用于财务三表、BaoStock用于历史估值；东方财富承担研报、两融、大宗交易、股东户数和资金流等专项数据。
+- 本轮已将 BaoStock 历史估值采集方式移植到本项目的 valuation_daily 表，使用独立的非复权估值快照；估值抓取失败不会覆盖或阻断日线行情记录。
+- 当前只完成代码接入和模拟数据单元测试，尚未完成真实 BaoStock 端到端验证；不能将估值覆盖率视为已建立。
+- 该项目代码 Apache-2.0 不代表上游行情、公告和资讯数据获得再分发授权。其数据源文档也明确提醒公开接口可能变更，并保留来源证据字段。
+
+项目地址：https://github.com/quant-stock-data/stock-data-share
+数据源文档：https://github.com/quant-stock-data/stock-data-share/blob/main/docs/data-sources.md
+估值 Provider：https://github.com/quant-stock-data/stock-data-share/blob/main/src/ashare_data/providers/baostock.py
