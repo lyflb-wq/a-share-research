@@ -130,7 +130,7 @@ def industry_snapshot() -> dict:
         try:
             import akshare as ak
             boards=ak.stock_sector_spot()
-            name_col=next((c for c in ("名称","name","板块名称") if c in boards.columns),None)
+            name_col=next((c for c in ("名称","name","板块名称","板块") if c in boards.columns),None)
             pct_col=next((c for c in ("涨跌幅","changepercent","涨幅") if c in boards.columns),None)
             if name_col is None or pct_col is None:
                 raise RuntimeError("新浪行业/板块字段不匹配")
