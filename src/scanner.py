@@ -26,7 +26,10 @@ def is_trading_day():
     if path.exists() and datetime.now() - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(days=30):
         calendar = pd.read_csv(path)
     else:
-        calendar = ak.calendar_trade_date_hist_sina()
+        calendar_fn = getattr(ak, "calendar_trade_date_hist_sina", None) or getattr(ak, "tool_trade_date_hist_sina", None)
+        if calendar_fn is None:
+            raise RuntimeError("AKShare交易日历接口不可用")
+        calendar = calendar_fn()
         calendar.to_csv(path, index=False, encoding="utf-8-sig")
     date_col = next((c for c in ("trade_date", "日期") if c in calendar.columns), None)
     if date_col is None:
@@ -34,15 +37,44 @@ def is_trading_day():
     dates = pd.to_datetime(calendar[date_col], errors="coerce").dt.date
     return datetime.now().date() in set(dates.dropna())
 
+def normalize_spot(df, provider):
+    """Normalize Eastmoney/Sina snapshots to the field names used by the scanner."""
+    if df is None or df.empty:
+        raise RuntimeError(f"{provider}行情快照为空")
+    if "代码" in df.columns:
+        out=df.copy()
+    else:
+        mapping={"code":"代码","name":"名称","changepercent":"涨跌幅","amount":"成交额",
+                 "trade":"最新价","volume":"成交量","symbol":"代码"}
+        out=df.rename(columns=mapping).copy()
+    required={"代码","名称","涨跌幅","成交额"}
+    if not required.issubset(out.columns):
+        raise RuntimeError(f"{provider}行情字段不完整: {list(out.columns)[:12]}")
+    out["代码"]=out["代码"].astype(str).str.replace(r"^(sh|sz|bj)","",regex=True).str.zfill(6)
+    out["成交额"]=pd.to_numeric(out["成交额"],errors="coerce")
+    out["涨跌幅"]=pd.to_numeric(out["涨跌幅"],errors="coerce")
+    return out
+
 def cached_spot():
     import akshare as ak
     path = CACHE / "spot.csv"
     if path.exists() and datetime.now() - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(hours=CFG["cache_hours"]):
         return pd.read_csv(path, dtype={"代码": str})
-    df = ak.stock_zh_a_spot_em()
-    df["代码"] = df["代码"].astype(str).str.zfill(6)
-    df.to_csv(path, index=False, encoding="utf-8-sig")
-    return df
+    errors=[]
+    providers=[
+        ("Eastmoney", lambda: ak.stock_zh_a_spot_em()),
+        ("Sina", lambda: ak.stock_zh_a_spot()),
+    ]
+    for name, fetch in providers:
+        try:
+            df=normalize_spot(fetch(),name)
+            df.to_csv(path,index=False,encoding="utf-8-sig")
+            logging.info("Market snapshot source: %s (%d rows)",name,len(df))
+            return df
+        except Exception as exc:
+            errors.append(f"{name}: {str(exc)[:180]}")
+            logging.warning("%s snapshot failed: %s",name,exc)
+    raise RuntimeError("所有全市场行情源均失败；"+" | ".join(errors))
 
 def history(code: str):
     import akshare as ak
@@ -51,11 +83,25 @@ def history(code: str):
         return pd.read_csv(path)
     start = (datetime.now() - timedelta(days=500)).strftime("%Y%m%d")
     end = datetime.now().strftime("%Y%m%d")
-    df = ak.stock_zh_a_hist_em(symbol=code, period="daily", start_date=start, end_date=end, adjust="qfq")
-    if df is not None and not df.empty:
-        df.to_csv(path, index=False, encoding="utf-8-sig")
+    errors=[]
+    providers=[
+        ("Eastmoney", lambda: ak.stock_zh_a_hist_em(symbol=code, period="daily", start_date=start, end_date=end, adjust="qfq")),
+        ("Tencent", lambda: ak.stock_zh_a_hist_tx(symbol=("sh" if code.startswith(("6","9")) else "sz")+code, start_date=start, end_date=end, adjust="qfq")),
+    ]
+    for name, fetch in providers:
+        try:
+            df=fetch()
+            if df is not None and not df.empty and {"收盘","成交量","最高"}.issubset(df.columns):
+                df.to_csv(path,index=False,encoding="utf-8-sig")
+                logging.info("%s history source for %s",name,code)
+                time.sleep(float(CFG["request_pause_seconds"]))
+                return df
+            errors.append(f"{name}: empty or unexpected schema")
+        except Exception as exc:
+            errors.append(f"{name}: {str(exc)[:140]}")
+            logging.warning("%s history failed for %s: %s",name,code,exc)
     time.sleep(float(CFG["request_pause_seconds"]))
-    return df
+    raise RuntimeError("历史行情源均失败；"+" | ".join(errors))
 
 def evaluate(raw):
     if raw is None or len(raw) < int(CFG["minimum_history_days"]):
