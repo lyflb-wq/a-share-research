@@ -3,7 +3,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import pandas as pd
 from scanner import evaluate, mainboard, normalize_spot
-from market import summarize_market
+from market import summarize_market, normalize_index_code
 from tracking import forward_metrics
 
 def test_mainboard_and_chinext_filter():
@@ -139,3 +139,11 @@ def test_research_brief_has_separate_evidence_dimensions():
     assert result["fund_flow_evidence"].startswith("待补证")
     assert result["catalyst_evidence"].startswith("待补证")
     assert result["fundamental_evidence"].startswith("待补证")
+
+
+
+def test_index_code_normalization_handles_provider_variants():
+    assert normalize_index_code("sh.000001") == "sh000001"
+    assert normalize_index_code("000001") == "sh000001"
+    assert normalize_index_code("399001") == "sz399001"
+    assert normalize_index_code("sz399006") == "sz399006"
