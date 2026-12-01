@@ -8,7 +8,7 @@
  const groups=[
   {id:'market',label:'市场总览',nodes:[hero,summaryGrid,indices,industry]},
   {id:'radar',label:'机会雷达',nodes:[candidate]},
-     '<div class="evidence-panel"><div class="evidence-top"><b>七层研究证据</b><span>覆盖 '+evidenceSummary+' · '+safe(evidence.present_count??x.evidence_present_count??0)+' / '+safe(evidence.required_count??x.evidence_required_count??0)+' 项</span></div><div class="evidence-grid">'+(evidenceRows||'<div class="evidence-row">当前数据文件尚无结构化证据卡片。</div>')+'</div><div class="evidence-foot">覆盖率仅表示资料完整程度，不代表上涨概率。缺失字段保持未知，不按零值处理。</div></div>'+
+   {id:'research',label:'个股研究'},
   {id:'signals',label:'信号中心',placeholder:true,status:'技术观察池已接入；持久化信号引擎待接入',title:'信号生命周期与触发复核',body:'当前已根据真实候选扫描结果展示突破、回撤、修复等技术观察状态和对应价位。条件触发复核、信号历史、规则版本追踪仍待持久化引擎接入；当前不会生成买入指令，也不会连接券商。'},
   {id:'strategy',label:'策略表现',nodes:[performance],placeholder:true,status:'历史跟踪已接入；回测引擎待接入',title:'模拟组合与策略评估',body:'当前展示真实历史候选的3周、6周、12周跟踪结果；样本不足时不计算胜率。回测与模拟组合尚未接入，后续纳入交易成本、印花税、滑点、涨跌停、停牌、T+1和仓位约束。'},
   {id:'system',label:'系统监控',nodes:[quality,intraday,scan],placeholder:true,status:'静态数据在线；本地后端待接入',title:'数据质量与服务状态',body:'本页面当前读取 GitHub Pages 静态扫描结果，盘中观察由独立15分钟任务更新。Mac mini 本地后端、持久化任务队列、数据库状态与远程服务健康检查将在本地部署阶段接通。'}
