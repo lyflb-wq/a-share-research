@@ -96,3 +96,14 @@ def test_baostock_history_schema_normalization():
     assert list(result["最高"]) == [10.3, 10.5]
     assert list(result["换手率"]) == [0.5, 0.6]
     assert list(result["涨跌幅"]) == [1.0, 2.9]
+
+\n\ndef test_market_environment_reports_counts_and_attack_assessment():
+    d = pd.DataFrame({"涨跌幅":[2,1,0,-1,3,10.2,-10.1],"总市值":[10,20,30,40,50,60,70],"成交额":[100]*7})
+    result = summarize_market(d)
+    assert result["up_count"] == 4
+    assert result["down_count"] == 2
+    assert result["flat_count"] == 1
+    assert result["limit_up_proxy"] == 1
+    assert result["limit_down_proxy"] == 1
+    assert result["attack_assessment"] in ("进攻条件较好","控制仓位、精选方向","防守优先")
+    assert "data_gaps" in result
