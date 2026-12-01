@@ -1,9 +1,1 @@
-{
-  "status": "pending",
-  "updated_at": null,
-  "market": {
-    "regime": "等待首次扫描",
-    "market_score": 0
-  },
-  "candidates": []
-}
+{"status": "ok", "updated_at": "2026-12-01T04:49:25+00:00", "market": {"regime": "偏弱", "breadth": -0.4518, "up_ratio": 0.2588, "down_ratio": 0.7106, "limit_up_proxy": 71, "limit_down_proxy": 17, "market_score": 47, "universe": "全A股行情快照"}, "coverage": {"eligible_after_filters": 120, "analyzed": 1, "selection": "按当日成交额排序，最多扫描配置数量；非全主板覆盖"}, "industries": {"status": "unavailable", "reason": "东方财富 push2 行情服务器断开了连接，通常是短时间内请求过多，当前 IP 被临时限流。首次限流一般约 5 分钟后恢复，反复触发后可能需要 40 分钟以上；等待期间不要重复调用东方财富的行情接口，否则会延长限流。", "leaders": [], "laggards": []}, "performance": {"3w": {"samples": 0, "win_rate": null, "mean_return": null, "median_max_drawdown": null}, "6w": {"samples": 0, "win_rate": null, "mean_return": null, "median_max_drawdown": null}, "12w": {"samples": 0, "win_rate": null, "mean_return": null, "median_max_drawdown": null}}, "candidates": [{"code": "600667", "name": "太极实业", "pct_change": -1.534, "score": 0, "state": "过热风险", "r5": 0.10689655172413803, "r20": 0.06556016597510372, "r60": -0.33574754267977236, "volume_ratio": 1.0103156284899257, "volatility_ratio": 1.3451756530164138, "distance_20d_high": -0.08022922636103158, "reasons": "收盘价高于20日均线；近20日收益为正", "risks": "短期涨幅较大，存在追高风险；价格低于60日均线", "market_regime": "偏弱", "market_score": 47, "as_of": "2026-12-01T04:49:25+00:00"}]}
