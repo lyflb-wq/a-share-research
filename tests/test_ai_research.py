@@ -22,6 +22,7 @@ def test_build_pack_filters_watch_candidates_and_preserves_unknowns():
     assert pack["data_integrity"]["field_level_source_urls_available"] is False
     assert pack["data_integrity"]["unknown_values_must_remain_null"] is True
     assert len(pack["evidence_fingerprint"])==64
+    assert build_pack(fixture())["evidence_fingerprint"] == pack["evidence_fingerprint"]
 
 def test_pack_rejects_non_ok_scan():
     data=fixture(); data["status"]="error"
