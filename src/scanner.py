@@ -74,9 +74,10 @@ def cached_spot():
         return pd.read_csv(path, dtype={"代码": str})
     errors=[]
     providers=[
-        ("Eastmoney", lambda: ak.stock_zh_a_spot_em()),
+        # Tencent is tried first because the previous Eastmoney source was rate-limiting.
         ("Tencent", lambda: ak.stock_zh_a_spot_tx()),
         ("Sina", lambda: ak.stock_zh_a_spot_sina()),
+        ("Eastmoney", lambda: ak.stock_zh_a_spot_em()),
     ]
     for name, fetch in providers:
         try:
