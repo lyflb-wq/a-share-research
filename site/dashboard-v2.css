@@ -34,7 +34,8 @@ header h1{letter-spacing:.2px}
 
 .breadth-card{margin-top:12px}
 .breadth-track{display:flex;height:13px;border-radius:20px;overflow:hidden;background:#26364b;margin:14px 0 9px}
-#breadthUp{background:#35b98d}#breadthFlat{background:#8192a7}#breadthDown{background:#df6c78}
+#breadthUp{background:#df6c78}#breadthFlat{background:#8192a7}#breadthDown{background:#35b98d}
+#breadthUpLabel{color:#ff9299}#breadthDownLabel{color:#62d8b0}
 .breadth-legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
 .market-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
 .market-facts>div{background:#0e1928;border:1px solid var(--line);border-radius:9px;padding:10px}
