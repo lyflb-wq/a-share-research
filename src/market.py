@@ -55,7 +55,11 @@ def index_snapshot() -> dict:
     """Fetch index quotes from Sina, with independent daily-bar trend calculations."""
     try:
         import akshare as ak
-        raw=ak.stock_zh_index_spot_sina()
+        # AKShare renamed this endpoint in newer releases; keep the legacy name as fallback.
+        spot_fn = getattr(ak, "index_zh_spot_sina", None) or getattr(ak, "stock_zh_index_spot_sina", None)
+        if spot_fn is None:
+            raise RuntimeError("AKShare新浪指数快照接口不可用")
+        raw=spot_fn()
         code_col=next((c for c in ("代码","symbol","code") if c in raw.columns),None)
         name_col=next((c for c in ("名称","name") if c in raw.columns),None)
         price_col=next((c for c in ("最新价","trade","现价") if c in raw.columns),None)
