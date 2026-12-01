@@ -9,6 +9,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: a-share-close-scan
+  cancel-in-progress: false
 jobs:
   scan:
     runs-on: ubuntu-latest
