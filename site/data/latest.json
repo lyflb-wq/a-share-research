@@ -1,0 +1,9 @@
+{
+  "status": "pending",
+  "updated_at": null,
+  "market": {
+    "regime": "等待首次扫描",
+    "market_score": 0
+  },
+  "candidates": []
+}
