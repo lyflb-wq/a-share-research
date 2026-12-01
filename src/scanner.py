@@ -97,7 +97,8 @@ def run():
     logging.info("Fetching market snapshot")
     spot = cached_spot()
     spot["代码"] = spot["代码"].astype(str).str.zfill(6)
-    market = summarize_market(spot)\n    industries = industry_snapshot()
+    market = summarize_market(spot)
+    industries = industry_snapshot()
     eligible = spot[spot["代码"].map(mainboard)].copy()
     eligible = eligible[~eligible["名称"].astype(str).apply(lambda n: any(k in n.upper() for k in CFG["exclude_name_keywords"]))]
     amount = pd.to_numeric(eligible["成交额"], errors="coerce").fillna(0)
@@ -127,7 +128,9 @@ def run():
     append_recommendations(report_path, archive_path)
     update_outcomes(archive_path, CACHE)
     pd.DataFrame([market]).to_csv(REPORTS / f"market_{stamp}.csv", index=False, encoding="utf-8-sig")
-    payload = {"status":"ok", "updated_at":updated, "market":market,\n               "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),"selection":"按当日成交额排序，最多扫描配置数量；非全主板覆盖"},\n               "industries":industries,
+    payload = {"status":"ok", "updated_at":updated, "market":market,
+               "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),"selection":"按当日成交额排序，最多扫描配置数量；非全主板覆盖"},
+               "industries":industries,
                "candidates":[{k:json_safe(v) for k,v in row.items()} for row in out.to_dict(orient="records")]}
     public_data = ROOT / "site" / "data"
     public_data.mkdir(parents=True, exist_ok=True)
