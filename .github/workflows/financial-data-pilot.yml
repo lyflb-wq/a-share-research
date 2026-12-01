@@ -44,6 +44,7 @@ jobs:
           path: |
             data/financial_db/ashare_financial.duckdb
             data/financial_db/financial-pilot-status.json
+            data/financial_db/financial-pilot-detail.json
           if-no-files-found: warn
           compression-level: 1
           retention-days: 14
