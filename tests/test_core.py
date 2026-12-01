@@ -6,9 +6,10 @@ from scanner import evaluate, mainboard, normalize_spot
 from market import summarize_market
 from tracking import forward_metrics
 
-def test_mainboard_filter():
+def test_mainboard_and_chinext_filter():
     assert mainboard("600000") and mainboard("002001")
-    assert not mainboard("300001") and not mainboard("688001") and not mainboard("430001")
+    assert mainboard("300001") and mainboard("301001")
+    assert not mainboard("688001") and not mainboard("430001")
 
 def test_market_breadth():
     d=pd.DataFrame({"涨跌幅":[2,-1,0,5,-4,1]})
