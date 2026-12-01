@@ -22,14 +22,14 @@
   const heading=document.createElement('div');heading.className='panel-heading';heading.innerHTML='<h2>'+g.label+'</h2><span class="panel-caption">'+(i===0?'市场环境与全局数据':i===1?'动态候选，不设固定名额':i===2?'逐只核查证据和风险':i===3?'观察不等于交易':'研究系统状态')+'</span>';panel.appendChild(heading);
   (g.nodes||[]).forEach(n=>{if(n&&!moved.has(n)){panel.appendChild(n);moved.add(n);}});
   if(g.placeholder){const p=document.createElement('div');p.className='module-placeholder';p.innerHTML='<span class="module-status">待接入真实数据</span><h3>'+g.title+'</h3><p>'+g.body+'</p>';panel.appendChild(p);}
-  if(g.id==='research'&&g.note){const p=document.createElement('p');p.className='panel-caption';p.textContent=g.note;panel.appendChild(p);}
+  if(g.id==='research'&&g.note){const p=document.createElement('div');p.className='module-placeholder';p.innerHTML='<span class="module-status">当前可用研究数据</span><h3>个股证据审查</h3><p>'+g.note+' 目前每只候选的技术证据、观察条件、估值字段和风险缺口已整合在“机会雷达”的研究卡片中。后续接入财务、行业、资金和事件数据后，将在此形成独立的个股研究档案。</p><button type="button" id="openRadarFromResearch" style="margin-top:12px">打开候选研究卡片</button>';panel.appendChild(p);}
   panels.appendChild(panel);
  });
  // Existing data sections are moved, not cloned, so the current render functions keep working.
  main.insertBefore(nav,main.firstChild);main.insertBefore(panels,nav.nextSibling);
  // Preserve original footer and move it outside the tab panels.
  const foot=main.querySelector('.foot');if(foot){foot.className='workspace-footer';}
- nav.addEventListener('click',e=>{const b=e.target.closest('button[data-panel]');if(!b)return;nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));panels.querySelectorAll('.workspace-panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+b.dataset.panel));});
+ const activate=(id)=>{nav.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x.dataset.panel===id));panels.querySelectorAll('.workspace-panel').forEach(x=>x.classList.toggle('active',x.id==='panel-'+id));};nav.addEventListener('click',e=>{const b=e.target.closest('button[data-panel]');if(b)activate(b.dataset.panel);});panels.addEventListener('click',e=>{if(e.target.id==='openRadarFromResearch')activate('radar');});
  // Keep candidate research available in both opportunity radar and individual research views.
  if(candidate){const researchPanel=document.querySelector('#panel-research');const copy=document.createElement('div');copy.className='panel-caption';copy.textContent='候选列表由同一份扫描数据驱动；可在“机会雷达”筛选，在这里查看研究证据。';researchPanel.insertBefore(copy,researchPanel.children[1]);}
  const meta=document.createElement('div');meta.className='workspace-footer';meta.textContent='辰午财经 · A股研究工作台 | 研究信号仅供人工复核 · 不自动下单';main.appendChild(meta);
