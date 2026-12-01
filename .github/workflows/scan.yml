@@ -51,3 +51,16 @@ jobs:
           git diff --cached --quiet || git commit -m "Refresh daily candidate dashboard data"
           git pull --rebase origin main
           git push
+
+      - name: Upload full-market snapshot for Mac mini
+        if: always() && hashFiles('data/cache/spot.csv') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ashare-full-market-snapshot
+          path: |
+            data/cache/spot.csv
+            data/cache/trade_dates.csv
+            site/data/latest.json
+          if-no-files-found: warn
+          compression-level: 6
+          retention-days: 14
