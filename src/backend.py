@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import threading
@@ -119,9 +120,135 @@ def stocks(min_score: float = 0, limit: int = 1000) -> dict[str, Any]:
             "updated_at": data.get("updated_at")}
 
 
+
 @app.get("/api/database/status")
 def db_status() -> dict[str, Any]:
     return database_status()
+
+
+def normalize_stock_code(raw_code: str) -> tuple[str, str]:
+    """Accept six-digit dashboard codes or BaoStock sh./sz. codes."""
+    value = str(raw_code).strip().lower()
+    if re.fullmatch(r"\d{6}", value):
+        prefix = "sh" if value.startswith(("5", "6", "9")) else "sz"
+        return f"{prefix}.{value}", value
+    match = re.fullmatch(r"(sh|sz)\.(\d{6})", value)
+    if not match:
+        raise HTTPException(status_code=400, detail="股票代码格式错误，应为6位代码或sh./sz.代码")
+    return value, match.group(2)
+
+
+def database_connection():
+    if not DB_PATH.exists():
+        raise HTTPException(status_code=503, detail="本地历史数据库尚不可用")
+    try:
+        return duckdb.connect(str(DB_PATH), read_only=True)
+    except Exception as exc:
+        raise HTTPException(status_code=503, detail=f"本地数据库暂时无法读取：{str(exc)[:160]}")
+
+
+@app.get("/api/database/stocks")
+def database_stocks(limit: int = 5000, query: str = "") -> dict[str, Any]:
+    """List symbols actually present in the local historical warehouse."""
+    limit = max(1, min(int(limit), 5000))
+    con = database_connection()
+    try:
+        rows = con.execute("""
+            SELECT b.code,
+                   COALESCE(s.stock_name, '') AS stock_name,
+                   COUNT(*) AS bar_rows,
+                   MIN(b.trade_date) AS first_trade_date,
+                   MAX(b.trade_date) AS last_trade_date,
+                   arg_max(b.close, b.trade_date) AS latest_close,
+                   COALESCE(v.valuation_rows, 0) AS valuation_rows,
+                   v.valuation_last_date
+            FROM daily_bars b
+            LEFT JOIN sync_state s ON s.code = b.code
+            LEFT JOIN (
+                SELECT code, COUNT(*) AS valuation_rows, MAX(trade_date) AS valuation_last_date
+                FROM valuation_daily GROUP BY code
+            ) v ON v.code = b.code
+            WHERE (? = '' OR b.code ILIKE '%' || ? || '%' OR COALESCE(s.stock_name, '') ILIKE '%' || ? || '%')
+            GROUP BY b.code, s.stock_name, v.valuation_rows, v.valuation_last_date
+            ORDER BY b.code
+            LIMIT ?
+        """, [query.strip(), query.strip(), query.strip(), limit]).fetchall()
+        items = [{
+            "code": str(row[0]).split(".")[-1],
+            "baostock_code": str(row[0]),
+            "name": row[1],
+            "bar_rows": int(row[2]),
+            "first_trade_date": str(row[3]) if row[3] else None,
+            "last_trade_date": str(row[4]) if row[4] else None,
+            "latest_close": float(row[5]) if row[5] is not None else None,
+            "valuation_rows": int(row[6]),
+            "valuation_last_date": str(row[7]) if row[7] else None,
+        } for row in rows]
+        return {"count": len(items), "items": items, "source": "Mac mini DuckDB"}
+    finally:
+        con.close()
+
+
+@app.get("/api/database/history/{code}")
+def database_history(code: str, limit: int = 500) -> dict[str, Any]:
+    """Return the most recent daily bars in chronological order."""
+    db_code, plain_code = normalize_stock_code(code)
+    limit = max(1, min(int(limit), 1500))
+    con = database_connection()
+    try:
+        rows = con.execute("""
+            SELECT trade_date, open, high, low, close, volume, amount,
+                   turnover_rate, pct_change, source
+            FROM (
+                SELECT * FROM daily_bars WHERE code = ?
+                ORDER BY trade_date DESC LIMIT ?
+            ) recent
+            ORDER BY trade_date ASC
+        """, [db_code, limit]).fetchall()
+        if not rows:
+            raise HTTPException(status_code=404, detail=f"本地历史库没有股票 {plain_code} 的日线数据")
+        items = [{
+            "trade_date": str(r[0]),
+            "open": r[1], "high": r[2], "low": r[3], "close": r[4],
+            "volume": r[5], "amount": r[6], "turnover_rate": r[7],
+            "pct_change": r[8], "source": r[9],
+        } for r in rows]
+        return {"code": plain_code, "baostock_code": db_code, "count": len(items),
+                "first_trade_date": items[0]["trade_date"], "last_trade_date": items[-1]["trade_date"],
+                "items": items, "source": "Mac mini DuckDB"}
+    finally:
+        con.close()
+
+
+@app.get("/api/database/valuation/{code}")
+def database_valuation(code: str, limit: int = 500) -> dict[str, Any]:
+    """Return the most recent daily valuation snapshots in chronological order."""
+    db_code, plain_code = normalize_stock_code(code)
+    limit = max(1, min(int(limit), 1500))
+    con = database_connection()
+    try:
+        rows = con.execute("""
+            SELECT trade_date, close, pe_ttm, pb_mrq, ps_ttm, pcf_ncf_ttm,
+                   turnover_rate, trade_status, is_st, source
+            FROM (
+                SELECT * FROM valuation_daily WHERE code = ?
+                ORDER BY trade_date DESC LIMIT ?
+            ) recent
+            ORDER BY trade_date ASC
+        """, [db_code, limit]).fetchall()
+        if not rows:
+            raise HTTPException(status_code=404, detail=f"本地历史库没有股票 {plain_code} 的估值数据")
+        items = [{
+            "trade_date": str(r[0]), "close": r[1], "pe_ttm": r[2],
+            "pb_mrq": r[3], "ps_ttm": r[4], "pcf_ncf_ttm": r[5],
+            "turnover_rate": r[6], "trade_status": r[7], "is_st": r[8],
+            "source": r[9],
+        } for r in rows]
+        return {"code": plain_code, "baostock_code": db_code, "count": len(items),
+                "first_trade_date": items[0]["trade_date"], "last_trade_date": items[-1]["trade_date"],
+                "items": items, "source": "Mac mini DuckDB"}
+    finally:
+        con.close()
 
 
 @app.get("/api/scan/status")
