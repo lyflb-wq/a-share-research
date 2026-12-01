@@ -294,6 +294,9 @@ def evaluate(raw):
     trend_text="多头排列" if c>ma20>ma60 else ("短期强于中期" if c>ma20 else "中期均线下方")
     momentum_text="中短期动量共振" if r20>0 and r60>0 else ("短期反弹、中期仍待修复" if r20>0>=r60 else "动量不足")
     volume_text="温和放量且价格上涨" if 1.05<=vr<=2.5 and r5>0 else ("缩量/量能平淡" if vr<1.05 else "异常放量，需事件核验")
+    invalidation = max(low10, ma20*0.97)
+    if invalidation >= c: invalidation = low10*0.995
+    pullback_label = "回撤承接观察区" if c > ma20 else "均线修复观察区"
     thesis={"突破临界观察":"趋势结构偏强，股价靠近阶段高点；后续需要放量有效越过压力位，并观察突破后能否守住。",
     "趋势回撤观察":"中短期趋势仍偏强，但价格正从阶段高点回撤；重点观察20日线附近承接，而不是追逐前期涨幅。",
     "趋势修复观察":"短期走势已改善，但中期趋势尚未确认反转；需要持续站稳20日线并修复60日动量。",
@@ -306,7 +309,7 @@ def evaluate(raw):
     "r5":r5,"r20":r20,"r60":r60,"r120":r120,"current_price":c,"ma20":ma20,"ma60":ma60,"ma120":ma120,
     "recent_high_20d":recent_high,"recent_low_10d":low10,"recent_low_20d":low20,"high_60d":high60,
     "watch_trigger_price":round(recent_high*1.005,3),"pullback_zone_low":round(ma20*0.985,3),"pullback_zone_high":round(ma20*1.015,3),
-    "invalidation_price":round(max(low10,ma20*0.97),3),"trend_risk_line":round(ma20,3),
+    "invalidation_price":round(invalidation,3),"pullback_zone_label":pullback_label,"trend_risk_line":round(ma20,3),
     "atr14":atr14,"atr_pct":atr_pct,"volume_ratio":vr,"volatility_ratio":volatility_ratio,"distance_20d_high":dist20,"distance_60d_high":dist60,
     "reasons":"；".join(reasons),"risks":"；".join(risk_notes),
     "sector_evidence":"待补证：尚未接入可核验的行业景气与产业链数据",
