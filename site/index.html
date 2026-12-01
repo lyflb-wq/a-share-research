@@ -16,6 +16,7 @@
 <div class="notice">当前评分是可解释的技术面启发式排序，不是上涨概率或买入建议。候选池受公开数据接口、流动性门槛和扫描数量上限影响；系统仍在验证阶段。</div>
 <section class="section"><h2>历史候选表现</h2><div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div class="card"><div class="k">3周 · 样本 / 胜率</div><div class="v small" id="perf3w">待积累</div><div class="k" id="perf3wret">完整未来窗口后统计</div></div><div class="card"><div class="k">6周 · 样本 / 胜率</div><div class="v small" id="perf6w">待积累</div><div class="k" id="perf6wret">完整未来窗口后统计</div></div><div class="card"><div class="k">12周 · 样本 / 胜率</div><div class="v small" id="perf12w">待积累</div><div class="k" id="perf12wret">完整未来窗口后统计</div></div></div><div class="k">统计对象为历史每日候选名单，不代表未来表现；未成熟样本不计入。</div></section>
 <section class="section"><h2>行业轮动</h2><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card"><div class="k">涨幅靠前行业</div><div id="leaders" class="muted">等待行业数据</div></div><div class="card"><div class="k">跌幅靠前行业</div><div id="laggards" class="muted">等待行业数据</div></div></div></section>
+<section class="section"><h2>盘中异动观察 · 每15分钟更新</h2><div class="card"><div class="k" id="intradayMeta">等待盘中快照</div><div class="tablebox" style="margin-top:10px"><table style="min-width:700px"><thead><tr><th>代码</th><th>名称</th><th>信号</th><th>当日涨跌</th><th>近15分钟变化</th><th>近15分钟成交额增量</th></tr></thead><tbody id="intradayRows"><tr><td colspan="6" class="empty">等待首次盘中扫描</td></tr></tbody></table></div><div class="k" style="margin-top:8px">盘中数据为异动观察，不是买入信号；首次快照没有上一时点可比较。GitHub Actions 定时可能延迟。</div></div></section>
 <section class="section"><h2>候选观察名单</h2>
 <div class="toolbar"><button id="manualScan" type="button">手动扫描</button><span id="scanHint" class="muted" style="align-self:center;font-size:12px">点击后直接启动 GitHub Actions 扫描</span><input id="search" placeholder="搜索代码或名称"><select id="state"><option value="">全部状态</option><option>初始启动观察</option><option>蓄势观察</option><option>普通观察</option><option>过热风险</option></select><select id="sort"><option value="score">按综合评分</option><option value="r20">按20日涨幅</option><option value="r60">按60日涨幅</option><option value="volume_ratio">按量比</option></select><button id="reload">重新读取</button></div>
 <div class="tablebox"><table><thead><tr><th>排名</th><th>代码</th><th>名称</th><th>评分</th><th>状态</th><th>5日涨幅</th><th>20日涨幅</th><th>60日涨幅</th><th>量比</th><th>波动收缩比</th><th>距20日高点</th></tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">等待扫描数据</td></tr></tbody></table></div></section>
@@ -28,6 +29,16 @@ const $=id=>document.getElementById(id);
 const pct=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'—':(Number(x)*100).toFixed(2)+'%';
 const num=x=>x===null||x===undefined||!Number.isFinite(Number(x))?'—':Number(x).toFixed(2);
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function loadIntraday(){
+ try{
+  const r=await fetch('./data/intraday.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw Error('尚无盘中数据');
+  const d=await r.json();
+  $('intradayMeta').textContent='更新时间：'+(d.updated_at||'—')+' · '+(d.comparison_available?'已与上一轮快照比较':'首次快照，下一轮开始计算短时变化')+' · 观察标的 '+(d.count??0);
+  const a=Array.isArray(d.candidates)?d.candidates:[];
+  $('intradayRows').innerHTML=a.length?a.slice(0,30).map(x=>'<tr><td>'+esc(x.code)+'</td><td>'+esc(x.name)+'</td><td><span class="tag">'+esc(x.signal)+'</span></td><td>'+num(x.day_change_pct)+'%</td><td>'+ (x.interval_change_pct==null?'—':num(x.interval_change_pct)+'%')+'</td><td>'+ (x.amount_delta==null?'—':(Number(x.amount_delta)/1000000).toFixed(1)+'百万元')+'</td></tr>').join(''):'<tr><td colspan="6" class="empty">本轮没有达到流动性门槛的观察标的</td></tr>';
+ }catch(e){$('intradayMeta').textContent='盘中数据暂不可用：'+e.message;}
+}
 async function load(){
  $('status').textContent='读取中…';
  try{
@@ -77,5 +88,5 @@ $('manualScan').addEventListener('click',async()=>{
   button.textContent='重试扫描';
  }finally{button.disabled=false;}
 });
-load();setInterval(load,300000);
+load();loadIntraday();setInterval(load,300000);setInterval(loadIntraday,60000);
 </script></body></html>
