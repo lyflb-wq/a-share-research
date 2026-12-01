@@ -1,0 +1,53 @@
+name: Candidate fundamental evidence refresh
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/data/ai_research_pack.json"
+      - "src/fundamental_sync.py"
+      - "src/financial_data.py"
+      - ".github/workflows/fundamental-sync.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  fundamentals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync latest main
+        run: git pull --rebase origin main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Collect candidate financial statements and CNINFO filing references
+        run: python src/fundamental_sync.py
+      - name: Commit evidence data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/fundamental_evidence.json site/data/fundamental_evidence.md
+          git diff --cached --quiet || git commit -m "Refresh candidate fundamental evidence"
+          git pull --rebase origin main
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Deploy dashboard with fundamental evidence
+        id: deployment
+        uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
