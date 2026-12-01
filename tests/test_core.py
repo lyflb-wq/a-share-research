@@ -114,3 +114,27 @@ def test_market_environment_reports_counts_and_attack_assessment():
     assert result["limit_down_proxy"] == 1
     assert result["attack_assessment"] in ("进攻条件较好","控制仓位、精选方向","防守优先")
     assert "data_gaps" in result
+
+
+def test_research_brief_has_separate_evidence_dimensions():
+    import numpy as np
+    from scanner import evaluate
+    close = np.linspace(10, 16, 160)
+    # Deterministic OHLCV series with a mild uptrend and bounded daily ranges.
+    frame = pd.DataFrame({
+        "收盘": close,
+        "最高": close * 1.015,
+        "最低": close * 0.985,
+        "成交量": np.linspace(1000, 1400, 160),
+        "日期": pd.bdate_range("2026-01-01", periods=160)
+    })
+    result = evaluate(frame)
+    assert result is not None
+    assert sum(result[k] for k in ("trend_score","momentum_score","volume_score","risk_score","location_score")) == result["score"]
+    assert "research_thesis" in result and result["research_thesis"]
+    assert result["invalidation_price"] > 0
+    assert result["pullback_zone_low"] < result["pullback_zone_high"]
+    assert result["sector_evidence"].startswith("待补证")
+    assert result["fund_flow_evidence"].startswith("待补证")
+    assert result["catalyst_evidence"].startswith("待补证")
+    assert result["fundamental_evidence"].startswith("待补证")
