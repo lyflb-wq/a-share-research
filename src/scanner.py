@@ -302,29 +302,92 @@ def run():
     if indices.get("status") != "ok":
         market.setdefault("data_gaps", []).append("主要指数行情不可用：" + str(indices.get("reason", "未知原因"))[:160])
     industries = industry_snapshot()
+    # Universe-wide analysis: use the incrementally built DuckDB warehouse for
+    # every covered symbol; only top-turnover uncovered symbols use live fallback.
     eligible = spot[spot["代码"].map(mainboard)].copy()
     eligible = eligible[~eligible["名称"].astype(str).apply(lambda n: any(k in n.upper() for k in CFG["exclude_name_keywords"]))]
     amount = pd.to_numeric(eligible["成交额"], errors="coerce").fillna(0)
     eligible = eligible.loc[amount >= CFG["minimum_amount_yuan"]].copy()
     eligible["成交额_num"] = pd.to_numeric(eligible["成交额"], errors="coerce")
-    eligible = eligible.sort_values("成交额_num", ascending=False).head(int(CFG["max_stocks_to_analyze"]))
+    eligible = eligible.sort_values("成交额_num", ascending=False)
+
+    db_histories = {}
+    db_coverage = {"available": False, "covered_symbols": 0, "bar_rows": 0, "last_trade_date": None}
+    db_path = ROOT / "data" / "history_db" / "ashare.duckdb"
+    if db_path.exists():
+        try:
+            import duckdb
+            con = duckdb.connect(str(db_path), read_only=True)
+            stats = con.execute("SELECT count(DISTINCT code), count(*), max(trade_date) FROM daily_bars").fetchone()
+            db_coverage = {"available": True, "covered_symbols": int(stats[0]),
+                           "bar_rows": int(stats[1]), "last_trade_date": str(stats[2]) if stats[2] else None}
+            bars = con.execute("""
+                SELECT code, trade_date AS 日期, open AS 开盘, high AS 最高,
+                       low AS 最低, close AS 收盘, volume AS 成交量,
+                       amount AS 成交额, turnover_rate AS 换手率,
+                       pct_change AS 涨跌幅
+                FROM daily_bars
+                WHERE trade_date >= current_date - INTERVAL 550 DAY
+                ORDER BY code, trade_date
+            """).df()
+            con.close()
+            if not bars.empty:
+                for code, group in bars.groupby("code", sort=False):
+                    db_histories[str(code).split(".")[-1].zfill(6)] = group.drop(columns=["code"]).reset_index(drop=True)
+            logging.info("Historical database loaded: %d/%d eligible symbols; %d bars",
+                         len(set(db_histories) & set(eligible["代码"].astype(str))), len(eligible), len(bars))
+        except Exception as exc:
+            logging.warning("Historical database unavailable; using limited live fallback: %s", exc)
+
+    price_col = next((c for c in ("最新价", "现价", "trade", "price") if c in spot.columns), None)
+    volume_col = next((c for c in ("成交量", "volume") if c in spot.columns), None)
     rows = []
     scan_started = time.monotonic()
     scan_limit = float(CFG.get("max_scan_minutes", 20)) * 60
     eligible_count = len(eligible)
+    fallback_limit = int(CFG.get("uncovered_live_fallback", 50))
+    fallback_used = 0
+    analyzed = 0
     for index, (_, stock) in enumerate(eligible.iterrows(), start=1):
         if time.monotonic() - scan_started >= scan_limit:
-            logging.warning("Scan time budget reached after %d/%d stocks; publishing only if coverage is adequate.", index - 1, eligible_count)
+            logging.warning("Scan time budget reached after %d/%d eligible symbols; publishing partial coverage.", index - 1, eligible_count)
             break
         code = str(stock["代码"]).zfill(6)
+        raw = db_histories.get(code)
         try:
-            result = evaluate(history(code))
+            if raw is not None and len(raw) >= int(CFG["minimum_history_days"]):
+                raw = raw.copy()
+                current_price = pd.to_numeric(stock.get(price_col), errors="coerce") if price_col else np.nan
+                if pd.notna(current_price) and current_price > 0:
+                    today = pd.Timestamp.now().normalize()
+                    raw["日期"] = pd.to_datetime(raw["日期"], errors="coerce")
+                    if len(raw) and raw["日期"].iloc[-1].normalize() == today:
+                        raw.loc[raw.index[-1], "收盘"] = float(current_price)
+                    else:
+                        last = raw.iloc[-1].copy()
+                        last["日期"], last["收盘"] = today, float(current_price)
+                        if volume_col:
+                            current_volume = pd.to_numeric(stock.get(volume_col), errors="coerce")
+                            if pd.notna(current_volume):
+                                last["成交量"] = float(current_volume)
+                        last["最高"] = max(float(last.get("最高") or current_price), float(current_price))
+                        last["最低"] = min(float(last.get("最低") or current_price), float(current_price))
+                        raw = pd.concat([raw, pd.DataFrame([last])], ignore_index=True)
+                result = evaluate(raw)
+            elif fallback_used < fallback_limit:
+                fallback_used += 1
+                result = evaluate(history(code))
+            else:
+                result = None
             if result:
-                rows.append({"code":code, "name":str(stock["名称"]), "pct_change":json_safe(pd.to_numeric(stock.get("涨跌幅"), errors="coerce")), **result})
+                analyzed += 1
+                rows.append({"code":code, "name":str(stock["名称"]),
+                             "pct_change":json_safe(pd.to_numeric(stock.get("涨跌幅"), errors="coerce")), **result})
         except Exception as exc:
             logging.warning("Skip %s: %s", code, exc)
-        if index % 10 == 0:
-            logging.info("Scan progress: %d/%d stocks; valid histories: %d", index, eligible_count, len(rows))
+        if index % 250 == 0:
+            logging.info("Universe scan progress: %d/%d; analyzed=%d; DB-covered=%d; live-fallback=%d",
+                         index, eligible_count, analyzed, len(set(db_histories) & set(eligible["代码"].astype(str))), fallback_used)
     close_history_sessions()
     minimum_success = int(CFG.get("minimum_successful_histories", 8))
     required_success = min(minimum_success, eligible_count)
@@ -349,7 +412,14 @@ def run():
         performance[horizon] = {"samples":int(len(returns)),"win_rate":float((returns > 0).mean()) if len(returns) else None,"mean_return":float(returns.mean()) if len(returns) else None,"median_max_drawdown":float(drawdowns.median()) if len(drawdowns) else None}
     pd.DataFrame([market]).to_csv(REPORTS / f"market_{stamp}.csv", index=False, encoding="utf-8-sig")
     payload = {"status":"ok", "updated_at":updated, "market":market, "indices":indices,
-               "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),"selection":"按当日成交额排序，最多扫描配置数量；非全主板覆盖", "amount_estimated":bool("成交额估算" in spot.columns and spot["成交额估算"].fillna(False).any()), "time_budget_minutes":float(CFG.get("max_scan_minutes",20)), "partial":len(rows) < eligible_count},
+               "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),
+               "selection":"DuckDB历史库覆盖股票全量因子分析；未覆盖股票仅对成交额靠前的少量标的实时补查",
+               "database":db_coverage,
+               "database_covered_eligible":int(len(set(db_histories) & set(eligible["代码"].astype(str)))),
+               "live_fallback_analyzed":int(fallback_used),
+               "not_yet_covered":int(max(0, eligible_count-len(set(db_histories) & set(eligible["代码"].astype(str))))),
+               "amount_estimated":bool("成交额估算" in spot.columns and spot["成交额估算"].fillna(False).any()),
+               "time_budget_minutes":float(CFG.get("max_scan_minutes",20)), "partial":len(rows) < eligible_count},
                "industries":industries,
                "performance":performance,
                "candidates":[{k:json_safe(v) for k,v in row.items()} for row in out.to_dict(orient="records")]}
