@@ -1,1 +1,1 @@
-Retry financial data pilot after input fallback fix.
+Run financial pilot again with rejection diagnostics and provider field inventory.
