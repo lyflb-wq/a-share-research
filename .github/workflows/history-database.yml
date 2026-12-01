@@ -52,15 +52,8 @@ jobs:
         if: always()
         run: |
           if [ -f data/history_db/ashare.duckdb ]; then
-            python - <<'PY'
-            import hashlib, pathlib
-            p = pathlib.Path("data/history_db/ashare.duckdb")
-            digest = hashlib.sha256(p.read_bytes()).hexdigest()
-            pathlib.Path("data/history_db/ashare.duckdb.sha256").write_text(
-                f"{digest}  ashare.duckdb\\n", encoding="utf-8"
-            )
-            print(f"Database size: {p.stat().st_size} bytes")
-            PY
+            sha256sum data/history_db/ashare.duckdb > data/history_db/ashare.duckdb.sha256
+            ls -lh data/history_db/ashare.duckdb
           fi
       - name: Upload database for Mac mini bootstrap
         if: always() && hashFiles('data/history_db/ashare.duckdb') != ''
