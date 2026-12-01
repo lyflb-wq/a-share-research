@@ -69,6 +69,7 @@ def test_tencent_spot_normalization_estimates_turnover():
     assert result.loc[0,"涨跌幅"]==1.5
     assert result.loc[0,"成交额"]==500_000_000
     assert bool(result.loc[0,"成交额估算"])
+    assert result.loc[0,"数据源"] == "Tencent"
 
 
 def test_tencent_history_english_schema_normalization():
