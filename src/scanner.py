@@ -451,9 +451,10 @@ def run():
     outcomes = update_outcomes(archive_path, snapshot_dir)
     performance = {}
     for horizon in ("3w", "6w", "12w"):
-        returns = pd.to_numeric(outcomes.get(f"{horizon}_return"), errors="coerce").dropna() if outcomes is not None and f"{horizon}_return" in outcomes else pd.Series(dtype="float64")
+        gross = pd.to_numeric(outcomes.get(f"{horizon}_return"), errors="coerce").dropna() if outcomes is not None and f"{horizon}_return" in outcomes else pd.Series(dtype="float64")
+        net = pd.to_numeric(outcomes.get(f"{horizon}_net_return"), errors="coerce").dropna() if outcomes is not None and f"{horizon}_net_return" in outcomes else gross
         drawdowns = pd.to_numeric(outcomes.get(f"{horizon}_max_drawdown"), errors="coerce").dropna() if outcomes is not None and f"{horizon}_max_drawdown" in outcomes else pd.Series(dtype="float64")
-        performance[horizon] = {"samples":int(len(returns)),"win_rate":float((returns > 0).mean()) if len(returns) else None,"mean_return":float(returns.mean()) if len(returns) else None,"median_max_drawdown":float(drawdowns.median()) if len(drawdowns) else None}
+        performance[horizon] = {"samples":int(len(net)),"win_rate":float((net > 0).mean()) if len(net) else None,"mean_return":float(net.mean()) if len(net) else None,"mean_return_gross":float(gross.mean()) if len(gross) else None,"median_max_drawdown":float(drawdowns.median()) if len(drawdowns) else None,"return_basis":"扣除假设双边交易成本后的估算收益"}
     pd.DataFrame([market]).to_csv(REPORTS / f"market_{stamp}.csv", index=False, encoding="utf-8-sig")
     payload = {"status":"ok", "updated_at":updated, "market":market, "indices":indices,
                "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),
