@@ -79,5 +79,5 @@ async function load(){
 const DISPATCH_API='https://a-share-research-dispatch.lyf-lb.workers.dev/dispatch';
 $('manualScan').addEventListener('click',async()=>{const b=$('manualScan'),h=$('scanHint');let secret=sessionStorage.getItem('aShareScanButtonSecret');if(!secret){secret=prompt('请输入扫描授权码');if(!secret)return;sessionStorage.setItem('aShareScanButtonSecret',secret);}b.disabled=true;b.textContent='启动中…';h.textContent='正在提交扫描任务';try{const r=await fetch(DISPATCH_API,{method:'POST',headers:{'Authorization':'Bearer '+secret,'Content-Type':'application/json'},body:'{}'});const d=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401)sessionStorage.removeItem('aShareScanButtonSecret');throw Error(d.error==='unauthorized'?'授权码不正确':(d.error||'请求失败'));}h.textContent=d.already_running?'已有扫描运行中（Run #'+d.run_id+'）':'已提交扫描任务，等待运行完成';}catch(e){h.textContent='启动失败：'+e.message;}finally{b.disabled=false;b.textContent='手动扫描';}});
 load();setInterval(load,300000);
-</script><script src="./dashboard-v2.js?v=20261201-v12"></script><!-- dashboard-build-20261201-v12 -->
+</script><script src="./dashboard-v2.js?v=20261201-v13"></script><!-- dashboard-build-20261201-v13 -->
 </body></html>
