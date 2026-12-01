@@ -1,5 +1,9 @@
 name: Historical A-share database
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/history-db.trigger"
   schedule:
     - cron: "20 11 * * 1-5"
   workflow_dispatch:
