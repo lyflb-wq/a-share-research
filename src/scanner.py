@@ -238,51 +238,82 @@ def close_history_sessions():
         _BAOSTOCK_SESSION_READY = False
 
 def evaluate(raw):
-    if raw is None or len(raw) < int(CFG["minimum_history_days"]):
-        return None
-    df = raw.rename(columns={"收盘":"close", "成交量":"volume", "成交额":"amount", "日期":"date", "最高":"high", "最低":"low"}).copy()
-    if not {"close", "volume", "high"}.issubset(df.columns):
-        return None
-    for col in ("close", "volume", "high"):
-        df[col] = pd.to_numeric(df[col], errors="coerce")
-    df = df.dropna(subset=["close", "volume", "high"]).reset_index(drop=True)
-    if len(df) < 100:
-        return None
-    close, volume = df["close"], df["volume"]
-    c = float(close.iloc[-1])
-    ma20, ma60 = float(close.rolling(20).mean().iloc[-1]), float(close.rolling(60).mean().iloc[-1])
-    r5, r20, r60 = float(c/close.iloc[-6]-1), float(c/close.iloc[-21]-1), float(c/close.iloc[-61]-1)
-    v5, v20 = float(volume.tail(5).mean()), float(volume.tail(20).mean())
-    vr = v5/v20 if v20 > 0 else np.nan
-    daily = close.pct_change()
-    vol10, vol60 = float(daily.tail(10).std()), float(daily.tail(60).std())
-    contraction = vol10/vol60 if vol60 > 0 else np.nan
-    recent_high = float(df["high"].tail(20).max())
-    dist = c/recent_high-1 if recent_high > 0 else np.nan
-    score, reasons, risks = 0, [], []
-    if c > ma20: score += 10; reasons.append("收盘价高于20日均线")
-    if ma20 > ma60: score += 12; reasons.append("20日均线高于60日均线")
-    if r20 > 0: score += 8; reasons.append("近20日收益为正")
-    if r60 > 0: score += 8; reasons.append("近60日收益为正")
-    if vr >= 1.15: score += 8; reasons.append("短期成交量改善")
-    if 0 < contraction < 0.85: score += 12; reasons.append("波动率收缩")
-    if -0.08 <= dist <= -0.015: score += 10; reasons.append("接近20日高点")
-    if r5 > 0.08: score -= 12; risks.append("短期涨幅较大，存在追高风险")
-    if c < ma60: score -= 10; risks.append("价格低于60日均线")
-    if vr > 3: risks.append("异常放量，需核查事件")
-    if contraction >= 1.5: risks.append("近期波动放大")
-    score = max(0, min(100, score))
-    if r5 > 0.08: state = "过热风险"
-    elif c >= recent_high*0.995 and vr > 1.2: state = "初始启动观察"
-    elif contraction < 0.85 and c > ma20 and c > ma60: state = "蓄势观察"
-    else: state = "普通观察"
-    return {"score":score, "state":state, "r5":r5, "r20":r20, "r60":r60,
-            "current_price":c, "ma20":ma20, "ma60":ma60,
-            "recent_high_20d":recent_high,
-            "watch_trigger_price":round(recent_high*1.005,3),
-            "trend_risk_line":round(ma20,3),
-            "volume_ratio":vr, "volatility_ratio":contraction, "distance_20d_high":dist,
-            "reasons":"；".join(reasons), "risks":"；".join(risks)}
+    """Explainable, evidence-bounded technical research; score is not a probability."""
+    if raw is None or len(raw) < int(CFG["minimum_history_days"]): return None
+    df=raw.rename(columns={"收盘":"close","成交量":"volume","成交额":"amount","日期":"date","最高":"high","最低":"low"}).copy()
+    if not {"close","volume","high","low"}.issubset(df.columns): return None
+    for col in ("close","volume","high","low","amount"):
+        if col in df.columns: df[col]=pd.to_numeric(df[col],errors="coerce")
+    df=df.dropna(subset=["close","volume","high","low"]).reset_index(drop=True)
+    if len(df)<100 or (df["close"]<=0).any(): return None
+    close,volume=df["close"],df["volume"]; c=float(close.iloc[-1])
+    ma20=float(close.rolling(20).mean().iloc[-1]); ma60=float(close.rolling(60).mean().iloc[-1])
+    ma120=float(close.rolling(120).mean().iloc[-1]) if len(close)>=120 else np.nan
+    r5=float(c/close.iloc[-6]-1); r20=float(c/close.iloc[-21]-1); r60=float(c/close.iloc[-61]-1)
+    r120=float(c/close.iloc[-121]-1) if len(close)>=121 else np.nan
+    v5,v20=float(volume.tail(5).mean()),float(volume.tail(20).mean()); vr=v5/v20 if v20>0 else np.nan
+    daily=close.pct_change().replace([np.inf,-np.inf],np.nan)
+    vol10,vol60=float(daily.tail(10).std()),float(daily.tail(60).std())
+    volatility_ratio=vol10/vol60 if vol60>0 else np.nan
+    recent_high=float(df["high"].tail(20).max()); low10=float(df["low"].tail(10).min())
+    low20=float(df["low"].tail(20).min()); high60=float(df["high"].tail(60).max())
+    dist20=c/recent_high-1 if recent_high>0 else np.nan; dist60=c/high60-1 if high60>0 else np.nan
+    prev=close.shift(1)
+    tr=pd.concat([df["high"]-df["low"],(df["high"]-prev).abs(),(df["low"]-prev).abs()],axis=1).max(axis=1)
+    atr14=float(tr.tail(14).mean()); atr_pct=atr14/c if c>0 else np.nan
+    trend_score=(10 if c>ma20 else 0)+(10 if ma20>ma60 else 0)+(10 if np.isfinite(ma120) and ma60>ma120 else 0)
+    momentum_score=(10 if r20>0 else 0)+(10 if r60>0 else 0)+(5 if r20>r60*0.35 else 0)
+    volume_score=10 if 1.05<=vr<=2.5 and r5>0 else (5 if 0.75<=vr<1.05 and r5>=0 else 0)
+    if c>ma20 and dist20>=-0.06 and vr>=1.0: volume_score+=10
+    risk_score,risk_notes=15,[]
+    if r5>0.12: risk_score-=8; risk_notes.append("近5日涨幅超过12%，短线拥挤风险较高")
+    elif r5>0.08: risk_score-=5; risk_notes.append("近5日涨幅偏大，追高赔率下降")
+    if np.isfinite(volatility_ratio) and volatility_ratio>1.5: risk_score-=5; risk_notes.append("短期波动显著放大")
+    if c<ma60: risk_score-=5; risk_notes.append("价格仍在60日均线下方，中期趋势未修复")
+    if np.isfinite(vr) and vr>3: risk_score-=3; risk_notes.append("量比异常放大，需核对消息与筹码变化")
+    risk_score=max(0,risk_score)
+    location_score=10 if -0.08<=dist20<=-0.015 else (5 if -0.015<dist20<=0.005 else (6 if dist20< -0.08 and c>ma20 else 0))
+    score=int(round(trend_score+momentum_score+volume_score+risk_score+location_score))
+    reasons=[]
+    if c>ma20 and ma20>ma60: reasons.append("价格站上20日线且20日线位于60日线上方，短中期趋势偏强")
+    elif c>ma20: reasons.append("价格站上20日线，但中期均线结构尚未完全转强")
+    else: reasons.append("价格位于20日线下方，趋势修复尚未确认")
+    if r20>0 and r60>0: reasons.append("20日与60日动量同向为正")
+    elif r20>0>=r60: reasons.append("短期动量转正，但60日动量仍弱，属于修复而非完整上升趋势")
+    elif r20<=0: reasons.append("近20日动量偏弱")
+    if vr>=1.15 and r5>0: reasons.append("近5日均量高于20日均量，且短期价格上涨，量价暂时同向")
+    elif vr<0.85: reasons.append("成交活跃度低于近20日均值，突破需要更多成交确认")
+    else: reasons.append("成交量尚未提供强确认")
+    if -0.08<=dist20<=0.005: reasons.append("价格处于20日高点下方8%以内，接近关键压力区")
+    if r5>0.12: state="短线过热"
+    elif c>ma20 and ma20>ma60 and dist20>=-0.03 and vr>=1.05: state="突破临界观察"
+    elif c>ma20 and ma20>ma60 and -0.10<=dist20< -0.03: state="趋势回撤观察"
+    elif c>ma20 and r20>0 and r60<=0: state="趋势修复观察"
+    elif c<ma60: state="中期趋势偏弱"
+    else: state="等待方向确认"
+    trend_text="多头排列" if c>ma20>ma60 else ("短期强于中期" if c>ma20 else "中期均线下方")
+    momentum_text="中短期动量共振" if r20>0 and r60>0 else ("短期反弹、中期仍待修复" if r20>0>=r60 else "动量不足")
+    volume_text="温和放量且价格上涨" if 1.05<=vr<=2.5 and r5>0 else ("缩量/量能平淡" if vr<1.05 else "异常放量，需事件核验")
+    thesis={"突破临界观察":"趋势结构偏强，股价靠近阶段高点；后续需要放量有效越过压力位，并观察突破后能否守住。",
+    "趋势回撤观察":"中短期趋势仍偏强，但价格正从阶段高点回撤；重点观察20日线附近承接，而不是追逐前期涨幅。",
+    "趋势修复观察":"短期走势已改善，但中期趋势尚未确认反转；需要持续站稳20日线并修复60日动量。",
+    "短线过热":"短期涨幅已明显扩张，当前风险收益比不理想；等待波动收敛或回撤后的新结构。",
+    "中期趋势偏弱":"价格仍受制于中期趋势，暂不具备趋势型机会的充分条件。",
+    "等待方向确认":"当前趋势、动量或量价证据尚未形成一致方向，先观察，不强行给出交易结论。"}[state]
+    return {"score":score,"state":state,"research_thesis":thesis,
+    "trend_score":trend_score,"momentum_score":momentum_score,"volume_score":volume_score,"risk_score":risk_score,"location_score":location_score,
+    "trend_assessment":trend_text,"momentum_assessment":momentum_text,"volume_assessment":volume_text,
+    "r5":r5,"r20":r20,"r60":r60,"r120":r120,"current_price":c,"ma20":ma20,"ma60":ma60,"ma120":ma120,
+    "recent_high_20d":recent_high,"recent_low_10d":low10,"recent_low_20d":low20,"high_60d":high60,
+    "watch_trigger_price":round(recent_high*1.005,3),"pullback_zone_low":round(ma20*0.985,3),"pullback_zone_high":round(ma20*1.015,3),
+    "invalidation_price":round(max(low10,ma20*0.97),3),"trend_risk_line":round(ma20,3),
+    "atr14":atr14,"atr_pct":atr_pct,"volume_ratio":vr,"volatility_ratio":volatility_ratio,"distance_20d_high":dist20,"distance_60d_high":dist60,
+    "reasons":"；".join(reasons),"risks":"；".join(risk_notes),
+    "sector_evidence":"待补证：尚未接入可核验的行业景气与产业链数据",
+    "fund_flow_evidence":"待补证：尚未接入可靠的主动资金流/融资融券连续数据",
+    "catalyst_evidence":"待补证：尚未接入公告、订单、政策事件的逐股核验",
+    "fundamental_evidence":"待补证：财务质量与盈利预期尚未纳入本轮评分",
+    "valuation_interpretation":"仅展示绝对估值指标；缺少行业分位与历史分位，不能据此判断高估或低估"}
 
 def json_safe(value):
     if pd.isna(value):
@@ -437,7 +468,7 @@ def run():
     required_success = min(minimum_success, eligible_count)
     if len(rows) < required_success:
         raise RuntimeError(f"行情历史有效覆盖不足：成功分析 {len(rows)} 只，至少需要 {required_success} 只；保留上次网页数据，不发布空结果。")
-    columns = ["code","name","pct_change","score","state","r5","r20","r60","volume_ratio","volatility_ratio","distance_20d_high","pe_ttm","pb_mrq","ps_ttm","pcf_ncf_ttm","valuation_date","reasons","risks"]
+    columns = ["code","name","pct_change","score","state","research_thesis","trend_score","momentum_score","volume_score","risk_score","location_score","trend_assessment","momentum_assessment","volume_assessment","r5","r20","r60","r120","volume_ratio","volatility_ratio","distance_20d_high","distance_60d_high","watch_trigger_price","pullback_zone_low","pullback_zone_high","invalidation_price","sector_evidence","fund_flow_evidence","catalyst_evidence","fundamental_evidence","valuation_interpretation","pe_ttm","pb_mrq","ps_ttm","pcf_ncf_ttm","valuation_date","reasons","risks"]
     out = pd.DataFrame(rows)
     out["market_regime"], out["market_score"] = market["regime"], market["market_score"]
     out = out.sort_values(["score", "r20"], ascending=False) if len(out) else out
