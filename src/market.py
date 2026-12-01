@@ -1,10 +1,16 @@
-"""Market breadth, limit-move proxies, liquidity and style diagnostics."""
+"""Market breadth, index trends, industry rotation and data provenance."""
 from __future__ import annotations
 import pandas as pd
 
+INDEX_MAP = {
+    "sh000001": "上证指数",
+    "sz399001": "深证成指",
+    "sz399006": "创业板指",
+}
+
 def summarize_market(spot: pd.DataFrame) -> dict:
-    """Summarize the full A-share snapshot; unavailable dimensions are explicit."""
-    pct = pd.to_numeric(spot.get("涨跌幅"), errors="coerce")
+    """Summarize full-market breadth and liquidity; unavailable dimensions stay explicit."""
+    pct = pd.to_numeric(spot["涨跌幅"], errors="coerce") if "涨跌幅" in spot else pd.Series(dtype=float)
     valid = pct.dropna()
     if valid.empty:
         return {"regime":"数据不足","breadth":None,"up_ratio":None,"down_ratio":None,
@@ -20,7 +26,6 @@ def summarize_market(spot: pd.DataFrame) -> dict:
     if score>=65 and up_ratio>=0.60 and limit_up>limit_down: attack="进攻条件较好"
     elif score<=38 or down_ratio>=0.65 or limit_down>limit_up*1.5: attack="防守优先"
     else: attack="控制仓位、精选方向"
-
     gaps=["指数趋势与指数成交额尚未接入","涨停/跌停为涨跌幅阈值估算，未按不同板块及ST规则精确识别"]
     style={"label":"暂不可判断","basis":"快照缺少可用市值字段"}
     cap_col=next((c for c in ("总市值","流通市值","ltsz") if c in spot.columns),None)
@@ -46,19 +51,73 @@ def summarize_market(spot: pd.DataFrame) -> dict:
             "attack_assessment":attack,"total_turnover_yuan":total_amount,"style":style,
             "universe":"全A股行情快照","data_gaps":gaps}
 
-def industry_snapshot():
-    """Use one industry-board quote snapshot; avoid one request per constituent."""
+def index_snapshot() -> dict:
+    """Fetch index quotes from Sina, with independent daily-bar trend calculations."""
+    try:
+        import akshare as ak
+        raw=ak.stock_zh_index_spot_sina()
+        code_col=next((c for c in ("代码","symbol","code") if c in raw.columns),None)
+        name_col=next((c for c in ("名称","name") if c in raw.columns),None)
+        price_col=next((c for c in ("最新价","trade","现价") if c in raw.columns),None)
+        pct_col=next((c for c in ("涨跌幅","changepercent","涨跌幅(%)") if c in raw.columns),None)
+        if code_col is None or pct_col is None:
+            raise RuntimeError("指数快照字段不匹配")
+        rows=[]
+        for symbol,label in INDEX_MAP.items():
+            match=raw[raw[code_col].astype(str).str.lower()==symbol]
+            if match.empty:
+                continue
+            row=match.iloc[0]
+            item={"code":symbol,"name":str(row[name_col]) if name_col else label,
+                  "change_pct":float(pd.to_numeric(row[pct_col],errors="coerce"))}
+            if price_col:
+                p=pd.to_numeric(row[price_col],errors="coerce")
+                item["latest_price"]=float(p) if pd.notna(p) else None
+            try:
+                hist=ak.stock_zh_index_daily(symbol=symbol)
+                close_col=next((c for c in ("close","收盘") if c in hist.columns),None)
+                if close_col:
+                    close=pd.to_numeric(hist[close_col],errors="coerce").dropna()
+                    if len(close)>=21:
+                        item["return_5d"]=round(float(close.iloc[-1]/close.iloc[-6]-1)*100,2)
+                        item["return_20d"]=round(float(close.iloc[-1]/close.iloc[-21]-1)*100,2)
+                        item["trend"]="20日上涨" if item["return_20d"]>0 else "20日下跌"
+            except Exception as exc:
+                item["trend_error"]=str(exc)[:120]
+            rows.append(item)
+        if not rows:
+            raise RuntimeError("未取得上证、深证或创业板指数报价")
+        return {"status":"ok","source":"新浪财经指数快照；日线趋势由新浪历史行情计算","indices":rows}
+    except Exception as exc:
+        return {"status":"unavailable","source":"新浪财经指数接口","reason":str(exc)[:220],"indices":[]}
+
+def industry_snapshot() -> dict:
+    """Try Eastmoney industry boards, then Sina sector snapshot as a separate provider."""
+    errors=[]
     try:
         import akshare as ak
         boards=ak.stock_board_industry_name_em()
         name_col=next((c for c in ("板块名称","名称") if c in boards.columns),None)
         pct_col=next((c for c in ("涨跌幅","涨跌幅(%)") if c in boards.columns),None)
         if name_col is None or pct_col is None:
-            return {"status":"unavailable","reason":"板块行情字段不匹配","leaders":[],"laggards":[]}
+            raise RuntimeError("东方财富行业板块字段不匹配")
         out=boards[[name_col,pct_col]].copy(); out.columns=["industry","change_pct"]
-        out["change_pct"]=pd.to_numeric(out["change_pct"],errors="coerce")
-        out=out.dropna().sort_values("change_pct",ascending=False)
-        pack=lambda frame:[{"industry":str(x.industry),"change_pct":float(x.change_pct)} for x in frame.itertuples(index=False)]
-        return {"status":"ok","leaders":pack(out.head(8)),"laggards":pack(out.tail(8).sort_values("change_pct"))}
+        source="东方财富行业板块行情"
     except Exception as exc:
-        return {"status":"unavailable","reason":str(exc)[:240],"leaders":[],"laggards":[]}
+        errors.append("东方财富: "+str(exc)[:120])
+        try:
+            import akshare as ak
+            boards=ak.stock_sector_spot()
+            name_col=next((c for c in ("名称","name","板块名称") if c in boards.columns),None)
+            pct_col=next((c for c in ("涨跌幅","changepercent","涨幅") if c in boards.columns),None)
+            if name_col is None or pct_col is None:
+                raise RuntimeError("新浪行业/板块字段不匹配")
+            out=boards[[name_col,pct_col]].copy(); out.columns=["industry","change_pct"]
+            source="新浪财经行业板块快照"
+        except Exception as exc2:
+            errors.append("新浪: "+str(exc2)[:120])
+            return {"status":"unavailable","reason":"；".join(errors),"source":"东方财富/新浪财经","leaders":[],"laggards":[]}
+    out["change_pct"]=pd.to_numeric(out["change_pct"],errors="coerce")
+    out=out.dropna().sort_values("change_pct",ascending=False)
+    pack=lambda frame:[{"industry":str(x.industry),"change_pct":float(x.change_pct)} for x in frame.itertuples(index=False)]
+    return {"status":"ok","source":source,"leaders":pack(out.head(8)),"laggards":pack(out.tail(8).sort_values("change_pct"))}
