@@ -73,6 +73,45 @@ def normalize_financial_records(
         })
     return accepted, rejected
 
+def fetch_akshare_financial_records(code: str, ak_module: Any | None = None) -> tuple[list[dict[str, Any]], list[str]]:
+    """Fetch the three report tables for one security through AKShare's Eastmoney adapters.
+
+    This is a third-party data adapter, not the exchange's primary disclosure record.
+    A successful empty response is kept distinct from an exception in the returned errors.
+    """
+    normalized_code = "".join(ch for ch in str(code) if ch.isdigit())[-6:].zfill(6)
+    if len(normalized_code) != 6 or not normalized_code.strip("0"):
+        raise ValueError("code must contain a valid six-digit A-share code")
+    if ak_module is None:
+        import akshare as ak_module
+    prefix = "SH" if normalized_code.startswith(("6", "9")) else "SZ"
+    symbol = prefix + normalized_code
+    endpoints = (
+        ("资产负债表", "stock_balance_sheet_by_report_em"),
+        ("利润表", "stock_profit_sheet_by_report_em"),
+        ("现金流量表", "stock_cash_flow_sheet_by_report_em"),
+    )
+    records: list[dict[str, Any]] = []
+    errors: list[str] = []
+    for statement_type, endpoint in endpoints:
+        fetcher = getattr(ak_module, endpoint, None)
+        if fetcher is None:
+            errors.append(f"{endpoint}: unavailable_in_installed_akshare")
+            continue
+        try:
+            frame = fetcher(symbol=symbol)
+            if frame is None or frame.empty:
+                errors.append(f"{endpoint}: empty_response")
+                continue
+            for raw in frame.to_dict(orient="records"):
+                item = dict(raw)
+                item["code"] = normalized_code
+                item["statement_type"] = statement_type
+                records.append(item)
+        except Exception as exc:
+            errors.append(f"{endpoint}: {type(exc).__name__}: {str(exc)[:180]}")
+    return records, errors
+
 def ensure_financial_schema(connection: Any) -> None:
     connection.execute("""
         CREATE TABLE IF NOT EXISTS financial_reports (
