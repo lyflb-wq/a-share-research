@@ -1,1 +1,2 @@
-__pycache__/\n*.pyc\n.venv/\ndata/cache/*\nreports/*\n
+__pycache__/\n*.pyc\n.venv/\ndata/cache/*\nreports/*
+!reports/recommendations_archive.csv\n
