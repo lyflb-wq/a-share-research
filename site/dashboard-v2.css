@@ -31,3 +31,14 @@ header h1{letter-spacing:.2px}
 .system-item b{display:block;margin-top:5px;font-size:15px}
 .workspace-footer{color:var(--muted);font-size:11px;padding:20px 0 32px}
 @media(max-width:700px){.workspace-nav{padding:8px 10px}.workspace-tab{padding:8px 11px}.system-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{padding:15px}.hero .v{font-size:20px}.panel-heading h2{font-size:16px}}
+
+.breadth-card{margin-top:12px}
+.breadth-track{display:flex;height:13px;border-radius:20px;overflow:hidden;background:#26364b;margin:14px 0 9px}
+#breadthUp{background:#35b98d}#breadthFlat{background:#8192a7}#breadthDown{background:#df6c78}
+.breadth-legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.market-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:14px}
+.market-facts>div{background:#0e1928;border:1px solid var(--line);border-radius:9px;padding:10px}
+.market-facts span{display:block;color:var(--muted);font-size:11px}
+.market-facts b{display:block;margin-top:4px;font-size:15px}
+#researchCandidateMirror .candidate{margin-top:12px}
+@media(max-width:700px){.market-facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
