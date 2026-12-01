@@ -175,6 +175,10 @@ def evaluate(raw):
     elif contraction < 0.85 and c > ma20 and c > ma60: state = "蓄势观察"
     else: state = "普通观察"
     return {"score":score, "state":state, "r5":r5, "r20":r20, "r60":r60,
+            "current_price":c, "ma20":ma20, "ma60":ma60,
+            "recent_high_20d":recent_high,
+            "watch_trigger_price":round(recent_high*1.005,3),
+            "trend_risk_line":round(ma20,3),
             "volume_ratio":vr, "volatility_ratio":contraction, "distance_20d_high":dist,
             "reasons":"；".join(reasons), "risks":"；".join(risks)}
 
