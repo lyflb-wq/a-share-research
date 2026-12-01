@@ -4,6 +4,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import pandas as pd
 from scanner import evaluate, mainboard
 from market import summarize_market
+from tracking import forward_metrics
 
 def test_mainboard_filter():
     assert mainboard("600000") and mainboard("002001")
@@ -12,7 +13,15 @@ def test_mainboard_filter():
 def test_market_breadth():
     d=pd.DataFrame({"涨跌幅":[2,-1,0,5,-4,1]})
     s=summarize_market(d)
-    assert s["up_ratio"]==0.5 and s["regime"] in ("偏强","偏弱","中性/分化")
+    assert s["up_ratio"]==0.5 and s["regime"]=="中性/分化"
 
 def test_evaluate_insufficient():
     assert evaluate(pd.DataFrame({"close":[1,2],"volume":[1,2]})) is None
+
+def test_forward_metrics():
+    result=forward_metrics([10,10,11,9,12,11],0,3)
+    assert result is not None and round(result["forward_return"],3)==0.2
+    assert round(result["max_drawdown"],3)==-0.182
+
+def test_incomplete_horizon():
+    assert forward_metrics([10,11,12],0,5) is None
