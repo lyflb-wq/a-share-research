@@ -33,7 +33,7 @@ export ASHARE_DATA_DIR="$HOME/ashare-data"
 python src/history_database.py --max-symbols 500
 ```
 
-数据库文件将位于 `$ASHARE_DATA_DIR/history_db/ashare.duckdb`。代码与数据分离，迁移时复制整个 `history_db` 目录即可；GitHub Actions 的历史库工作流完成后，在该次运行页面的 Artifacts 区域下载 `ashare-duckdb-bootstrap`，解压后将 `ashare.duckdb` 放入 `$HOME/ashare-data/history_db/`，同时保留 `status.json`。SHA-256 文件可用于校验。Artifact 仅在工作流结束且数据库文件生成后出现，保留14天。
+数据库文件将位于 `$ASHARE_DATA_DIR/history_db/ashare.duckdb`。代码与数据分离，迁移时复制整个 `history_db` 目录即可；GitHub Actions 的历史库工作流完成后，在该次运行页面的 Artifacts 区域下载 `ashare-duckdb-bootstrap`，解压后将 `ashare.duckdb` 放入 `$HOME/ashare-data/history_db/`，同时保留 `status.json`。SHA-256 文件可用于校验。每日扫描工作流还会提供 `ashare-full-market-snapshot`，其中包含全市场 `spot.csv`、交易日历和 `latest.json`。两个 Artifact 均保留14天，需及时下载。
 
 ## 查看数据库
 在工作流日志中查找 `DATABASE_STATUS`，其中包含累计记录数、证券覆盖数、起止日期和本次失败数量。后续可在分析任务中通过 DuckDB 查询数据库表。
