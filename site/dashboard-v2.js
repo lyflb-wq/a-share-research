@@ -9,6 +9,7 @@
   {id:'market',label:'市场总览',nodes:[hero,summaryGrid,indices,industry]},
   {id:'radar',label:'机会雷达',nodes:[candidate]},
    {id:'research',label:'个股研究'},
+  {id:'ai',label:'AI研究'},
   {id:'signals',label:'信号中心',placeholder:true,status:'技术观察池已接入；持久化信号引擎待接入',title:'信号生命周期与触发复核',body:'当前已根据真实候选扫描结果展示突破、回撤、修复等技术观察状态和对应价位。条件触发复核、信号历史、规则版本追踪仍待持久化引擎接入；当前不会生成买入指令，也不会连接券商。'},
   {id:'strategy',label:'策略表现',nodes:[performance],placeholder:true,status:'历史跟踪已接入；回测引擎待接入',title:'模拟组合与策略评估',body:'当前展示真实历史候选的3周、6周、12周跟踪结果；样本不足时不计算胜率。回测与模拟组合尚未接入，后续纳入交易成本、印花税、滑点、涨跌停、停牌、T+1和仓位约束。'},
   {id:'system',label:'系统监控',nodes:[quality,intraday,scan],placeholder:true,status:'静态数据在线；本地后端待接入',title:'数据质量与服务状态',body:'本页面当前读取 GitHub Pages 静态扫描结果，盘中观察由独立15分钟任务更新。Mac mini 本地后端、持久化任务队列、数据库状态与远程服务健康检查将在本地部署阶段接通。'}
@@ -23,6 +24,7 @@
   (g.nodes||[]).forEach(n=>{if(n&&!moved.has(n)){panel.appendChild(n);moved.add(n);}});
   if(g.placeholder){const p=document.createElement('div');p.className='module-placeholder';p.innerHTML='<span class="module-status">'+(g.status||'待接入真实数据')+'</span><h3>'+g.title+'</h3><p>'+g.body+'</p>';panel.appendChild(p);}
   if(g.id==='research'){const p=document.createElement('div');p.className='card';p.innerHTML='<div class="k">研究范围：本轮已取得历史行情的股票；不代表全市场完整覆盖</div><div class="toolbar"><select id="researchStockSelect" style="min-width:220px;flex:1"><option value="">等待扫描数据</option></select></div><div id="researchStockDetail" class="empty">扫描结果载入后，可在这里逐只查看技术结构、观察价位和证据缺口。</div>';panel.appendChild(p);}
+  if(g.id==='ai'){const p=document.createElement('div');p.className='card';p.id='aiResearchPack';p.innerHTML='<div class="top"><b>AI研究任务包</b><span class="module-status">离线生成 · 未调用模型</span></div><p class="panel-caption">每日成功扫描后自动生成研究材料。API 尚未配置，因此当前没有 AI 模型结论，也不会产生调用费用。</p><div id="aiPackMeta" class="empty">等待下一次成功扫描生成任务包</div><div id="aiPackCandidates"></div><div class="toolbar"><a id="aiPackJson" href="./data/ai_research_pack.json" target="_blank" rel="noopener">查看结构化 JSON</a><a id="aiPackMarkdown" href="./data/ai_research_pack.md" target="_blank" rel="noopener">查看研究任务 Markdown</a></div>';panel.appendChild(p);}
   if(g.id==='signals'){const p=document.createElement('div');p.className='card';p.id='signalWatchList';p.innerHTML='<div class="empty">等待候选研究数据载入</div>';panel.appendChild(p);}
   panels.appendChild(panel);
  });
@@ -75,6 +77,17 @@
  if(typeof latest!=='undefined'&&latest)applyDashboardData(latest);
  const meta=document.createElement('div');meta.className='workspace-footer';meta.textContent='辰午财经 · A股研究工作台 | 研究信号仅供人工复核 · 不自动下单';main.appendChild(meta);
  
+ async function loadAIPack(){
+  const meta=document.getElementById('aiPackMeta'),host=document.getElementById('aiPackCandidates');if(!meta||!host)return;
+  try{
+   const response=await fetch('./data/ai_research_pack.json?t='+Date.now(),{cache:'no-store'});
+   if(!response.ok)throw new Error('任务包尚未生成');
+   const pack=await response.json(),rows=pack.candidates||[];
+   meta.className='panel-caption';
+   meta.innerHTML='扫描时点：'+safe(pack.scan_as_of||'未知')+' · 候选：'+rows.length+'只 · 市场：'+safe(pack.market?.regime||'未知')+' / '+safe(pack.market?.attack_assessment||'未知')+'<br>证据指纹：'+safe((pack.evidence_fingerprint||'').slice(0,20))+'…';
+   host.innerHTML=rows.length?'<div class="tablebox" style="margin-top:12px"><table><thead><tr><th>股票</th><th>状态</th><th>研究优先级</th><th>扫描判断</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+safe(x.name)+' ('+safe(x.code)+')</td><td>'+safe(x.state)+'</td><td>'+safe(x.score)+'</td><td>'+safe(x.research_thesis||'—')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">本轮没有达到技术观察条件的候选，不为凑数补充股票。</div>';
+  }catch(error){meta.className='empty';meta.textContent='AI研究任务包暂不可用：'+error.message;host.innerHTML='';}
+ }
  function fmtPct(v){return v==null||!Number.isFinite(Number(v))?'—':(Number(v)*100).toFixed(2)+'%';}
  function fmtNum(v,d=2){return v==null||!Number.isFinite(Number(v))?'—':Number(v).toFixed(d);}
  function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -115,6 +128,6 @@
   const table=watch.slice(0,30).map(x=>'<tr><td>'+safe(x.name)+'<div class="panel-caption">'+safe(x.code)+'</div></td><td>'+safe(x.state)+'</td><td>'+fmtNum(x.current_price)+'</td><td>'+fmtNum(x.watch_trigger_price)+'</td><td>'+fmtNum(x.pullback_zone_low)+'—'+fmtNum(x.pullback_zone_high)+'</td><td>'+fmtNum(x.invalidation_price)+'</td><td>'+fmtNum(x.score,0)+'</td></tr>').join('');
   host.innerHTML='<div class="k">技术观察池：'+watch.length+'只 · 本轮已分析：'+rows.length+'只</div><div class="metrics">'+counts.map(x=>'<div class="metric"><span class="k">'+x.state+'</span><b>'+x.count+'</b></div>').join('')+'</div><div class="tablebox" style="margin-top:12px"><table><thead><tr><th>股票</th><th>观察状态</th><th>现价</th><th>突破观察价</th><th>回撤观察区</th><th>失效参考</th><th>优先级</th></tr></thead><tbody>'+(table||'<tr><td colspan="7" class="empty">当前没有符合观察状态的候选，不为凑数而生成信号。</td></tr>')+'</tbody></table></div><p class="panel-caption" style="margin-top:10px">以上为扫描器生成的技术观察状态，不是已触发买入信号。价格条件需要新鲜行情复核；评分是研究优先级，不是上涨概率。数据时间：'+safe(latest.updated_at)+'</p>';
  }
- document.addEventListener('ashare:data-loaded',()=>{renderResearch();renderSignals();});
- setTimeout(()=>{renderResearch();renderSignals();},0);
+ document.addEventListener('ashare:data-loaded',()=>{renderResearch();renderSignals();loadAIPack();});
+ setTimeout(()=>{renderResearch();renderSignals();loadAIPack();},0);
 })();
