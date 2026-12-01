@@ -1,8 +1,8 @@
 {
-  "max_stocks_to_analyze": 300,
+  "max_stocks_to_analyze": 120,
   "minimum_amount_yuan": 20000000,
   "minimum_history_days": 100,
-  "cache_hours": 18,
+  "cache_hours": 6,
   "request_pause_seconds": 0.25,
   "exclude_name_keywords": [
     "ST",
