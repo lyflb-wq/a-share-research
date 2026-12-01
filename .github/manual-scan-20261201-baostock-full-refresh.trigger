@@ -1,0 +1,1 @@
+Run the corrected first-time BaoStock history rebuild from a consistent adjusted-price series.
