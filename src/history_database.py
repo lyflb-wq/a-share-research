@@ -94,31 +94,47 @@ def get_universe(bs):
     # Keep both listed and delisted securities when BaoStock supplies them.
     ipo_values = frame["ipoDate"] if "ipoDate" in frame.columns else pd.Series([None] * len(frame), index=frame.index)
     frame["ipo_date"] = pd.to_datetime(ipo_values, errors="coerce").dt.date
+    frame["listing_status"] = frame["status"].astype(str)
     frame = frame.drop_duplicates("code").sort_values("code")
-    return frame[["code", "code_name", "ipo_date"]].reset_index(drop=True)
+    return frame[["code", "code_name", "ipo_date", "listing_status"]].reset_index(drop=True)
 
 
 def select_batch(con, universe, limit):
-    state = con.execute("SELECT code, last_trade_date FROM sync_state").df()
-    if state.empty:
-        known = {}
-    else:
-        known = dict(zip(state["code"], state["last_trade_date"]))
-    current = date.today()
+    state = con.execute(
+        "SELECT code, last_trade_date, last_sync, status FROM sync_state"
+    ).df()
+    known = {} if state.empty else {
+        row.code: (row.last_trade_date, row.last_sync, row.status)
+        for row in state.itertuples(index=False)
+    }
+    now = datetime.utcnow()
     items = []
     for row in universe.itertuples(index=False):
         code = row.code
-        last = known.get(code)
-        if pd.isna(last):
-            last = None
-        elif isinstance(last, (pd.Timestamp, datetime)):
+        last, last_sync, sync_status = known.get(code, (None, None, None))
+        if isinstance(last, (pd.Timestamp, datetime)):
             last = last.date()
-        # Missing symbols first, then the stalest update. A small overlap
-        # refreshes recent sessions and repairs temporary source gaps.
+        elif pd.isna(last):
+            last = None
+        if isinstance(last_sync, pd.Timestamp):
+            last_sync = last_sync.to_pydatetime()
+        if isinstance(last_sync, datetime) and last_sync.tzinfo is not None:
+            last_sync = last_sync.replace(tzinfo=None)
+        # Failed/empty securities are cooled down instead of monopolizing
+        # every subsequent batch. They remain eligible for later retries.
+        if isinstance(last_sync, datetime):
+            age = now - last_sync
+            if str(sync_status or "").startswith("error:") and age < timedelta(hours=6):
+                continue
+            if sync_status == "empty" and age < timedelta(days=30):
+                continue
+        # Build the currently listed universe first. Delisted securities are
+        # retained for survivorship-bias research, but cannot delay live coverage.
+        listing_priority = 0 if str(getattr(row, "listing_status", "1")) == "1" else 1
         sort_date = last or date(1900, 1, 1)
-        items.append((sort_date, code, row))
-    items.sort(key=lambda item: (item[0], item[1]))
-    return [item[2] for item in items[:max(1, limit)]]
+        items.append((listing_priority, sort_date, code, row))
+    items.sort(key=lambda item: (item[0], item[1], item[2]))
+    return [item[3] for item in items[:max(1, limit)]]
 
 
 def fetch_one(bs, con, row):
@@ -287,7 +303,15 @@ def main():
                 logging.info("%s %s: %d bars (%s)", row.code, row.code_name, bars, status)
             except Exception as exc:
                 failed += 1
-                errors.append(f"{row.code}: {str(exc)[:180]}")
+                message = str(exc)[:150]
+                errors.append(f"{row.code}: {message}")
+                prior = con.execute(
+                    "SELECT max(trade_date) FROM daily_bars WHERE code = ?", [row.code]
+                ).fetchone()[0]
+                con.execute(
+                    "INSERT OR REPLACE INTO sync_state VALUES (?, ?, ?, ?, ?, ?)",
+                    [row.code, row.code_name, row.ipo_date, prior, datetime.utcnow(), "error: " + message]
+                )
                 logging.warning("Skip %s: %s", row.code, exc)
             if attempted % 10 == 0:
                 con.execute("CHECKPOINT")
