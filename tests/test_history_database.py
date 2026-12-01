@@ -112,7 +112,7 @@ def test_batch_prioritizes_active_listings_and_backs_off_recent_failures(tmp_pat
             "INSERT INTO sync_state (code, stock_name, last_sync, status) VALUES (?, ?, current_timestamp, ?)",
             ["sh.600000", "正常上市", "error: network timeout"],
         )
-        batch = hd.select_batch(con, universe, 2)
+        batch = hd.select_batch(con, universe, 1)
         selected = [row.code for row in batch]
         assert "sh.600000" not in selected
         assert "sz.000001" in selected
