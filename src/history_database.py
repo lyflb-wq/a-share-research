@@ -19,7 +19,8 @@ import duckdb
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-STORE = ROOT / "data" / "history_db"
+DATA_ROOT = Path(os.environ.get("ASHARE_DATA_DIR", str(ROOT / "data"))).expanduser().resolve()
+STORE = DATA_ROOT / "history_db"
 DB_PATH = STORE / "ashare.duckdb"
 STATUS_PATH = STORE / "status.json"
 START_DATE = date(2023, 12, 1)
@@ -74,7 +75,8 @@ def get_universe(bs):
         & frame["type"].astype(str).eq("1")
     ].copy()
     # Keep both listed and delisted securities when BaoStock supplies them.
-    frame["ipo_date"] = pd.to_datetime(frame.get("ipoDate"), errors="coerce").dt.date
+    ipo_values = frame["ipoDate"] if "ipoDate" in frame.columns else pd.Series([None] * len(frame), index=frame.index)
+    frame["ipo_date"] = pd.to_datetime(ipo_values, errors="coerce").dt.date
     frame = frame.drop_duplicates("code").sort_values("code")
     return frame[["code", "code_name", "ipo_date"]].reset_index(drop=True)
 
