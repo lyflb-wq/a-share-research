@@ -59,6 +59,11 @@ def normalize_spot(df, provider):
         mapping={"code":"代码","name":"名称","changepercent":"涨跌幅","amount":"成交额",
                  "trade":"最新价","volume":"成交量","symbol":"代码"}
         out=df.rename(columns=mapping).copy()
+    # Preserve current price/volume fields for merging with the daily-bar warehouse.
+    if "trade" in out.columns and "最新价" not in out.columns:
+        out["最新价"] = pd.to_numeric(out["trade"], errors="coerce")
+    if "volume" in out.columns and "成交量" not in out.columns:
+        out["成交量"] = pd.to_numeric(out["volume"], errors="coerce")
     required={"代码","名称","涨跌幅","成交额"}
     if not required.issubset(out.columns):
         raise RuntimeError(f"{provider}行情字段不完整: {list(out.columns)[:12]}")
@@ -370,8 +375,10 @@ def run():
                             current_volume = pd.to_numeric(stock.get(volume_col), errors="coerce")
                             if pd.notna(current_volume):
                                 last["成交量"] = float(current_volume)
-                        last["最高"] = max(float(last.get("最高") or current_price), float(current_price))
-                        last["最低"] = min(float(last.get("最低") or current_price), float(current_price))
+                        prior_high = pd.to_numeric(last.get("最高"), errors="coerce")
+                        prior_low = pd.to_numeric(last.get("最低"), errors="coerce")
+                        last["最高"] = max(float(prior_high) if pd.notna(prior_high) else float(current_price), float(current_price))
+                        last["最低"] = min(float(prior_low) if pd.notna(prior_low) else float(current_price), float(current_price))
                         raw = pd.concat([raw, pd.DataFrame([last])], ignore_index=True)
                 result = evaluate(raw)
             elif fallback_used < fallback_limit:
