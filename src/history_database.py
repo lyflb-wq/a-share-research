@@ -223,10 +223,10 @@ def write_status(con, started, attempted, succeeded, failed, total_symbols, erro
         SELECT count(*) AS rows, count(DISTINCT code) AS symbols,
                min(trade_date) AS first_date, max(trade_date) AS last_date
         FROM daily_bars
-    """).fetchone()
+    """).fetchall()[0]
     valuation_stats = con.execute(
         "SELECT count(*), count(DISTINCT code) FROM valuation_daily"
-    ).fetchone()
+    ).fetchall()[0]
     payload = {
         "updated_at_utc": datetime.utcnow().isoformat(timespec="seconds") + "Z",
         "database": "DuckDB",
