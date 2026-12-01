@@ -3,7 +3,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"src"))
 import pandas as pd
 from scanner import evaluate, mainboard, normalize_spot
-from market import summarize_market, normalize_index_code
+from market import summarize_market, normalize_index_code, index_snapshot
 from tracking import forward_metrics
 
 def test_mainboard_and_chinext_filter():
@@ -147,3 +147,27 @@ def test_index_code_normalization_handles_provider_variants():
     assert normalize_index_code("000001") == "sh000001"
     assert normalize_index_code("399001") == "sz399001"
     assert normalize_index_code("sz399006") == "sz399006"
+
+
+
+def test_index_snapshot_uses_renamed_sina_daily_endpoint(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    class FakeAk:
+        @staticmethod
+        def index_zh_spot_sina():
+            return pd.DataFrame({
+                "代码": ["sh000001", "sz399001", "sz399006"],
+                "名称": ["上证指数", "深证成指", "创业板指"],
+                "最新价": [3650, 11000, 2470],
+                "涨跌幅": [-0.5, -1.0, -2.0],
+            })
+        @staticmethod
+        def index_zh_daily_sina(symbol):
+            return pd.DataFrame({"close": list(range(100, 130))})
+    monkeypatch.setitem(sys.modules, "akshare", FakeAk)
+    result = index_snapshot()
+    assert result["status"] == "ok"
+    assert len(result["indices"]) == 3
+    assert result["indices"][0]["return_5d"] is not None
+    assert result["indices"][0]["return_20d"] is not None
