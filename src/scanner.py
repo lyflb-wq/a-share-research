@@ -173,7 +173,13 @@ def run():
     eligible["成交额_num"] = pd.to_numeric(eligible["成交额"], errors="coerce")
     eligible = eligible.sort_values("成交额_num", ascending=False).head(int(CFG["max_stocks_to_analyze"]))
     rows = []
-    for _, stock in eligible.iterrows():
+    scan_started = time.monotonic()
+    scan_limit = float(CFG.get("max_scan_minutes", 20)) * 60
+    eligible_count = len(eligible)
+    for index, (_, stock) in enumerate(eligible.iterrows(), start=1):
+        if time.monotonic() - scan_started >= scan_limit:
+            logging.warning("Scan time budget reached after %d/%d stocks; publishing only if coverage is adequate.", index - 1, eligible_count)
+            break
         code = str(stock["代码"]).zfill(6)
         try:
             result = evaluate(history(code))
@@ -181,8 +187,14 @@ def run():
                 rows.append({"code":code, "name":str(stock["名称"]), "pct_change":json_safe(pd.to_numeric(stock.get("涨跌幅"), errors="coerce")), **result})
         except Exception as exc:
             logging.warning("Skip %s: %s", code, exc)
+        if index % 10 == 0:
+            logging.info("Scan progress: %d/%d stocks; valid histories: %d", index, eligible_count, len(rows))
+    minimum_success = int(CFG.get("minimum_successful_histories", 8))
+    required_success = min(minimum_success, eligible_count)
+    if len(rows) < required_success:
+        raise RuntimeError(f"行情历史有效覆盖不足：成功分析 {len(rows)} 只，至少需要 {required_success} 只；保留上次网页数据，不发布空结果。")
     columns = ["code","name","pct_change","score","state","r5","r20","r60","volume_ratio","volatility_ratio","distance_20d_high","reasons","risks"]
-    out = pd.DataFrame(rows) if rows else pd.DataFrame(columns=columns)
+    out = pd.DataFrame(rows)
     out["market_regime"], out["market_score"] = market["regime"], market["market_score"]
     out = out.sort_values(["score", "r20"], ascending=False) if len(out) else out
     updated = datetime.now().astimezone().isoformat(timespec="seconds")
@@ -200,7 +212,7 @@ def run():
         performance[horizon] = {"samples":int(len(returns)),"win_rate":float((returns > 0).mean()) if len(returns) else None,"mean_return":float(returns.mean()) if len(returns) else None,"median_max_drawdown":float(drawdowns.median()) if len(drawdowns) else None}
     pd.DataFrame([market]).to_csv(REPORTS / f"market_{stamp}.csv", index=False, encoding="utf-8-sig")
     payload = {"status":"ok", "updated_at":updated, "market":market,
-               "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),"selection":"按当日成交额排序，最多扫描配置数量；非全主板覆盖"},
+               "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),"selection":"按当日成交额排序，最多扫描配置数量；非全主板覆盖", "time_budget_minutes":float(CFG.get("max_scan_minutes",20)), "partial":len(rows) < eligible_count},
                "industries":industries,
                "performance":performance,
                "candidates":[{k:json_safe(v) for k,v in row.items()} for row in out.to_dict(orient="records")]}
