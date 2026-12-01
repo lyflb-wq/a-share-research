@@ -42,3 +42,12 @@ def test_outcome_tracker_uses_full_market_daily_snapshots(tmp_path):
     assert pd.notna(result.loc[0,"6w_return"])
     assert pd.notna(result.loc[0,"12w_return"])
     assert result.loc[0,"3w_return"] > 0
+
+def test_trading_calendar_blocks_non_trading_day(tmp_path, monkeypatch):
+    import scanner
+    from datetime import datetime, timedelta
+    monkeypatch.setattr(scanner, "CACHE", tmp_path)
+    today=datetime.now().date()
+    pd.DataFrame({"trade_date":[(today-timedelta(days=1)).isoformat()]}).to_csv(
+        tmp_path/"trade_dates.csv",index=False)
+    assert scanner.is_trading_day() is False
