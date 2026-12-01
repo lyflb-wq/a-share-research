@@ -69,7 +69,10 @@ def main() -> int:
         "rejection_reasons": rejection_reasons,
         "rejected_samples": [
             {"row_index": item.get("row_index"), "reason": item.get("reason"),
-             "raw_fields": sorted((item.get("raw_payload") or {}).keys())}
+             "raw_fields": sorted((item.get("raw_payload") or {}).keys()),
+             "raw_dates_and_ids": {k: (item.get("raw_payload") or {}).get(k) for k in
+                 ("code", "SECURITY_CODE", "SECUCODE", "REPORT_DATE", "NOTICE_DATE", "REPORT_TYPE",
+                  "statement_type", "SECURITY_NAME_ABBR")}}
             for item in rejected[:10]
         ],
         "fetch_errors": fetch_errors,
