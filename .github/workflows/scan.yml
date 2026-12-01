@@ -43,11 +43,13 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Run candidate scanner
         run: python src/scanner.py
+      - name: Build provider-neutral AI research pack (offline; no API calls)
+        run: python src/ai_research.py
       - name: Commit refreshed dashboard data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/latest.json data/snapshots reports/recommendations_archive.csv
+          git add site/data/latest.json site/data/ai_research_pack.json reports/ai_research_pack.md data/snapshots reports/recommendations_archive.csv
           git diff --cached --quiet || git commit -m "Refresh daily candidate dashboard data"
           git pull --rebase origin main
           git push
