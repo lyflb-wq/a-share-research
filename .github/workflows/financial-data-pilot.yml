@@ -28,7 +28,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Fetch and store one-security financial statements
         env:
-          STOCK_CODE: ${{ inputs.code }}
+          STOCK_CODE: ${{ github.event.inputs.code || '000001' }}
         run: python src/financial_sync.py --code "$STOCK_CODE"
       - name: Publish pilot summary
         if: always()
