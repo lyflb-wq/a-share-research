@@ -38,7 +38,7 @@ def is_trading_day():
     return datetime.now().date() in set(dates.dropna())
 
 def normalize_spot(df, provider):
-    """Normalize Eastmoney/Sina snapshots to the field names used by the scanner."""
+    """Normalize provider snapshots; Tencent traded value is estimated from turnover rate and float cap."""
     if df is None or df.empty:
         raise RuntimeError(f"{provider}行情快照为空")
     if provider == "Tencent" and {"code","name","zdf","hsl","ltsz"}.issubset(df.columns):
@@ -51,6 +51,7 @@ def normalize_spot(df, provider):
         turnover=pd.to_numeric(out["hsl"],errors="coerce")
         float_cap=pd.to_numeric(out["ltsz"],errors="coerce")
         out["成交额"]=turnover / 100.0 * float_cap * 100_000_000
+        out["成交额估算"]=True
     elif "代码" in df.columns:
         out=df.copy()
     else:
@@ -223,7 +224,7 @@ def run():
         performance[horizon] = {"samples":int(len(returns)),"win_rate":float((returns > 0).mean()) if len(returns) else None,"mean_return":float(returns.mean()) if len(returns) else None,"median_max_drawdown":float(drawdowns.median()) if len(drawdowns) else None}
     pd.DataFrame([market]).to_csv(REPORTS / f"market_{stamp}.csv", index=False, encoding="utf-8-sig")
     payload = {"status":"ok", "updated_at":updated, "market":market,
-               "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),"selection":"按当日成交额排序，最多扫描配置数量；非全主板覆盖", "time_budget_minutes":float(CFG.get("max_scan_minutes",20)), "partial":len(rows) < eligible_count},
+               "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),"selection":"按当日成交额排序，最多扫描配置数量；非全主板覆盖", "amount_estimated":bool("成交额估算" in spot.columns and spot["成交额估算"].fillna(False).any()), "time_budget_minutes":float(CFG.get("max_scan_minutes",20)), "partial":len(rows) < eligible_count},
                "industries":industries,
                "performance":performance,
                "candidates":[{k:json_safe(v) for k,v in row.items()} for row in out.to_dict(orient="records")]}
