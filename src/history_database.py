@@ -177,9 +177,10 @@ def fetch_valuation(bs, con, row):
     """Collect daily valuation snapshots using the BaoStock method audited in stock-data-share."""
     code = row.code
     fields = "date,code,close,peTTM,pbMRQ,psTTM,pcfNcfTTM,turn,tradestatus,isST"
-    prior = con.execute(
+    prior_rows = con.execute(
         "SELECT max(trade_date) FROM valuation_daily WHERE code = ?", [code]
-    ).fetchone()[0]
+    ).fetchall()
+    prior = prior_rows[0][0]
     if prior:
         begin = max(START_DATE, prior - timedelta(days=10))
     else:
