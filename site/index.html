@@ -9,7 +9,7 @@
 <main class="wrap">
 <div class="hero"><h2>今天最值得研究的机会</h2><p id="summary">正在读取最新扫描结果。系统只展示达到数据质量门槛的候选，不为凑数量强行推荐。</p><div class="top" style="margin-top:12px"><div><span class="k">本轮重点观察</span><div class="v" id="topCount">—</div></div><div><span class="k">市场环境</span><div class="v small" id="regime">—</div></div><div><span class="k">数据时间</span><div class="v small" id="updated">—</div></div></div></div>
 <div class="grid" style="margin-top:14px">
-<div class="card"><div class="k">市场强度</div><div class="v" id="marketScore">—</div><div class="k" id="marketHint">等待市场数据</div></div>
+<div class="card"><div class="k">市场强度</div><div class="v" id="marketScore">—</div><div class="k" id="marketHint">等待市场数据</div><div class="k" id="marketDetail"></div></div>
 <div class="card"><div class="k">有效分析股票</div><div class="v" id="analyzed">—</div><div class="k" id="coverageHint">等待扫描</div></div>
 <div class="card"><div class="k">历史跟踪样本</div><div class="v" id="sampleCount">—</div><div class="k">3周 / 6周 / 12周完整窗口</div></div>
 </div>
@@ -40,7 +40,7 @@ async function loadIntraday(){
 async function load(){
  $('status').textContent='读取中…';
  try{const r=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('尚无成功扫描结果');const d=await r.json();latest=d;const all=Array.isArray(d.candidates)?d.candidates:[];stocks=all.filter(x=>x.state!=='过热风险').sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)).slice(0,5);
- $('status').textContent=d.status==='ok'?'扫描数据已载入':'数据状态异常';$('regime').textContent=d.market?.regime||'—';$('marketScore').textContent=d.market?.market_score??'—';$('marketHint').textContent=d.market?.up_ratio!=null?'上涨占比 '+pct(d.market.up_ratio):'市场广度待更新';$('updated').textContent=d.updated_at||'—';$('topCount').textContent=stocks.length+' 只';$('analyzed').textContent=d.coverage?.analyzed??'—';$('coverageHint').textContent='过滤后 '+(d.coverage?.eligible_after_filters??'—')+' 只候选';$('sampleCount').textContent=['3w','6w','12w'].map(h=>d.performance?.[h]?.samples||0).join(' / ');
+ $('status').textContent=d.status==='ok'?'扫描数据已载入':'数据状态异常';$('regime').textContent=d.market?.regime||'—';$('marketScore').textContent=d.market?.market_score??'—';$('marketHint').textContent=d.market?.attack_assessment||'市场广度待更新';$('marketDetail').textContent=d.market?('上涨 '+(d.market.up_count??'—')+' · 下跌 '+(d.market.down_count??'—')+' · 涨停估算 '+(d.market.limit_up_proxy??'—')+' · 跌停估算 '+(d.market.limit_down_proxy??'—')+' · '+(d.market.style?.label||'风格待判断')):'';$('updated').textContent=d.updated_at||'—';$('topCount').textContent=stocks.length+' 只';$('analyzed').textContent=d.coverage?.analyzed??'—';$('coverageHint').textContent='过滤后 '+(d.coverage?.eligible_after_filters??'—')+' 只候选';$('sampleCount').textContent=['3w','6w','12w'].map(h=>d.performance?.[h]?.samples||0).join(' / ');
  $('summary').textContent=stocks.length?'已扫描 '+(d.coverage?.analyzed??all.length)+' 只股票；页面仅保留评分靠前且未触发过热风险的最多5只，其他候选不再铺满页面。':'本轮没有通过筛选的候选；不为了凑数量强行推荐。';
  if((d.coverage?.analyzed||0)<8){$('qualityNotice').textContent='有效行情覆盖不足，当前数据不应作为投资决策依据。请等待数据源恢复后重新扫描。';}
  if(d.coverage?.amount_estimated){$('qualityNotice').textContent+=' 本轮全市场成交额使用腾讯换手率估算，流动性排序存在误差。';}
