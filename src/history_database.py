@@ -177,7 +177,13 @@ def fetch_valuation(bs, con, row):
     """Collect daily valuation snapshots using the BaoStock method audited in stock-data-share."""
     code = row.code
     fields = "date,code,close,peTTM,pbMRQ,psTTM,pcfNcfTTM,turn,tradestatus,isST"
-    begin = START_DATE if row.ipo_date is None or pd.isna(row.ipo_date) else max(START_DATE, row.ipo_date)
+    prior = con.execute(
+        "SELECT max(trade_date) FROM valuation_daily WHERE code = ?", [code]
+    ).fetchone()[0]
+    if prior:
+        begin = max(START_DATE, prior - timedelta(days=10))
+    else:
+        begin = START_DATE if row.ipo_date is None or pd.isna(row.ipo_date) else max(START_DATE, row.ipo_date)
     rs = bs.query_history_k_data_plus(
         code, fields, start_date=begin.isoformat(), end_date=date.today().isoformat(),
         frequency="d", adjustflag="3"
@@ -215,6 +221,9 @@ def write_status(con, started, attempted, succeeded, failed, total_symbols, erro
                min(trade_date) AS first_date, max(trade_date) AS last_date
         FROM daily_bars
     """).fetchone()
+    valuation_stats = con.execute(
+        "SELECT count(*), count(DISTINCT code) FROM valuation_daily"
+    ).fetchone()
     payload = {
         "updated_at_utc": datetime.utcnow().isoformat(timespec="seconds") + "Z",
         "database": "DuckDB",
