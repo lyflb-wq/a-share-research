@@ -52,6 +52,7 @@ async function load(){
  const show=(id,items)=>$(id).innerHTML=items?.length?items.map(x=>'<div style="display:flex;justify-content:space-between;padding:4px 0"><span>'+esc(x.industry)+'</span><b>'+num(x.change_pct)+'%</b></div>').join(''):'暂无行业数据';show('leaders',d.industries?.leaders);show('laggards',d.industries?.laggards);
  for(const h of ['3w','6w','12w']){const p=d.performance?.[h]||{};$('perf'+h).textContent=p.samples?p.samples+'个样本 · 胜率 '+pct(p.win_rate):'待积累';$('perf'+h+'ret').textContent=p.mean_return==null?'完整未来窗口后统计':'平均收益 '+pct(p.mean_return)+' · 中位回撤 '+pct(p.median_max_drawdown);}
  render();
+ document.dispatchEvent(new CustomEvent('ashare:data-loaded',{detail:d}));
  }catch(e){$('status').textContent='暂无有效扫描结果';$('topCount').textContent='0只';$('analyzed').textContent='—';$('summary').textContent='扫描数据尚未成功生成。当前不展示旧候选作为投资机会。';$('candidates').innerHTML='<div class="empty">暂无可用的真实扫描结果。等待行情接口修复并完成至少8只有效历史行情分析后，才会展示候选。</div>';}
 }
 ['search','state','sort'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',render));$('reload').addEventListener('click',load);
