@@ -14,6 +14,7 @@
 <div class="card"><div class="k">数据更新时间</div><div class="v small" id="updated">—</div><div class="k">最近一次成功扫描</div></div>
 </div>
 <div class="notice">当前评分是可解释的技术面启发式排序，不是上涨概率或买入建议。候选池受公开数据接口、流动性门槛和扫描数量上限影响；系统仍在验证阶段。</div>
+<section class="section"><h2>行业轮动</h2><div class="grid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div class="card"><div class="k">涨幅靠前行业</div><div id="leaders" class="muted">等待行业数据</div></div><div class="card"><div class="k">跌幅靠前行业</div><div id="laggards" class="muted">等待行业数据</div></div></div></section>
 <section class="section"><h2>候选观察名单</h2>
 <div class="toolbar"><input id="search" placeholder="搜索代码或名称"><select id="state"><option value="">全部状态</option><option>初始启动观察</option><option>蓄势观察</option><option>普通观察</option><option>过热风险</option></select><select id="sort"><option value="score">按综合评分</option><option value="r20">按20日涨幅</option><option value="r60">按60日涨幅</option><option value="volume_ratio">按量比</option></select><button id="reload">重新读取</button></div>
 <div class="tablebox"><table><thead><tr><th>排名</th><th>代码</th><th>名称</th><th>评分</th><th>状态</th><th>5日涨幅</th><th>20日涨幅</th><th>60日涨幅</th><th>量比</th><th>波动收缩比</th><th>距20日高点</th></tr></thead><tbody id="rows"><tr><td colspan="11" class="empty">等待扫描数据</td></tr></tbody></table></div></section>
@@ -32,9 +33,12 @@ async function load(){
   const r=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});
   if(!r.ok)throw Error('首次扫描尚未生成数据文件');
   const d=await r.json(); stocks=Array.isArray(d.candidates)?d.candidates:[];
+  if(d.coverage)$('count').title='过滤后符合条件 '+d.coverage.eligible_after_filters+'；实际分析 '+d.coverage.analyzed+'；'+d.coverage.selection;
   $('regime').textContent=d.market?.regime||'待更新';
   $('marketScore').textContent=d.market?.market_score??'—';
-  $('marketHint').textContent=d.market?.up_ratio!=null?'上涨家数占比 '+pct(d.market.up_ratio):'市场宽度待更新';
+  $('marketHint').textContent=d.market?.up_ratio!=null?'上涨家数占比 '+pct(d.market.up_ratio)+' · '+(d.market.universe||''):'市场宽度待更新';
+  const showBoards=(id,items)=>$(id).innerHTML=items?.length?items.map(x=>'<div style="display:flex;justify-content:space-between;padding:4px 0"><span>'+esc(x.industry)+'</span><b>'+Number(x.change_pct).toFixed(2)+'%</b></div>').join(''):'暂无行业数据';
+  showBoards('leaders',d.industries?.leaders);showBoards('laggards',d.industries?.laggards);
   $('count').textContent=stocks.length;
   $('updated').textContent=d.updated_at||'—';
   $('status').textContent=d.status==='ok'?'数据已载入':'等待首次扫描'; render();
