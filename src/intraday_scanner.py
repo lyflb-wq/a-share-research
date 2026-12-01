@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Lightweight 15-minute A-share intraday anomaly scan; research only."""
 from __future__ import annotations
-import json, logging, re, time
+import json, logging, re, time, socket
 from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
@@ -37,6 +37,7 @@ def is_trading_day(now):
     return now.date() in set(dates.dropna())
 
 def fetch_spot():
+    socket.setdefaulttimeout(15)
     import akshare as ak
     errors=[]
     for name, fn in [
