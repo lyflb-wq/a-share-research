@@ -317,6 +317,8 @@ def run():
     eligible = eligible.sort_values("成交额_num", ascending=False)
 
     db_histories = {}
+    valuation_by_code = {}
+    valuation_coverage = {"available": False, "covered_symbols": 0, "latest_date": None}
     db_coverage = {"available": False, "covered_symbols": 0, "bar_rows": 0, "last_trade_date": None}
     db_path = ROOT / "data" / "history_db" / "ashare.duckdb"
     if db_path.exists():
@@ -457,8 +459,8 @@ def run():
                "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),
                "selection":"DuckDB历史库覆盖股票全量因子分析；未覆盖股票仅对成交额靠前的少量标的实时补查",
                "database":db_coverage,
-               "valuation":valuation_coverage if "valuation_coverage" in locals() else {"available": False, "covered_symbols": 0, "latest_date": None},
-               "valuation_covered_eligible":int(len(set(valuation_by_code if "valuation_by_code" in locals() else {}) & set(eligible["代码"].astype(str)))),
+               "valuation":valuation_coverage,
+               "valuation_covered_eligible":int(len(set(valuation_by_code) & set(eligible["代码"].astype(str)))),
                "database_covered_eligible":int(len(set(db_histories) & set(eligible["代码"].astype(str)))),
                "live_fallback_analyzed":int(fallback_used),
                "not_yet_covered":int(max(0, eligible_count-len(set(db_histories) & set(eligible["代码"].astype(str))))),
