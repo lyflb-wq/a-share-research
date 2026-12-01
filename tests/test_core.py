@@ -22,6 +22,8 @@ def test_evaluate_insufficient():
 def test_forward_metrics():
     result=forward_metrics([10,10,11,9,12,11],0,4)
     assert result is not None and round(result["forward_return"],3)==0.2
+    assert round(result["net_forward_return"],3)==0.198
+    assert result["round_trip_cost_rate"] == 0.002
     assert round(result["max_drawdown"],3)==-0.182
 
 def test_incomplete_horizon():
@@ -43,6 +45,8 @@ def test_outcome_tracker_uses_full_market_daily_snapshots(tmp_path):
     assert pd.notna(result.loc[0,"6w_return"])
     assert pd.notna(result.loc[0,"12w_return"])
     assert result.loc[0,"3w_return"] > 0
+    assert pd.notna(result.loc[0,"3w_net_return"])
+    assert result.loc[0,"3w_net_return"] < result.loc[0,"3w_return"]
 
 def test_trading_calendar_blocks_non_trading_day(tmp_path, monkeypatch):
     import scanner
