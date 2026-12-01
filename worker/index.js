@@ -23,7 +23,7 @@ export default {
     }
 
     // Avoid duplicate dispatches while a scan is already running.
-    const runsResponse = await fetch("https://api.github.com/repos/lyflb-wq/a-share-research/actions/workflows/scan.yml/runs? per_page=10".replace("? ", "?"), {
+    const runsResponse = await fetch("https://api.github.com/repos/lyflb-wq/a-share-research/actions/workflows/scan.yml/runs?per_page=10", {
       headers: {
         "Accept": "application/vnd.github+json",
         "Authorization": `Bearer ${env.GH_DISPATCH_TOKEN}`,
