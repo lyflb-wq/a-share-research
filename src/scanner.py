@@ -26,7 +26,7 @@ def is_trading_day():
     if path.exists() and datetime.now() - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(days=30):
         calendar = pd.read_csv(path)
     else:
-        calendar = ak.tool_trade_date_hist_sina()
+        calendar = ak.calendar_trade_date_hist_sina()
         calendar.to_csv(path, index=False, encoding="utf-8-sig")
     date_col = next((c for c in ("trade_date", "日期") if c in calendar.columns), None)
     if date_col is None:
