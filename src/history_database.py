@@ -56,6 +56,23 @@ def connect():
             status VARCHAR
         )
     """)
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS valuation_daily (
+            code VARCHAR NOT NULL,
+            trade_date DATE NOT NULL,
+            close DOUBLE,
+            pe_ttm DOUBLE,
+            pb_mrq DOUBLE,
+            ps_ttm DOUBLE,
+            pcf_ncf_ttm DOUBLE,
+            turnover_rate DOUBLE,
+            trade_status VARCHAR,
+            is_st VARCHAR,
+            source VARCHAR NOT NULL,
+            updated_at TIMESTAMP NOT NULL,
+            PRIMARY KEY (code, trade_date)
+        )
+    """)
     return con
 
 
@@ -155,6 +172,43 @@ def fetch_one(bs, con, row):
     return len(rows), "ok" if rows else "empty"
 
 
+
+def fetch_valuation(bs, con, row):
+    """Collect daily valuation snapshots using the BaoStock method audited in stock-data-share."""
+    code = row.code
+    fields = "date,code,close,peTTM,pbMRQ,psTTM,pcfNcfTTM,turn,tradestatus,isST"
+    begin = START_DATE if row.ipo_date is None or pd.isna(row.ipo_date) else max(START_DATE, row.ipo_date)
+    rs = bs.query_history_k_data_plus(
+        code, fields, start_date=begin.isoformat(), end_date=date.today().isoformat(),
+        frequency="d", adjustflag="3"
+    )
+    if getattr(rs, "error_code", "1") != "0":
+        raise RuntimeError(f"BaoStock估值查询失败: {getattr(rs, 'error_msg', '')}")
+    rows = []
+    while rs.next():
+        rows.append(rs.get_row_data())
+    if not rows:
+        return 0
+    frame = pd.DataFrame(rows, columns=rs.fields).rename(columns={
+        "date": "trade_date", "peTTM": "pe_ttm", "pbMRQ": "pb_mrq",
+        "psTTM": "ps_ttm", "pcfNcfTTM": "pcf_ncf_ttm",
+        "turn": "turnover_rate", "tradestatus": "trade_status", "isST": "is_st"
+    })
+    frame["code"] = code
+    frame["trade_date"] = pd.to_datetime(frame["trade_date"], errors="coerce").dt.date
+    for col in ("close", "pe_ttm", "pb_mrq", "ps_ttm", "pcf_ncf_ttm", "turnover_rate"):
+        frame[col] = pd.to_numeric(frame[col], errors="coerce")
+    frame["source"] = "BaoStock"
+    frame["updated_at"] = datetime.utcnow()
+    frame = frame.dropna(subset=["trade_date"])
+    frame = frame[["code", "trade_date", "close", "pe_ttm", "pb_mrq", "ps_ttm",
+                   "pcf_ncf_ttm", "turnover_rate", "trade_status", "is_st",
+                   "source", "updated_at"]]
+    con.register("incoming_valuation", frame)
+    con.execute("INSERT OR REPLACE INTO valuation_daily SELECT * FROM incoming_valuation")
+    con.unregister("incoming_valuation")
+    return len(frame)
+
 def write_status(con, started, attempted, succeeded, failed, total_symbols, errors):
     stats = con.execute("""
         SELECT count(*) AS rows, count(DISTINCT code) AS symbols,
@@ -175,6 +229,9 @@ def write_status(con, started, attempted, succeeded, failed, total_symbols, erro
         "failed_this_run": failed,
         "bar_rows": int(stats[0]),
         "covered_symbols": int(stats[1]),
+        "valuation_rows": int(valuation_stats[0]),
+        "valuation_covered_symbols": int(valuation_stats[1]),
+        "valuation_fields": ["pe_ttm", "pb_mrq", "ps_ttm", "pcf_ncf_ttm", "turnover_rate", "trade_status", "is_st"],
         "first_trade_date": str(stats[2]) if stats[2] else None,
         "last_trade_date": str(stats[3]) if stats[3] else None,
         "elapsed_seconds": round(time.monotonic() - started, 1),
@@ -186,7 +243,7 @@ def write_status(con, started, attempted, succeeded, failed, total_symbols, erro
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--max-symbols", type=int, default=500)
+    parser.add_argument("--max-symbols", type=int, default=100)
     args = parser.parse_args()
     started = time.monotonic()
     con = connect()
@@ -196,6 +253,7 @@ def main():
     if getattr(login, "error_code", "1") != "0":
         raise RuntimeError(f"BaoStock登录失败: {getattr(login, 'error_msg', '')}")
     attempted = succeeded = failed = 0
+    valuation_succeeded = valuation_failed = 0
     errors = []
     try:
         universe = get_universe(bs)
@@ -206,14 +264,26 @@ def main():
             try:
                 bars, status = fetch_one(bs, con, row)
                 succeeded += 1
+                try:
+                    vrows = fetch_valuation(bs, con, row)
+                    valuation_succeeded += 1
+                    logging.info("%s %s: %d valuation rows", row.code, row.code_name, vrows)
+                except Exception as vex:
+                    valuation_failed += 1
+                    errors.append(f"{row.code} valuation: {str(vex)[:150]}")
+                    logging.warning("Valuation skipped %s: %s", row.code, vex)
                 logging.info("%s %s: %d bars (%s)", row.code, row.code_name, bars, status)
             except Exception as exc:
                 failed += 1
                 errors.append(f"{row.code}: {str(exc)[:180]}")
                 logging.warning("Skip %s: %s", row.code, exc)
-            if attempted % 25 == 0:
+            if attempted % 10 == 0:
                 con.execute("CHECKPOINT")
-                logging.info("Progress %d/%d; successes=%d failures=%d", attempted, len(batch), succeeded, failed)
+                logging.info(
+                    "Progress %d/%d; bars_ok=%d bars_failed=%d valuation_ok=%d valuation_failed=%d",
+                    attempted, len(batch), succeeded, failed, valuation_succeeded, valuation_failed
+                )
+                write_status(con, started, attempted, succeeded, failed, len(universe), errors)
                 time.sleep(0.15)
         con.execute("CHECKPOINT")
         write_status(con, started, attempted, succeeded, failed, len(universe), errors)
