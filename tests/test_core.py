@@ -25,3 +25,18 @@ def test_forward_metrics():
 
 def test_incomplete_horizon():
     assert forward_metrics([10,11,12],0,5) is None
+
+from tracking import update_outcomes
+
+def test_outcome_tracker_waits_for_complete_future_window(tmp_path):
+    cache=tmp_path/"cache"; cache.mkdir()
+    closes=[10.0+i*0.1 for i in range(61)]
+    bars=pd.DataFrame({"日期":pd.bdate_range("2024-01-02",periods=61).strftime("%Y-%m-%d"),"收盘":closes})
+    bars.to_csv(cache/"600000.csv",index=False)
+    archive=tmp_path/"archive.csv"
+    pd.DataFrame([{"code":"600000","as_of":"2024-01-02T15:10:00+08:00"}]).to_csv(archive,index=False)
+    result=update_outcomes(archive,cache)
+    assert pd.notna(result.loc[0,"3w_return"])
+    assert pd.notna(result.loc[0,"6w_return"])
+    assert pd.notna(result.loc[0,"12w_return"])
+    assert result.loc[0,"3w_return"] > 0
