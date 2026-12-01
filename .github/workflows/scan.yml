@@ -1,5 +1,9 @@
 name: Daily A-share scan
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/manual-scan.trigger"
   schedule:
     - cron: "20 7 * * 1-5"
   workflow_dispatch:
