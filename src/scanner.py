@@ -63,7 +63,7 @@ def cached_spot():
     errors=[]
     providers=[
         ("Eastmoney", lambda: ak.stock_zh_a_spot_em()),
-        ("Sina", lambda: ak.stock_zh_a_spot()),
+        ("Sina", lambda: ak.stock_zh_a_spot_sina()),
     ]
     for name, fetch in providers:
         try:
