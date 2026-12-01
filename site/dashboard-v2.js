@@ -55,7 +55,9 @@
    ['历史库覆盖股票',db.covered_symbols??0],
    ['尚未覆盖股票',c.not_yet_covered??'—'],
    ['估值数据覆盖',c.valuation_covered_eligible??0],
-   ['历史分析覆盖率',Number(c.eligible_after_filters)>0?((Number(c.database_covered_eligible||0)+Number(c.live_fallback_analyzed||0))/Number(c.eligible_after_filters)*100).toFixed(1)+'%':'—'],
+   ['实际完成分析覆盖率',Number(c.eligible_after_filters)>0?(Number(c.analyzed||0)/Number(c.eligible_after_filters)*100).toFixed(1)+'%':'—'],
+   ['历史库覆盖率',Number(c.eligible_after_filters)>0?(Number(c.database_covered_eligible||0)/Number(c.eligible_after_filters)*100).toFixed(1)+'%':'—'],
+   ['实时补查数量',c.live_fallback_analyzed??0],
    ['成交额口径',c.amount_estimated?'换手率与流通市值估算':'行情源成交额字段'],
    ['本轮扫描状态',c.partial?'部分覆盖':'完整覆盖/未知'],
    ['运行位置',location.hostname.includes('github.io')?'GitHub Pages 静态前端':'本地/自托管前端']
