@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Free, incremental A-share daily-bar warehouse backed by DuckDB.
+
+Storage is intentionally kept in GitHub Actions cache (not committed to Git).
+The cache is free but evictable; if it is lost, the bootstrap can be repeated.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import os
+import socket
+import time
+from datetime import date, datetime, timedelta
+from pathlib import Path
+
+import duckdb
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+STORE = ROOT / "data" / "history_db"
+DB_PATH = STORE / "ashare.duckdb"
+STATUS_PATH = STORE / "status.json"
+START_DATE = date(2023, 12, 1)
+# Main board + ChiNext. ST names are excluded from the research universe,
+# but retained in raw history so filters can be applied point-in-time later.
+PREFIXES = ("600", "601", "603", "605", "000", "001", "002", "003", "300", "301")
+FIELDS = "date,code,open,high,low,close,volume,amount,turn,pctChg"
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+
+def connect():
+    STORE.mkdir(parents=True, exist_ok=True)
+    con = duckdb.connect(str(DB_PATH))
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS daily_bars (
+            code VARCHAR NOT NULL,
+            trade_date DATE NOT NULL,
+            open DOUBLE, high DOUBLE, low DOUBLE, close DOUBLE,
+            volume DOUBLE, amount DOUBLE, turnover_rate DOUBLE, pct_change DOUBLE,
+            source VARCHAR NOT NULL,
+            updated_at TIMESTAMP NOT NULL,
+            PRIMARY KEY (code, trade_date)
+        )
+    """)
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS sync_state (
+            code VARCHAR PRIMARY KEY,
+            stock_name VARCHAR,
+            ipo_date DATE,
+            last_trade_date DATE,
+            last_sync TIMESTAMP,
+            status VARCHAR
+        )
+    """)
+    return con
+
+
+def get_universe(bs):
+    rs = bs.query_stock_basic()
+    if getattr(rs, "error_code", "1") != "0":
+        raise RuntimeError(f"BaoStock证券列表失败: {getattr(rs, 'error_msg', '')}")
+    rows = []
+    while rs.next():
+        rows.append(rs.get_row_data())
+    frame = pd.DataFrame(rows, columns=rs.fields)
+    if frame.empty or not {"code", "code_name", "type", "status"}.issubset(frame.columns):
+        raise RuntimeError("BaoStock证券列表为空或字段结构变化")
+    frame = frame[
+        frame["code"].astype(str).str.match(r"^(sh|sz)\.")
+        & frame["code"].astype(str).str.split(".").str[-1].str.startswith(PREFIXES)
+        & frame["type"].astype(str).eq("1")
+    ].copy()
+    # Keep both listed and delisted securities when BaoStock supplies them.
+    frame["ipo_date"] = pd.to_datetime(frame.get("ipoDate"), errors="coerce").dt.date
+    frame = frame.drop_duplicates("code").sort_values("code")
+    return frame[["code", "code_name", "ipo_date"]].reset_index(drop=True)
+
+
+def select_batch(con, universe, limit):
+    state = con.execute("SELECT code, last_trade_date FROM sync_state").df()
+    if state.empty:
+        known = {}
+    else:
+        known = dict(zip(state["code"], state["last_trade_date"]))
+    current = date.today()
+    items = []
+    for row in universe.itertuples(index=False):
+        code = row.code
+        last = known.get(code)
+        if pd.isna(last):
+            last = None
+        # Missing symbols first, then the stalest update. A small overlap
+        # refreshes recent sessions and repairs temporary source gaps.
+        sort_date = last or date(1900, 1, 1)
+        items.append((sort_date, code, row))
+    items.sort(key=lambda item: (item[0], item[1]))
+    return [item[2] for item in items[:max(1, limit)]]
+
+
+def fetch_one(bs, con, row):
+    code, name = row.code, row.code_name
+    prior = con.execute(
+        "SELECT max(trade_date) FROM daily_bars WHERE code = ?", [code]
+    ).fetchone()[0]
+    if prior:
+        begin = max(START_DATE, prior - timedelta(days=10))
+    else:
+        begin = max(START_DATE, row.ipo_date or START_DATE)
+    end = date.today()
+    if begin > end:
+        return 0, "no_history"
+    rs = bs.query_history_k_data_plus(
+        code, FIELDS, start_date=begin.isoformat(), end_date=end.isoformat(),
+        frequency="d", adjustflag="2"
+    )
+    if getattr(rs, "error_code", "1") != "0":
+        raise RuntimeError(f"历史行情查询失败: {getattr(rs, 'error_msg', '')}")
+    rows = []
+    while rs.next():
+        values = rs.get_row_data()
+        rows.append(values)
+    if rows:
+        frame = pd.DataFrame(rows, columns=rs.fields)
+        frame = frame.rename(columns={
+            "date": "trade_date", "turn": "turnover_rate", "pctChg": "pct_change"
+        })
+        frame["code"] = code
+        frame["trade_date"] = pd.to_datetime(frame["trade_date"], errors="coerce").dt.date
+        for col in ("open", "high", "low", "close", "volume", "amount", "turnover_rate", "pct_change"):
+            frame[col] = pd.to_numeric(frame[col], errors="coerce")
+        frame = frame.dropna(subset=["trade_date", "close"])
+        frame["source"] = "BaoStock"
+        frame["updated_at"] = datetime.utcnow()
+        frame = frame[[
+            "code", "trade_date", "open", "high", "low", "close", "volume",
+            "amount", "turnover_rate", "pct_change", "source", "updated_at"
+        ]]
+        con.register("incoming_bars", frame)
+        con.execute("INSERT OR REPLACE INTO daily_bars SELECT * FROM incoming_bars")
+        con.unregister("incoming_bars")
+    latest = con.execute(
+        "SELECT max(trade_date) FROM daily_bars WHERE code = ?", [code]
+    ).fetchone()[0]
+    con.execute("""
+        INSERT OR REPLACE INTO sync_state
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, [code, name, row.ipo_date, latest, datetime.utcnow(), "ok" if latest else "empty"])
+    return len(rows), "ok" if rows else "empty"
+
+
+def write_status(con, started, attempted, succeeded, failed, total_symbols, errors):
+    stats = con.execute("""
+        SELECT count(*) AS rows, count(DISTINCT code) AS symbols,
+               min(trade_date) AS first_date, max(trade_date) AS last_date
+        FROM daily_bars
+    """).fetchone()
+    payload = {
+        "updated_at_utc": datetime.utcnow().isoformat(timespec="seconds") + "Z",
+        "database": "DuckDB",
+        "storage": "GitHub Actions cache (free, evictable; not a permanent backup)",
+        "provider": "BaoStock",
+        "adjustment": "前复权(adjustflag=2)，用于技术指标；回测需另行处理复权与时点偏差",
+        "universe": "沪深主板 + 创业板；以BaoStock证券列表为准，历史退市证券是否完整取决于源端返回",
+        "bootstrap_start": START_DATE.isoformat(),
+        "total_universe_symbols": total_symbols,
+        "attempted_this_run": attempted,
+        "succeeded_this_run": succeeded,
+        "failed_this_run": failed,
+        "bar_rows": int(stats[0]),
+        "covered_symbols": int(stats[1]),
+        "first_trade_date": str(stats[2]) if stats[2] else None,
+        "last_trade_date": str(stats[3]) if stats[3] else None,
+        "elapsed_seconds": round(time.monotonic() - started, 1),
+        "errors_sample": errors[:10],
+    }
+    STATUS_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    logging.info("DATABASE_STATUS %s", json.dumps(payload, ensure_ascii=False))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--max-symbols", type=int, default=500)
+    args = parser.parse_args()
+    started = time.monotonic()
+    con = connect()
+    import baostock as bs
+    socket.setdefaulttimeout(20)
+    login = bs.login()
+    if getattr(login, "error_code", "1") != "0":
+        raise RuntimeError(f"BaoStock登录失败: {getattr(login, 'error_msg', '')}")
+    attempted = succeeded = failed = 0
+    errors = []
+    try:
+        universe = get_universe(bs)
+        batch = select_batch(con, universe, args.max_symbols)
+        logging.info("Universe %d symbols; processing %d this run", len(universe), len(batch))
+        for row in batch:
+            attempted += 1
+            try:
+                bars, status = fetch_one(bs, con, row)
+                succeeded += 1
+                logging.info("%s %s: %d bars (%s)", row.code, row.code_name, bars, status)
+            except Exception as exc:
+                failed += 1
+                errors.append(f"{row.code}: {str(exc)[:180]}")
+                logging.warning("Skip %s: %s", row.code, exc)
+            if attempted % 25 == 0:
+                con.execute("CHECKPOINT")
+                logging.info("Progress %d/%d; successes=%d failures=%d", attempted, len(batch), succeeded, failed)
+                time.sleep(0.15)
+        con.execute("CHECKPOINT")
+        write_status(con, started, attempted, succeeded, failed, len(universe), errors)
+        if attempted and succeeded == 0:
+            raise RuntimeError("本次所有证券历史数据均获取失败")
+    finally:
+        try:
+            bs.logout()
+        except Exception:
+            pass
+        con.close()
+
+
+if __name__ == "__main__":
+    main()
