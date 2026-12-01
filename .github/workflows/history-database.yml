@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: a-share-history-database
+  group: a-share-history-database-v2
   cancel-in-progress: false
 jobs:
   update-history:
@@ -31,9 +31,9 @@ jobs:
         uses: actions/cache@v4
         with:
           path: data/history_db
-          key: a-share-history-db-${{ runner.os }}-${{ github.run_id }}
+          key: a-share-history-db-v2-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
-            a-share-history-db-${{ runner.os }}-
+            a-share-history-db-v2-${{ runner.os }}-
       - run: pip install -r requirements.txt
       - name: Incrementally build historical daily bars
         env:
