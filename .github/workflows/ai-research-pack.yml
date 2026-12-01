@@ -1,0 +1,34 @@
+name: Build AI research pack
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/data/latest.json"
+      - "src/ai_research.py"
+      - ".github/workflows/ai-research-pack.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ai-research-pack
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Sync latest main
+        run: git pull --rebase origin main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Generate research pack without calling an AI API
+        run: python src/ai_research.py
+      - name: Commit research pack
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data/ai_research_pack.json site/data/ai_research_pack.md
+          git diff --cached --quiet || git commit -m "Build offline AI research pack"
+          git pull --rebase origin main
+          git push
