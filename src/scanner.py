@@ -313,7 +313,12 @@ def evaluate(raw):
         "price_history": True, "trend": True, "momentum": True,
         "volume": bool(np.isfinite(vr)), "risk_levels": bool(np.isfinite(invalidation)),
     }
-    evidence_card = build_evidence_scorecard(evidence_available)
+    technical_source = str(raw.iloc[-1].get("数据源", "来源未标注"))
+    technical_date = str(raw.iloc[-1].get("日期", "")) or None
+    evidence_card = build_evidence_scorecard(
+        evidence_available,
+        sources={"technical": {"name": technical_source, "data_date": technical_date}},
+    )
     evidence_gaps = [f"{item['label']}：缺少" + "、".join(item["missing"])
                      for item in evidence_card["categories"].values() if item["missing"]]
     return {"score":score,"state":state,"research_thesis":thesis,
