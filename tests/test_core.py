@@ -97,7 +97,9 @@ def test_baostock_history_schema_normalization():
     assert list(result["换手率"]) == [0.5, 0.6]
     assert list(result["涨跌幅"]) == [1.0, 2.9]
 
-\n\ndef test_market_environment_reports_counts_and_attack_assessment():
+
+
+def test_market_environment_reports_counts_and_attack_assessment():
     d = pd.DataFrame({"涨跌幅":[2,1,0,-1,3,10.2,-10.1],"总市值":[10,20,30,40,50,60,70],"成交额":[100]*7})
     result = summarize_market(d)
     assert result["up_count"] == 4
