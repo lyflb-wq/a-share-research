@@ -1,0 +1,45 @@
+name: Historical A-share database
+on:
+  schedule:
+    - cron: "20 11 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      max_symbols:
+        description: "本次最多更新股票数量（首次建库可填800）"
+        required: false
+        default: "500"
+permissions:
+  contents: read
+concurrency:
+  group: a-share-history-database
+  cancel-in-progress: false
+jobs:
+  update-history:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Restore free GitHub Actions database cache
+        uses: actions/cache@v4
+        with:
+          path: data/history_db
+          key: a-share-history-db-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            a-share-history-db-${{ runner.os }}-
+      - run: pip install -r requirements.txt
+      - name: Incrementally build historical daily bars
+        env:
+          MAX_SYMBOLS: ${{ github.event.inputs.max_symbols || '500' }}
+        run: python src/history_database.py --max-symbols "$MAX_SYMBOLS"
+      - name: Report database status
+        if: always()
+        run: |
+          if [ -f data/history_db/status.json ]; then
+            cat data/history_db/status.json >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "数据库状态文件未生成" >> "$GITHUB_STEP_SUMMARY"
+          fi
