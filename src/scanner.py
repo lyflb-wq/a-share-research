@@ -123,7 +123,9 @@ def run():
     stamp = datetime.now().strftime("%Y%m%d")
     report_path = REPORTS / f"candidates_{stamp}.csv"
     out.to_csv(report_path, index=False, encoding="utf-8-sig")
-    archive_path = REPORTS / "recommendations_archive.csv"\n    append_recommendations(report_path, archive_path)\n    update_outcomes(archive_path, CACHE)
+    archive_path = REPORTS / "recommendations_archive.csv"
+    append_recommendations(report_path, archive_path)
+    update_outcomes(archive_path, CACHE)
     pd.DataFrame([market]).to_csv(REPORTS / f"market_{stamp}.csv", index=False, encoding="utf-8-sig")
     payload = {"status":"ok", "updated_at":updated, "market":market,
                "candidates":[{k:json_safe(v) for k,v in row.items()} for row in out.to_dict(orient="records")]}
