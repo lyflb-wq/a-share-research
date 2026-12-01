@@ -1,1 +1,1 @@
-Run financial pilot again with rejection diagnostics and provider field inventory.
+2026-12-01T-financial-qa-detail-export-2
