@@ -22,5 +22,6 @@
   ],
   "max_scan_minutes": 20,
   "minimum_successful_histories": 8,
-  "uncovered_live_fallback": 50
+  "uncovered_live_fallback": 50,
+  "spot_cache_minutes": 10
 }
