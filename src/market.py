@@ -36,7 +36,7 @@ def summarize_market(spot: pd.DataFrame) -> dict:
     if score>=65 and up_ratio>=0.60 and limit_up>limit_down: attack="进攻条件较好"
     elif score<=38 or down_ratio>=0.65 or limit_down>limit_up*1.5: attack="防守优先"
     else: attack="控制仓位、精选方向"
-    gaps=["指数趋势与指数成交额尚未接入","涨停/跌停为涨跌幅阈值估算，未按不同板块及ST规则精确识别"]
+    gaps=["指数成交额拆分尚未接入，指数趋势已单独接入","涨停/跌停为涨跌幅阈值估算，未按不同板块及ST规则精确识别"]
     style={"label":"暂不可判断","basis":"快照缺少可用市值字段"}
     cap_col=next((c for c in ("总市值","流通市值","ltsz") if c in spot.columns),None)
     if cap_col:
