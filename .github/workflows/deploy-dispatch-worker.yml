@@ -1,11 +1,5 @@
 name: Deploy scan dispatch worker
 on:
-  push:
-    branches: [main]
-    paths:
-      - "worker/**"
-      - "wrangler.toml"
-      - ".github/workflows/deploy-dispatch-worker.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -28,6 +22,8 @@ jobs:
         run: |
           test -n "$GH_DISPATCH_TOKEN"
           test -n "$DASHBOARD_BUTTON_SECRET"
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
           printf '%s' "$GH_DISPATCH_TOKEN" | wrangler secret put GH_DISPATCH_TOKEN
           printf '%s' "$DASHBOARD_BUTTON_SECRET" | wrangler secret put BUTTON_SECRET
       - name: Deploy Worker
