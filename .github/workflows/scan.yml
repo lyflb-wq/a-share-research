@@ -49,7 +49,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/latest.json site/data/ai_research_pack.json reports/ai_research_pack.md data/snapshots reports/recommendations_archive.csv
+          git add site/data/latest.json site/data/ai_research_pack.json site/data/ai_research_pack.md data/snapshots reports/recommendations_archive.csv
           git diff --cached --quiet || git commit -m "Refresh daily candidate dashboard data"
           git pull --rebase origin main
           git push
