@@ -64,3 +64,18 @@ def test_tencent_spot_normalization_estimates_turnover():
     assert result.loc[0,"涨跌幅"]==1.5
     assert result.loc[0,"成交额"]==500_000_000
     assert bool(result.loc[0,"成交额估算"])
+
+
+def test_tencent_history_english_schema_normalization():
+    from scanner import normalize_history
+    raw=pd.DataFrame({
+        "date":["2026-11-28","2026-12-01"],
+        "open":["10.0","10.2"], "close":["10.1","10.4"],
+        "high":["10.3","10.5"], "low":["9.9","10.0"],
+        "volume":["100000","120000"], "amount":["1000000","1250000"],
+    })
+    result=normalize_history(raw,"Tencent")
+    assert list(result["收盘"])==[10.1,10.4]
+    assert list(result["成交量"])==[100000,120000]
+    assert list(result["最高"])==[10.3,10.5]
+    assert "日期" in result.columns and "成交额" in result.columns
