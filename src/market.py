@@ -133,7 +133,7 @@ def industry_snapshot() -> dict:
             name_col=next((c for c in ("名称","name","板块名称","板块") if c in boards.columns),None)
             pct_col=next((c for c in ("涨跌幅","changepercent","涨幅") if c in boards.columns),None)
             if name_col is None or pct_col is None:
-                raise RuntimeError("新浪行业/板块字段不匹配")
+                raise RuntimeError(f"新浪行业/板块字段不匹配: {list(boards.columns)[:20]}")
             out=boards[[name_col,pct_col]].copy(); out.columns=["industry","change_pct"]
             source="新浪财经行业板块快照"
         except Exception as exc2:
