@@ -335,6 +335,40 @@ def run():
                 WHERE trade_date >= current_date - INTERVAL 550 DAY
                 ORDER BY code, trade_date
             """).df()
+            valuation_by_code = {}
+            valuation_coverage = {"available": False, "covered_symbols": 0, "latest_date": None}
+            try:
+                valuation = con.execute("""
+                    SELECT code, trade_date, pe_ttm, pb_mrq, ps_ttm,
+                           pcf_ncf_ttm, turnover_rate, trade_status, is_st
+                    FROM (
+                        SELECT *, row_number() OVER (
+                            PARTITION BY code ORDER BY trade_date DESC
+                        ) AS rn
+                        FROM valuation_daily
+                    )
+                    WHERE rn = 1
+                """).df()
+                if not valuation.empty:
+                    for _, item in valuation.iterrows():
+                        code_key = str(item["code"]).split(".")[-1].zfill(6)
+                        valuation_by_code[code_key] = {
+                            "pe_ttm": json_safe(item.get("pe_ttm")),
+                            "pb_mrq": json_safe(item.get("pb_mrq")),
+                            "ps_ttm": json_safe(item.get("ps_ttm")),
+                            "pcf_ncf_ttm": json_safe(item.get("pcf_ncf_ttm")),
+                            "valuation_turnover_rate": json_safe(item.get("turnover_rate")),
+                            "valuation_trade_status": json_safe(item.get("trade_status")),
+                            "valuation_is_st": json_safe(item.get("is_st")),
+                            "valuation_date": str(item.get("trade_date"))[:10] if pd.notna(item.get("trade_date")) else None
+                        }
+                    valuation_coverage = {
+                        "available": True,
+                        "covered_symbols": len(valuation_by_code),
+                        "latest_date": str(valuation["trade_date"].max())[:10]
+                    }
+            except Exception as valuation_exc:
+                logging.info("Valuation snapshot table not ready: %s", valuation_exc)
             con.close()
             if not bars.empty:
                 for code, group in bars.groupby("code", sort=False):
@@ -389,7 +423,8 @@ def run():
             if result:
                 analyzed += 1
                 rows.append({"code":code, "name":str(stock["名称"]),
-                             "pct_change":json_safe(pd.to_numeric(stock.get("涨跌幅"), errors="coerce")), **result})
+                             "pct_change":json_safe(pd.to_numeric(stock.get("涨跌幅"), errors="coerce")),
+                             **result, **valuation_by_code.get(code, {})})
         except Exception as exc:
             logging.warning("Skip %s: %s", code, exc)
         if index % 250 == 0:
@@ -400,7 +435,7 @@ def run():
     required_success = min(minimum_success, eligible_count)
     if len(rows) < required_success:
         raise RuntimeError(f"行情历史有效覆盖不足：成功分析 {len(rows)} 只，至少需要 {required_success} 只；保留上次网页数据，不发布空结果。")
-    columns = ["code","name","pct_change","score","state","r5","r20","r60","volume_ratio","volatility_ratio","distance_20d_high","reasons","risks"]
+    columns = ["code","name","pct_change","score","state","r5","r20","r60","volume_ratio","volatility_ratio","distance_20d_high","pe_ttm","pb_mrq","ps_ttm","pcf_ncf_ttm","valuation_date","reasons","risks"]
     out = pd.DataFrame(rows)
     out["market_regime"], out["market_score"] = market["regime"], market["market_score"]
     out = out.sort_values(["score", "r20"], ascending=False) if len(out) else out
@@ -422,6 +457,8 @@ def run():
                "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),
                "selection":"DuckDB历史库覆盖股票全量因子分析；未覆盖股票仅对成交额靠前的少量标的实时补查",
                "database":db_coverage,
+               "valuation":valuation_coverage if "valuation_coverage" in locals() else {"available": False, "covered_symbols": 0, "latest_date": None},
+               "valuation_covered_eligible":int(len(set(valuation_by_code if "valuation_by_code" in locals() else {}) & set(eligible["代码"].astype(str)))),
                "database_covered_eligible":int(len(set(db_histories) & set(eligible["代码"].astype(str)))),
                "live_fallback_analyzed":int(fallback_used),
                "not_yet_covered":int(max(0, eligible_count-len(set(db_histories) & set(eligible["代码"].astype(str))))),
