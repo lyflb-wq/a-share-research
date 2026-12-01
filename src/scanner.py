@@ -96,6 +96,10 @@ def json_safe(value):
 def run():
     logging.info("Fetching market snapshot")
     spot = cached_spot()
+    snapshot_dir = ROOT / "data" / "snapshots"
+    snapshot_dir.mkdir(parents=True, exist_ok=True)
+    snapshot_date = datetime.now().strftime("%Y%m%d")
+    spot.to_csv(snapshot_dir / f"{snapshot_date}.csv", index=False, encoding="utf-8-sig")
     spot["代码"] = spot["代码"].astype(str).str.zfill(6)
     market = summarize_market(spot)
     industries = industry_snapshot()
@@ -126,7 +130,7 @@ def run():
     out.to_csv(report_path, index=False, encoding="utf-8-sig")
     archive_path = REPORTS / "recommendations_archive.csv"
     append_recommendations(report_path, archive_path)
-    update_outcomes(archive_path, CACHE)
+    update_outcomes(archive_path, snapshot_dir)
     pd.DataFrame([market]).to_csv(REPORTS / f"market_{stamp}.csv", index=False, encoding="utf-8-sig")
     payload = {"status":"ok", "updated_at":updated, "market":market,
                "coverage":{"eligible_after_filters":int(len(eligible)),"analyzed":int(len(rows)),"selection":"按当日成交额排序，最多扫描配置数量；非全主板覆盖"},
