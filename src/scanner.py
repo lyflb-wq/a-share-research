@@ -70,13 +70,18 @@ def normalize_spot(df, provider):
     out["代码"]=out["代码"].astype(str).str.replace(r"^(sh|sz|bj)","",regex=True).str.zfill(6)
     out["成交额"]=pd.to_numeric(out["成交额"],errors="coerce")
     out["涨跌幅"]=pd.to_numeric(out["涨跌幅"],errors="coerce")
+    out["数据源"]=provider
     return out
 
 def cached_spot():
     import akshare as ak
     path = CACHE / "spot.csv"
-    if path.exists() and datetime.now() - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(hours=CFG["cache_hours"]):
-        return pd.read_csv(path, dtype={"代码": str})
+    spot_cache_minutes = max(1, int(CFG.get("spot_cache_minutes", 10)))
+    if path.exists() and datetime.now() - datetime.fromtimestamp(path.stat().st_mtime) < timedelta(minutes=spot_cache_minutes):
+        cached = pd.read_csv(path, dtype={"代码": str})
+        if "数据源" not in cached.columns:
+            cached["数据源"] = "历史缓存来源未知"
+        return cached
     errors=[]
     providers=[
         # Tencent is tried first because the previous Eastmoney source was rate-limiting.
@@ -331,12 +336,21 @@ def run():
         return
     logging.info("Fetching market snapshot")
     spot = cached_spot()
+    spot_path = CACHE / "spot.csv"
+    spot_mtime = datetime.fromtimestamp(spot_path.stat().st_mtime).astimezone()
+    spot_age_minutes = max(0.0, (datetime.now().astimezone() - spot_mtime).total_seconds() / 60.0)
+    market_source = str(spot["数据源"].dropna().iloc[0]) if "数据源" in spot.columns and spot["数据源"].notna().any() else "未知"
     snapshot_dir = ROOT / "data" / "snapshots"
     snapshot_dir.mkdir(parents=True, exist_ok=True)
     snapshot_date = datetime.now().strftime("%Y%m%d")
     spot.to_csv(snapshot_dir / f"{snapshot_date}.csv", index=False, encoding="utf-8-sig")
     spot["代码"] = spot["代码"].astype(str).str.zfill(6)
     market = summarize_market(spot)
+    market["spot_source"] = market_source
+    market["spot_as_of"] = spot_mtime.isoformat(timespec="seconds")
+    market["spot_cache_age_minutes"] = round(spot_age_minutes, 1)
+    if spot_age_minutes > 30:
+        market.setdefault("data_gaps", []).append(f"行情快照缓存已超过30分钟（{spot_age_minutes:.1f}分钟）")
     indices = index_snapshot()
     if indices.get("status") != "ok":
         market.setdefault("data_gaps", []).append("主要指数行情不可用：" + str(indices.get("reason", "未知原因"))[:160])
