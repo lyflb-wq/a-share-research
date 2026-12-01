@@ -6,7 +6,7 @@ from pathlib import Path
 from datetime import datetime, timedelta
 import numpy as np
 import pandas as pd
-from market import summarize_market
+from market import summarize_market\nfrom tracking import append_recommendations
 
 ROOT=Path(__file__).resolve().parents[1]
 CFG=json.loads((ROOT/"config.json").read_text(encoding="utf-8"))
@@ -99,7 +99,7 @@ def run():
     out["market_regime"]=market["regime"]; out["market_score"]=market["market_score"]
     out=out.sort_values(["score","r20"],ascending=False)
     out["as_of"]=datetime.now().strftime("%Y-%m-%d %H:%M")
-    out.to_csv(REPORTS/f"candidates_{datetime.now():%Y%m%d}.csv",index=False,encoding="utf-8-sig")
+    report_path=REPORTS/f"candidates_{datetime.now():%Y%m%d}.csv"\n    out.to_csv(report_path,index=False,encoding="utf-8-sig")\n    append_recommendations(report_path, REPORTS/"recommendations_archive.csv")
     pd.DataFrame([market]).to_csv(REPORTS/f"market_{datetime.now():%Y%m%d}.csv",index=False,encoding="utf-8-sig")
     print(out.head(40).to_string(index=False))
 if __name__=="__main__":run()
