@@ -16,6 +16,7 @@ REPORTS = ROOT / "reports"
 CACHE.mkdir(parents=True, exist_ok=True)
 REPORTS.mkdir(parents=True, exist_ok=True)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+_BAOSTOCK_SESSION_READY = False
 
 def mainboard(code: str) -> bool:
     return str(code).zfill(6).startswith(tuple(CFG["mainboard_prefixes"]))
@@ -135,27 +136,27 @@ def history(code: str):
     # Primary: BaoStock independent data service; only request the recent window.
     try:
         import baostock as bs
-        login = bs.login()
-        if getattr(login, "error_code", "1") != "0":
-            raise RuntimeError(f"BaoStock login failed: {getattr(login, 'error_msg', '')}")
-        try:
-            bs_code = ("sh." if code.startswith(("6", "9")) else "sz.") + code
-            fields = "date,open,high,low,close,volume,amount,turn,pctChg"
-            rs = bs.query_history_k_data_plus(bs_code, fields, start_date=start_date, end_date=end_date, frequency="d", adjustflag="2")
-            if getattr(rs, "error_code", "1") != "0":
-                raise RuntimeError(f"BaoStock query failed: {getattr(rs, 'error_msg', '')}")
-            records = []
-            while rs.next():
-                records.append(rs.get_row_data())
-            fresh = normalize_history(pd.DataFrame(records, columns=rs.fields), "BaoStock")
-            merged = pd.concat([cached, fresh], ignore_index=True) if cached is not None else fresh
-            if "日期" in merged.columns:
-                merged = merged.drop_duplicates(subset=["日期"], keep="last").sort_values("日期")
-            merged.to_csv(path, index=False, encoding="utf-8-sig")
-            logging.info("History source for %s: BaoStock (+%d bars; total %d)", code, len(fresh), len(merged))
-            return merged.reset_index(drop=True)
-        finally:
-            bs.logout()
+        global _BAOSTOCK_SESSION_READY
+        if not _BAOSTOCK_SESSION_READY:
+            login = bs.login()
+            if getattr(login, "error_code", "1") != "0":
+                raise RuntimeError(f"BaoStock login failed: {getattr(login, 'error_msg', '')}")
+            _BAOSTOCK_SESSION_READY = True
+        bs_code = ("sh." if code.startswith(("6", "9")) else "sz.") + code
+        fields = "date,open,high,low,close,volume,amount,turn,pctChg"
+        rs = bs.query_history_k_data_plus(bs_code, fields, start_date=start_date, end_date=end_date, frequency="d", adjustflag="2")
+        if getattr(rs, "error_code", "1") != "0":
+            raise RuntimeError(f"BaoStock query failed: {getattr(rs, 'error_msg', '')}")
+        records = []
+        while rs.next():
+            records.append(rs.get_row_data())
+        fresh = normalize_history(pd.DataFrame(records, columns=rs.fields), "BaoStock")
+        merged = pd.concat([cached, fresh], ignore_index=True) if cached is not None else fresh
+        if "日期" in merged.columns:
+            merged = merged.drop_duplicates(subset=["日期"], keep="last").sort_values("日期")
+        merged.to_csv(path, index=False, encoding="utf-8-sig")
+        logging.info("History source for %s: BaoStock (+%d bars; total %d)", code, len(fresh), len(merged))
+        return merged.reset_index(drop=True)
     except Exception as exc:
         errors.append(f"BaoStock: {str(exc)[:180]}")
         logging.warning("BaoStock history failed for %s: %s", code, exc)
@@ -204,6 +205,18 @@ def history(code: str):
     raise RuntimeError("历史行情源均失败；" + " | ".join(errors))
 
 
+
+
+def close_history_sessions():
+    """Release long-lived market-data sessions after the scan."""
+    global _BAOSTOCK_SESSION_READY
+    if _BAOSTOCK_SESSION_READY:
+        try:
+            import baostock as bs
+            bs.logout()
+        except Exception as exc:
+            logging.warning("BaoStock logout warning: %s", exc)
+        _BAOSTOCK_SESSION_READY = False
 
 def evaluate(raw):
     if raw is None or len(raw) < int(CFG["minimum_history_days"]):
@@ -295,6 +308,7 @@ def run():
             logging.warning("Skip %s: %s", code, exc)
         if index % 10 == 0:
             logging.info("Scan progress: %d/%d stocks; valid histories: %d", index, eligible_count, len(rows))
+    close_history_sessions()
     minimum_success = int(CFG.get("minimum_successful_histories", 8))
     required_success = min(minimum_success, eligible_count)
     if len(rows) < required_success:
