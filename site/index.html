@@ -59,13 +59,13 @@ $('reload').addEventListener('click',load);
 const DISPATCH_API='https://a-share-research-dispatch.lyf-lb.workers.dev/dispatch';
 $('manualScan').addEventListener('click',async()=>{
  const button=$('manualScan'),hint=$('scanHint');
- const secret=prompt('请输入扫描授权码（由系统管理员设置；不会写入网页）');
- if(!secret)return;
+ let secret=sessionStorage.getItem('aShareScanButtonSecret');
+ if(!secret){secret=prompt('请输入扫描授权码（由系统管理员设置；仅保存在当前浏览器会话）');if(!secret)return;sessionStorage.setItem('aShareScanButtonSecret',secret);}
  button.disabled=true;button.textContent='正在启动…';hint.textContent='正在向 GitHub Actions 提交扫描任务';
  try{
   const response=await fetch(DISPATCH_API,{method:'POST',headers:{'Authorization':'Bearer '+secret,'Content-Type':'application/json'},body:'{}'});
   const result=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(result.error==='unauthorized'?'授权码不正确':(result.error||'请求失败'));
+  if(!response.ok){if(response.status===401)sessionStorage.removeItem('aShareScanButtonSecret');throw new Error(result.error==='unauthorized'?'授权码不正确':(result.error||'请求失败'));}
   if(result.already_running){
    hint.textContent='已有扫描任务正在运行（Run #'+result.run_id+'），未重复启动';
   }else{
