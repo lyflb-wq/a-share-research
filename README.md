@@ -1,18 +1,17 @@
 # A-share Research
 
-A zero-cost research scanner for Shanghai/Shenzhen main-board stocks. Research and candidate ranking only; no brokerage integration or automated trading.
+A zero-cost, explainable candidate scanner for Shanghai/Shenzhen main-board shares. Research-only; no brokerage integration or automatic trading.
 
-## MVP
-- Main-board universe: Shanghai 600/601/603/605 and Shenzhen 000/001/002/003 prefixes.
-- Excludes ST and delisting-risk names.
-- Daily data via AKShare Eastmoney interfaces.
-- Technical pre-screen and explainable scores for accumulation/setup, initial breakout, and overheating.
-- Cache and CSV report output.
-- This first version is a heuristic scanner, not calibrated predictive probabilities.
+## MVP scope
+- Filter Shanghai main board (600/601/603/605) and Shenzhen main board (000/001/002/003); exclude ST and delisting-risk names.
+- Snapshot market breadth/risk regime.
+- Screen liquid stocks and compute setup indicators (trend, returns, volume change, volatility compression, proximity to recent highs).
+- Export candidate and market-context CSV files.
+- Best-effort industry-board breadth module (optional; API failures are nonfatal).
+- Cache fetched data to reduce requests.
 
-## Setup
-Python 3.10+
-
+## Run
+Python 3.10+:
 ```bash
 python -m venv .venv
 # Windows: .venv\\Scripts\\activate
@@ -20,8 +19,7 @@ python -m venv .venv
 pip install -r requirements.txt
 python src/scanner.py
 ```
-
-Outputs under `reports/`; cached data under `data/cache/`.
+Run tests: `python -m pytest`.
 
 ## Limitations
-No point-in-time financial data, delisted-stock universe, verified institutional-flow data, industry/event catalyst module, or walk-forward backtest yet. Avoid interpreting ranks as buy signals. Data providers may rate-limit or change interfaces.
+Universe is liquidity-filtered to a configurable maximum, not exhaustive. Current score is a heuristic, not a calibrated probability or recommendation. No point-in-time financial statements, historical delisted universe, catalyst/news, benchmark-relative industry factor in stock scoring, or walk-forward backtest yet. Snapshot market breadth uses simple proxies and should be validated. Data-source API changes/rate limits may interrupt retrieval.
