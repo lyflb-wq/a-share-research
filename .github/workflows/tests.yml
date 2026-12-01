@@ -19,3 +19,5 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m compileall -q src tests
       - run: python -m pytest -q
+      - name: Validate dashboard JavaScript syntax
+        run: node --check site/dashboard-v2.js
