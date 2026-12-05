@@ -19,7 +19,7 @@
   // 与研究流程无引用关系），按方案三暂时隐藏入口。面板、渲染函数、底层数据与 API 全部保留。
   {id:'signals',label:'信号中心',hidden:true,placeholder:true,status:'019 技术观察池已接入；023 历史实证单列',title:'信号生命周期与触发复核',body:'本页展示的是 019 扫描生成的技术观察状态（突破、回撤、修复等）和对应价位，不是 DEV_TASK_023 的历史实证结果，也不是已触发的买入信号。023 的 IC、分位收益、NW t 值与成本敏感性请在 <a data-open-panel="signalEvidence" href="#panel-signalEvidence">历史信号实证</a> 查看。条件触发复核、信号历史、规则版本追踪仍待持久化引擎接入；当前不会生成买入指令，也不会连接券商。'},
   {id:'strategy',label:'策略表现',nodes:[performance],placeholder:true,status:'历史跟踪已接入；023 为独立历史实证',title:'模拟组合与策略评估',body:'这里的 3/6/12 周是当前机会表的未来窗口跟踪统计，样本为 0 时显示“待积累”，不能据此得出实证结论。DEV_TASK_023 是基于 2023-12 至 2026-12 全库历史截面的独立研究，样本、口径和统计方法均不同，详见 <a data-open-panel="signalEvidence" href="#panel-signalEvidence">历史信号实证</a>。回测与模拟组合尚未接入，后续纳入交易成本、印花税、滑点、涨跌停、停牌、T+1和仓位约束。'},
-  {id:'system',label:'系统监控',nodes:[quality,manualUpdate,scan,daily],placeholder:false,status:'本地 Live API 已接入；静态快照与实时数据分开展示',title:'数据质量与服务状态',body:'市场环境、机会发现、机会跟踪、个股驱动与研究数据读取本地后端 Live API；3/6/12 周跟踪仍来自静态扫描快照，页面标注更新时间。手动采集按钮常驻顶部，点击即可触发 --daily 流程并复用数据库写锁；本页不代替数据库写入状态监控。'}
+  {id:'system',label:'系统监控',nodes:[quality,manualUpdate,scan,daily],placeholder:false,status:'本地 Live API；统一更新走隔离副本，更新期间持续可读',title:'数据质量与服务状态',body:'市场环境、机会发现、机会跟踪、个股驱动与研究数据读取本地后端 Live API；3/6/12 周跟踪仍来自静态扫描快照，页面标注更新时间。顶部“立即更新”为全局入口，自动与手动共用同一编排：先在隔离副本采集与研究，校验通过后原子切换数据版本，更新期间本页持续读取上一版有效数据、后端不中断。进度浮层显示真实阶段与失败原因，可安全停止；自动更新在工作日 15:30/20:30 由常驻后端调度，独立技术信号不阻塞核心链路。'}
  ];
  const nav=document.createElement('nav');nav.className='workspace-nav';nav.setAttribute('aria-label','研究工作区');
  const panels=document.createElement('div');panels.id='workspacePanels';
