@@ -115,6 +115,13 @@
  function safe(v){return String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  const LOCAL_DATABASE_API=(location.hostname==='127.0.0.1'||location.hostname==='localhost')?location.origin:'https://mac-mini.tail3b4bf7.ts.net';
  const API_BASE=window.ASHARE_API_BASE??'';
+ if(!LOCAL_ORIGIN){
+  const nativeFetch=window.fetch.bind(window);
+  window.fetch=function(url,init){
+   if(init&&String(init.method||'GET').toUpperCase()!=='GET')return Promise.reject(new Error('写入操作需通过 http://127.0.0.1:8765/ 打开；GitHub Pages 仅提供实时只读数据'));
+   return nativeFetch(url,init);
+  };
+ }
  let researchStocks=[];
  let researchLoadToken=0;
  function miniChart(rows,key,label){
@@ -327,7 +334,6 @@
   host.querySelectorAll('tr[data-oppid]').forEach(row=>row.addEventListener('click',()=>openOpportunityDetail(row.dataset.oppid)));
  }
  async function loadOpportunitySummary(){
-  if(!LOCAL_ORIGIN){oppSet('oppScanStatus','请通过 http://127.0.0.1:8765/ 打开');return;}
   try{
    const r=await fetch(API_BASE+'/api/opportunities/summary?t='+Date.now(),{cache:'no-store'});
    const d=await r.json().catch(()=>({}));
@@ -344,8 +350,7 @@
   }catch(e){oppSet('oppScanStatus','扫描概况读取失败：'+e.message);}
  }
  async function loadOpportunityList(){
-  if(!LOCAL_ORIGIN)return;
-  const strategy=document.getElementById('oppStrategy')?.value||'',status=document.getElementById('oppStatus')?.value||'',day=document.getElementById('oppDate')?.value||'';
+    const strategy=document.getElementById('oppStrategy')?.value||'',status=document.getElementById('oppStatus')?.value||'',day=document.getElementById('oppDate')?.value||'';
   const params=new URLSearchParams({limit:'300'});
   if(strategy)params.set('strategy',strategy);if(status)params.set('status',status);if(day)params.set('discovered_on',day);
   try{
@@ -468,7 +473,6 @@ function renderTrackList(items){
  host.querySelectorAll('tr[data-trackid]').forEach(row=>row.addEventListener('click',()=>openTrackDetail(row.dataset.trackid)));
 }
 async function loadTrackOverview(){
- if(!LOCAL_ORIGIN){trackSet('trackStatus','请通过 http://127.0.0.1:8765/ 打开');return;}
  try{
   const r=await fetch(API_BASE+'/api/tracking/overview?t='+Date.now(),{cache:'no-store'});const d=await r.json().catch(()=>({}));
   if(!r.ok||d.status!=='ok'){trackSet('trackStatus',d.detail||d.reason||'跟踪数据不可用');return;}
@@ -480,8 +484,7 @@ async function loadTrackOverview(){
  }catch(e){trackSet('trackStatus','跟踪概况读取失败：'+e.message);}
 }
 async function loadTrackList(){
- if(!LOCAL_ORIGIN)return;
- const p=new URLSearchParams({limit:'300'});
+  const p=new URLSearchParams({limit:'300'});
  const s=document.getElementById('trackStrategy')?.value||'';if(s)p.set('strategy',s);
  const st=document.getElementById('trackStatusFilter')?.value||'';if(st)p.set('status',st);
  const tier=document.getElementById('trackTier')?.value||'';if(tier)p.set('tier',tier);
@@ -494,7 +497,7 @@ async function loadTrackList(){
  }catch(e){renderTrackList([]);}
 }
 async function loadTrackPending(){
- const host=document.getElementById('trackPending');if(!host||!LOCAL_ORIGIN)return;
+ const host=document.getElementById('trackPending');if(!host)return;
  try{
   const r=await fetch(API_BASE+'/api/tracking/pending?t='+Date.now(),{cache:'no-store'});const d=await r.json().catch(()=>({}));
   const items=d.items||[];
@@ -502,7 +505,7 @@ async function loadTrackPending(){
  }catch(e){host.innerHTML='<div class="empty">待办读取失败：'+safe(e.message)+'</div>';}
 }
 async function loadTrackArchive(){
- const host=document.getElementById('trackArchive');if(!host||!LOCAL_ORIGIN)return;
+ const host=document.getElementById('trackArchive');if(!host)return;
  try{
   const r=await fetch(API_BASE+'/api/tracking/archive?t='+Date.now(),{cache:'no-store'});const d=await r.json().catch(()=>({}));
   const items=d.items||[];
@@ -625,7 +628,7 @@ function renderPriority(items){
  }));
 }
 async function loadPriorityOverview(){
- const el=document.getElementById('pqStatus');if(!el||!LOCAL_ORIGIN)return;
+ const el=document.getElementById('pqStatus');if(!el)return;
  try{
   const r=await fetch(API_BASE+'/api/tracking/priority/overview?t='+Date.now(),{cache:'no-store'});
   const d=await r.json().catch(()=>({}));
@@ -636,8 +639,7 @@ async function loadPriorityOverview(){
  }catch(e){el.textContent='分类概况读取失败：'+e.message;}
 }
 async function loadPriorityList(){
- if(!LOCAL_ORIGIN)return;
- const p=new URLSearchParams({limit:'300'});
+  const p=new URLSearchParams({limit:'300'});
  const s=document.getElementById('pqStrategy')?.value||'';if(s)p.set('strategy',s);
  const q=document.getElementById('pqQueue')?.value||'';if(q)p.set('queue',q);
  const query=document.getElementById('pqQuery')?.value||'';if(query)p.set('query',query);

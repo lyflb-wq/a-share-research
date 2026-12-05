@@ -188,6 +188,7 @@
       const r = await fetch(API_BASE + '/api/research-pipeline/manual-update/' + runId, { cache: 'no-store' });
       if (r.ok) return await r.json();
     } catch (_) { /* backend may be stopped by the collection wrapper */ }
+    if (API_BASE) return null;
     for (const port of FALLBACK_PORTS) {
       try {
         const r = await fetch('http://127.0.0.1:' + port + '/api/manual-update/progress/' + runId, { cache: 'no-store' });
@@ -204,6 +205,7 @@
       });
       if (r.ok || r.status === 409) return await r.json();
     } catch (_) { /* backend is down during collection */ }
+    if (API_BASE) return null;
     for (const port of FALLBACK_PORTS) {
       try {
         const r = await fetch('http://127.0.0.1:' + port + '/api/manual-update/stop/' + runId, {

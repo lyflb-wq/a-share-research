@@ -65,37 +65,35 @@ function render(){
 }
 async function load(){
  $('status').textContent=LOCAL_ORIGIN?'正在读取本地数据库…':'正在连接 Mac mini…';
- let source='static';
  const envData=await loadEnvironment();
  try{
-  let d;
-  if(LOCAL_ORIGIN){
-   if(!envData||envData.status!=='ok')throw Error('本地市场环境接口不可用，不使用静态快照替代');
-   const b=envData.breadth,m=envData.market_environment;
-   d={updated_at:envData.generated_at,api_generated_at:envData.generated_at,market:{regime:m.regime,market_score:m.score,attack_assessment:envData.strategy?.name||'—',up_count:b.up_count,down_count:b.down_count,flat_count:b.flat_count,limit_up_proxy:b.limit_up_proxy,limit_down_proxy:b.limit_down_proxy,style:{label:envData.trend?.trend||'—'},data_gaps:envData.data_gaps||[]},indices:envData.indices,industries:envData.industries,candidates:[]};
-   try{const snap=await fetch('./data/latest.json?t='+Date.now(),{cache:'no-store'});if(snap.ok){const sj=await snap.json();d.candidates=Array.isArray(sj.candidates)?sj.candidates:[];d.candidates_as_of=sj.updated_at;if(sj.updated_at)d.updated_at=sj.updated_at;d.coverage=Object.assign({},sj.coverage||{});}}catch(e){}
-   d.coverage=Object.assign({},d.coverage||{},{scanned_valid_symbols:b.valid_count,expected_symbols:b.expected_count,missing_pct_change:b.missing_count,breadth_coverage:b.coverage});
-   try{const dbResp=await fetch('/api/database/status?t='+Date.now(),{cache:'no-store'});if(dbResp.ok)d.local_database=await dbResp.json();}catch(e){}
-   source='mac';
-  }else{
-   try{
-    const api='https://mac-mini.tail3b4bf7.ts.net';
-    const [marketResponse,dbResponse]=await Promise.all([
-     fetch(api+'/api/market/latest?t='+Date.now(),{cache:'no-store'}),
-     fetch(api+'/api/database/status?t='+Date.now(),{cache:'no-store'})
-    ]);
-    if(!marketResponse.ok)throw Error('Mac mini行情接口 HTTP '+marketResponse.status);
-    if(!dbResponse.ok)throw Error('Mac mini数据库接口 HTTP '+dbResponse.status);
-    d=await marketResponse.json();
-    const db=await dbResponse.json();
-    d.coverage=d.coverage||{};
-    d.coverage.database=db;
-    d.local_database=db;
-    source='mac';
-   }catch(apiError){
-    throw Error('Mac mini API 连接异常：'+apiError.message+'；不使用静态快照替代实时数据');
-   }
-  }
+  const [marketResponse,dbResponse]=await Promise.all([
+   fetch(API_BASE+'/api/market/latest?t='+Date.now(),{cache:'no-store'}),
+   fetch(API_BASE+'/api/database/status?t='+Date.now(),{cache:'no-store'})
+  ]);
+  if(!marketResponse.ok)throw Error('Mac mini行情接口 HTTP '+marketResponse.status);
+  if(!dbResponse.ok)throw Error('Mac mini数据库接口 HTTP '+dbResponse.status);
+  const d=await marketResponse.json(),db=await dbResponse.json();
+  if(!envData||envData.status!=='ok')throw Error('Mac mini市场环境接口不可用，不使用静态快照替代');
+  const m=envData.market_environment||{},b=envData.breadth||{};
+  d.market=Object.assign({},d.market||{},
+   {regime:m.regime||d.market?.regime,market_score:m.score??d.market?.market_score,
+    attack_assessment:envData.strategy?.name||d.market?.attack_assessment,
+    up_count:b.up_count??d.market?.up_count,down_count:b.down_count??d.market?.down_count,
+    flat_count:b.flat_count??d.market?.flat_count,limit_up_proxy:b.limit_up_proxy??d.market?.limit_up_proxy,
+    limit_down_proxy:b.limit_down_proxy??d.market?.limit_down_proxy,
+    style:{label:envData.trend?.trend||d.market?.style?.label||'—'},
+    data_gaps:envData.data_gaps||d.market?.data_gaps||[]});
+  d.coverage=d.coverage||{};
+  d.coverage.database=db;
+  d.coverage.scanned_valid_symbols=b.valid_count;
+  d.coverage.expected_symbols=b.expected_count;
+  d.coverage.missing_pct_change=b.missing_count;
+  d.coverage.breadth_coverage=b.coverage;
+  d.local_database=db;
+  d.analysis_date=envData.analysis_date;
+  d.candidates_as_of=d.updated_at||'';
+  const source='mac';
   latest=d;const all=Array.isArray(d.candidates)?d.candidates:[];stocks=all.filter(x=>['突破临界观察','趋势回撤观察','趋势修复观察'].includes(x.state)&&Number(x.score)>=60).sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0));
  $('status').textContent=source==='mac'?'Mac mini已连接 · 数据通道正常':'Mac mini离线 · 当前为静态快照（非实时）';$('regime').textContent=d.market?.regime||'—';$('marketScore').textContent=d.market?.market_score??'—';$('marketHint').textContent=d.market?.attack_assessment||'市场广度待更新';$('marketDetail').textContent=d.market?('上涨 '+(d.market.up_count??'—')+' · 下跌 '+(d.market.down_count??'—')+' · 涨停估算 '+(d.market.limit_up_proxy??'—')+' · 跌停估算 '+(d.market.limit_down_proxy??'—')+' · '+(d.market.style?.label||'风格待判断')):'';$('updated').textContent=d.updated_at?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(d.updated_at))+' 北京时间':'—';$('topCount').textContent=stocks.length+' 只';$('analyzed').textContent=d.coverage?.analyzed??'—';const cov=d.coverage||{},hasWarehouseMetrics=Number.isFinite(Number(cov.database_covered_eligible)),dbCovered=cov.database_covered_eligible??0,eligible=cov.eligible_after_filters??'—',fallback=cov.live_fallback_analyzed??0,missing=cov.not_yet_covered??'—';
  $('coverageHint').textContent=(d.local_database&&d.local_database.available?'Mac mini本地库：'+(d.local_database.covered_symbols??0)+'只 · 估值覆盖 '+(d.local_database.valuation_symbols??0)+'只 · 最新交易日 '+(d.local_database.last_trade_date||'—')+'；':'')+(hasWarehouseMetrics?('扫描覆盖 '+dbCovered+' / '+eligible+' · 实时补查 '+fallback+' · 尚未覆盖 '+missing+' · 估值覆盖 '+(cov.valuation_covered_eligible??0)):'扫描覆盖统计尚未接入');$('sampleCount').textContent=['3w','6w','12w'].map(h=>d.performance?.[h]?.samples||0).join(' / ');
