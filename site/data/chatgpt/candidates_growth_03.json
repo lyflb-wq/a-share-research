@@ -1,0 +1,1137 @@
+{
+  "schema_version": "chatgpt-export-v1",
+  "generated_at": "2026-12-05T12:29:32+00:00",
+  "source_trade_date": "2026-12-04",
+  "data_nature": "static_readonly_mirror",
+  "strategy": "growth",
+  "strategy_label": "成长",
+  "count": 3,
+  "strategy_total": 123,
+  "part": 3,
+  "part_count": 3,
+  "scan_run_id": "scan-32d94424-b8d4-5932-b24c-fe5ef9b3e307",
+  "scan_date": "2026-12-03",
+  "scan_generated_at": "2026-12-04 15:23:33.614053",
+  "selection_note": "包含 Dashboard1 当前机会池内该策略的全部记录，按 60 条分块，不截取排名靠前部分",
+  "evidence_grades": [
+    "FACT",
+    "INFERENCE",
+    "HYPOTHESIS",
+    "UNKNOWN"
+  ],
+  "items": [
+    {
+      "schema_version": "opportunity-discovery-v1.0",
+      "record_structure": [
+        "股票代码",
+        "股票名称",
+        "发现日期",
+        "所属策略",
+        "机会触发条件",
+        "关键事实及来源",
+        "涉及的驱动因素",
+        "因果传导逻辑",
+        "当前财务和经营状态",
+        "当前估值和价格位置",
+        "市场预期是否可识别",
+        "主要支持证据",
+        "主要反面证据",
+        "主要风险",
+        "机会成立条件",
+        "机会失效条件",
+        "后续需要跟踪的指标",
+        "数据质量和数据资格",
+        "模型版本、参数版本",
+        "证据完整程度",
+        "当前研究状态"
+      ],
+      "code": "sz.301587",
+      "plain_code": "301587",
+      "stock_name": "中瑞股份",
+      "discovery_date": "2026-12-03",
+      "data_cutoff": "2026-12-03",
+      "strategy": "growth",
+      "strategy_label": "成长",
+      "trigger_conditions": [
+        "收入同比≥15% 且归母净利同比≥20%",
+        "经营现金流/净利≥0.5，应收与存货未显著快于收入",
+        "PE/净利增速≤2（数据可得时）"
+      ],
+      "key_facts": [
+        {
+          "grade": "FACT",
+          "text": "累计收入同比 46.46%",
+          "source": "financial_metrics",
+          "trace": "FIN_REVENUE_YOY_CUM@2026-10-27",
+          "as_of": "2026-10-27",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "累计归母净利同比 127.5%",
+          "source": "financial_metrics",
+          "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-27",
+          "as_of": "2026-10-27",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "经营现金流/净利 1.81",
+          "source": "financial_metrics",
+          "trace": "FIN_CFO_TO_NP_CUM@2026-10-27",
+          "as_of": "2026-10-27",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "应收同比 44.59%",
+          "source": "financial_metrics",
+          "trace": "FIN_AR_YOY@2026-10-27",
+          "as_of": "2026-10-27",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "存货同比 25.09%",
+          "source": "financial_metrics",
+          "trace": "FIN_INVENTORY_YOY@2026-10-27",
+          "as_of": "2026-10-27",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        }
+      ],
+      "driver_factors": [
+        {
+          "factor": "盈利预期",
+          "status": "证据不足，暂无法判断",
+          "available": [],
+          "missing": [
+            "财务报表",
+            "盈利预测",
+            "一致预期",
+            "业绩预告"
+          ],
+          "note": "正式库没有盈利与预期类字段，价格变化不能替代盈利判断。"
+        },
+        {
+          "factor": "估值与利率",
+          "status": "部分可分析：估值部分有数据，利率影响暂不充分",
+          "available": [
+            "PE-TTM 35.5534（2026-12-03）",
+            "PB-MRQ 1.4495（2026-12-03）",
+            "PS-TTM、PCF-NCF-TTM 的历史位置与变化（见估值变化章节）"
+          ],
+          "missing": [
+            "无风险利率",
+            "期限结构",
+            "风险溢价",
+            "行业估值中枢"
+          ],
+          "note": "只描述估值位置与变化，不输出低估/高估结论。"
+        },
+        {
+          "factor": "行业景气",
+          "status": "证据不足，暂无法判断",
+          "available": [],
+          "missing": [
+            "行业供需",
+            "景气指数",
+            "价格与库存",
+            "行业盈利"
+          ],
+          "note": "正式库没有个股行业归属与行业景气数据，外部行业快照不参与个股判断。"
+        },
+        {
+          "factor": "资金供求",
+          "status": "仅有代理指标，不能判断真实资金流向",
+          "available": [
+            "成交额 34143573.5（2026-12-03），较20日均值 -23.37%",
+            "换手率 2.2985%，历史分位 11.46%"
+          ],
+          "missing": [
+            "真实资金净流入",
+            "机构持仓变化",
+            "基金持仓",
+            "股东变化",
+            "龙虎榜"
+          ],
+          "note": "成交与换手只反映交易活跃程度，不是机构建仓或资金净流入证据。"
+        },
+        {
+          "factor": "政策与事件",
+          "status": "证据不足，暂无法判断",
+          "available": [],
+          "missing": [
+            "公司公告",
+            "政策文件",
+            "事件时间线",
+            "可核实的披露日期"
+          ],
+          "note": "模型中有 1 条市场级数据快照事件，不是该股的政策或公司事件。"
+        },
+        {
+          "factor": "市场情绪",
+          "status": "仅有价格行为代理，非情绪调查数据",
+          "available": [
+            "20日收益 -7.12%",
+            "ATR14 占价格 4.87%",
+            "与市场共同交易日 268 天"
+          ],
+          "missing": [
+            "舆情调查",
+            "投资者情绪指数",
+            "搜索与社交数据"
+          ],
+          "note": "价格、成交和波动是行为代理，不代表情绪调查结果。"
+        }
+      ],
+      "causal_chain": [
+        "收入与利润增长 → 现金流与应收存货验证增长质量 → 若增长可持续，盈利中枢可能上移",
+        "估值隐含预期仍可检验 → 增长不及预期时价格风险由估值与盈利同时放大"
+      ],
+      "financial_state": {
+        "FIN_REVENUE_YOY_CUM": 0.4646,
+        "FIN_PARENT_NP_YOY_CUM": 1.275,
+        "FIN_DEDUCT_NP_YOY_CUM": 2.0646,
+        "FIN_REVENUE_Q_YOY": 0.6499,
+        "FIN_PARENT_NP_Q_YOY": 2.394,
+        "FIN_CFO_TO_NP_CUM": 1.8086,
+        "FIN_DEBT_RATIO": 0.2008,
+        "FIN_ROE_CUM": 0.028,
+        "FIN_AR_YOY": 0.4459,
+        "FIN_INVENTORY_YOY": 0.2509
+      },
+      "financial_coverage": true,
+      "valuation_price_state": {
+        "last_trade_date": "2026-12-03",
+        "close": 20.09,
+        "pe_ttm": 35.5534,
+        "pb_mrq": 1.4495,
+        "ps_ttm": 3.201,
+        "pcf_ncf_ttm": 45.8202,
+        "pe_percentile_250d": 0.1997,
+        "median_pe_250d": 51.2033,
+        "r20_pct": -7.12,
+        "r60_pct": -5.26,
+        "r120_pct": -17.85,
+        "r250_pct": -11.58,
+        "price_position_250d": 0.2307,
+        "turnover_rate": 2.2985,
+        "amount_avg5_yuan": 42095182.958,
+        "amount_avg20_yuan": 44555657.0715,
+        "market_regime": "震荡偏强",
+        "pe_to_growth": 0.2788
+      },
+      "market_expectation": {
+        "status": "unknown",
+        "note": "无可靠一致预期、目标价或盈利预测数据；不得推断市场一致预期。"
+      },
+      "supporting_evidence": [
+        {
+          "grade": "FACT",
+          "text": "PE-TTM 最新有效值 35.5534 倍，日期 2026-12-03；20日变化 -7.12%。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.301587'}",
+          "reason": ""
+        },
+        {
+          "grade": "FACT",
+          "text": "PB-MRQ 最新有效值 1.4495 倍，当日历史分位 3.25%（样本 646 个）。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'valuation_daily.pb_mrq', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.301587'}",
+          "reason": ""
+        },
+        {
+          "grade": "FACT",
+          "text": "行情最新交易日 2026-12-03，估值最新交易日 2026-12-03；分析日 2026-12-03 前行情 646 条、估值 646 条。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars / valuation_daily 行数与最大交易日', 'date': '2026-12-03', 'method': '按 code 与 trade_date<=分析日计数', 'source': 'formal DuckDB', 'subject': 'sz.301587'}",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "成交额较20日均值 -23.37%，换手率处于历史 11.46% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.301587'}",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 4.87%，20日日波动标准差较前20日变化 43.5%。这是价格行为描述，不代表基本面改善。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.301587'}",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "共同交易日 268 天，个股20日收益 -7.12%，全市场等权 -4.81%，相对强弱 -2.31 个百分点；当前市场状态 震荡偏强。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.301587'}",
+          "reason": ""
+        }
+      ],
+      "counter_evidence": [
+        {
+          "grade": "INFERENCE",
+          "text": "当前仅有少量报告期数据，未取得订单、客户、产能利用率与市场份额证据，增长来源尚不能确认。",
+          "source": "opportunity_discovery",
+          "trace": "growth-evidence-gap",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+          "source": "opportunity_discovery",
+          "trace": "boundary-check",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+          "source": "opportunity_discovery",
+          "trace": "industry-unavailable",
+          "reason": ""
+        }
+      ],
+      "risks": [
+        {
+          "grade": "HYPOTHESIS",
+          "text": "增长可能依赖补贴、单一客户或不可持续的资本开支；现有数据无法排除。",
+          "source": "opportunity_discovery",
+          "trace": "risk-check",
+          "reason": ""
+        },
+        {
+          "grade": "HYPOTHESIS",
+          "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.301587'}",
+          "reason": ""
+        },
+        {
+          "grade": "HYPOTHESIS",
+          "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.301587'}",
+          "reason": ""
+        }
+      ],
+      "setup_conditions": [
+        "下一期收入与利润增长延续",
+        "现金流继续覆盖利润",
+        "订单或产能证据可核实"
+      ],
+      "invalidation_conditions": [
+        "增速显著回落",
+        "应收/存货继续快于收入",
+        "估值隐含增速无法兑现"
+      ],
+      "tracking_indicators": [
+        "单季收入同比",
+        "单季利润同比",
+        "经营现金流/净利",
+        "应收同比",
+        "存货同比",
+        "PE/增速"
+      ],
+      "data_quality": {
+        "data_cutoff": "2026-12-03",
+        "financial_coverage": true,
+        "financial_backtest_eligible": false,
+        "financial_first_disclosure_available": false,
+        "industry_backtest_eligible": false,
+        "survivorship_bias": true,
+        "delisted_coverage": false,
+        "note": "财务历史首次披露版本不可得、行业观测不可严格回测、退市股票覆盖不足；本记录只用于当前研究，不进入严格历史回测。",
+        "evidence_grade_counts": {
+          "FACT": 8,
+          "INFERENCE": 3,
+          "HYPOTHESIS": 3
+        }
+      },
+      "versions": {
+        "model_version": "opportunity-discovery-v1.0",
+        "rule_version": "growth-v1",
+        "config_version": "strategy-params-2026.12.04-v1"
+      },
+      "evidence_completeness": "high",
+      "priority_tier": "A",
+      "priority_reasons": [
+        "收入同比 46.5%",
+        "利润同比 127.5%"
+      ],
+      "status": "candidate",
+      "status_label": "候选机会",
+      "price_verdict": "估值与增速大致匹配；不以高增长直接替代价格判断。",
+      "industry_state": {
+        "status": "unavailable",
+        "reason": "该股票不在本任务行业样本范围（钢铁/啤酒/光模块）"
+      },
+      "opportunity_id": "opp-e871a80a-0823-5b6a-99b4-081a5dc7db7b",
+      "signal_id": "sig-596a06ec-7785-56b5-b651-c20d4c7b168d",
+      "last_seen_at": "2026-12-05 07:16:43.705093",
+      "source_type": "019_strategy"
+    },
+    {
+      "schema_version": "opportunity-discovery-v1.0",
+      "record_structure": [
+        "股票代码",
+        "股票名称",
+        "发现日期",
+        "所属策略",
+        "机会触发条件",
+        "关键事实及来源",
+        "涉及的驱动因素",
+        "因果传导逻辑",
+        "当前财务和经营状态",
+        "当前估值和价格位置",
+        "市场预期是否可识别",
+        "主要支持证据",
+        "主要反面证据",
+        "主要风险",
+        "机会成立条件",
+        "机会失效条件",
+        "后续需要跟踪的指标",
+        "数据质量和数据资格",
+        "模型版本、参数版本",
+        "证据完整程度",
+        "当前研究状态"
+      ],
+      "code": "sz.301607",
+      "plain_code": "301607",
+      "stock_name": "富特科技",
+      "discovery_date": "2026-12-03",
+      "data_cutoff": "2026-12-03",
+      "strategy": "growth",
+      "strategy_label": "成长",
+      "trigger_conditions": [
+        "收入同比≥15% 且归母净利同比≥20%",
+        "经营现金流/净利≥0.5，应收与存货未显著快于收入",
+        "PE/净利增速≤2（数据可得时）"
+      ],
+      "key_facts": [
+        {
+          "grade": "FACT",
+          "text": "累计收入同比 47.06%",
+          "source": "financial_metrics",
+          "trace": "FIN_REVENUE_YOY_CUM@2026-10-30",
+          "as_of": "2026-10-30",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "累计归母净利同比 106.65%",
+          "source": "financial_metrics",
+          "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-30",
+          "as_of": "2026-10-30",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "经营现金流/净利 2.05",
+          "source": "financial_metrics",
+          "trace": "FIN_CFO_TO_NP_CUM@2026-10-30",
+          "as_of": "2026-10-30",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "应收同比 -1.13%",
+          "source": "financial_metrics",
+          "trace": "FIN_AR_YOY@2026-10-30",
+          "as_of": "2026-10-30",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "存货同比 23.22%",
+          "source": "financial_metrics",
+          "trace": "FIN_INVENTORY_YOY@2026-10-30",
+          "as_of": "2026-10-30",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        }
+      ],
+      "driver_factors": [
+        {
+          "factor": "盈利预期",
+          "status": "证据不足，暂无法判断",
+          "available": [],
+          "missing": [
+            "财务报表",
+            "盈利预测",
+            "一致预期",
+            "业绩预告"
+          ],
+          "note": "正式库没有盈利与预期类字段，价格变化不能替代盈利判断。"
+        },
+        {
+          "factor": "估值与利率",
+          "status": "部分可分析：估值部分有数据，利率影响暂不充分",
+          "available": [
+            "PE-TTM 19.7451（2026-12-03）",
+            "PB-MRQ 3.5012（2026-12-03）",
+            "PS-TTM、PCF-NCF-TTM 的历史位置与变化（见估值变化章节）"
+          ],
+          "missing": [
+            "无风险利率",
+            "期限结构",
+            "风险溢价",
+            "行业估值中枢"
+          ],
+          "note": "只描述估值位置与变化，不输出低估/高估结论。"
+        },
+        {
+          "factor": "行业景气",
+          "status": "证据不足，暂无法判断",
+          "available": [],
+          "missing": [
+            "行业供需",
+            "景气指数",
+            "价格与库存",
+            "行业盈利"
+          ],
+          "note": "正式库没有个股行业归属与行业景气数据，外部行业快照不参与个股判断。"
+        },
+        {
+          "factor": "资金供求",
+          "status": "仅有代理指标，不能判断真实资金流向",
+          "available": [
+            "成交额 144614600.4（2026-12-03），较20日均值 -38.82%",
+            "换手率 2.799%，历史分位 9.02%"
+          ],
+          "missing": [
+            "真实资金净流入",
+            "机构持仓变化",
+            "基金持仓",
+            "股东变化",
+            "龙虎榜"
+          ],
+          "note": "成交与换手只反映交易活跃程度，不是机构建仓或资金净流入证据。"
+        },
+        {
+          "factor": "政策与事件",
+          "status": "证据不足，暂无法判断",
+          "available": [],
+          "missing": [
+            "公司公告",
+            "政策文件",
+            "事件时间线",
+            "可核实的披露日期"
+          ],
+          "note": "模型中有 1 条市场级数据快照事件，不是该股的政策或公司事件。"
+        },
+        {
+          "factor": "市场情绪",
+          "status": "仅有价格行为代理，非情绪调查数据",
+          "available": [
+            "20日收益 -13.43%",
+            "ATR14 占价格 7.29%",
+            "与市场共同交易日 268 天"
+          ],
+          "missing": [
+            "舆情调查",
+            "投资者情绪指数",
+            "搜索与社交数据"
+          ],
+          "note": "价格、成交和波动是行为代理，不代表情绪调查结果。"
+        }
+      ],
+      "causal_chain": [
+        "收入与利润增长 → 现金流与应收存货验证增长质量 → 若增长可持续，盈利中枢可能上移",
+        "估值隐含预期仍可检验 → 增长不及预期时价格风险由估值与盈利同时放大"
+      ],
+      "financial_state": {
+        "FIN_REVENUE_YOY_CUM": 0.4706,
+        "FIN_PARENT_NP_YOY_CUM": 1.0665,
+        "FIN_DEDUCT_NP_YOY_CUM": 1.021,
+        "FIN_REVENUE_Q_YOY": 0.2157,
+        "FIN_PARENT_NP_Q_YOY": 0.7881,
+        "FIN_CFO_TO_NP_CUM": 2.0493,
+        "FIN_DEBT_RATIO": 0.5879,
+        "FIN_ROE_CUM": 0.139,
+        "FIN_AR_YOY": -0.0113,
+        "FIN_INVENTORY_YOY": 0.2322
+      },
+      "financial_coverage": true,
+      "valuation_price_state": {
+        "last_trade_date": "2026-12-03",
+        "close": 30.3,
+        "pe_ttm": 19.7451,
+        "pb_mrq": 3.5012,
+        "ps_ttm": 1.346,
+        "pcf_ncf_ttm": 9.9498,
+        "pe_percentile_250d": 0.0166,
+        "median_pe_250d": 49.8708,
+        "r20_pct": -13.43,
+        "r60_pct": -20.83,
+        "r120_pct": -34.47,
+        "r250_pct": 9.46,
+        "price_position_250d": 0.1432,
+        "turnover_rate": 2.799,
+        "amount_avg5_yuan": 284210611.028,
+        "amount_avg20_yuan": 236385179.5065,
+        "market_regime": "震荡偏强",
+        "pe_to_growth": 0.1851
+      },
+      "market_expectation": {
+        "status": "unknown",
+        "note": "无可靠一致预期、目标价或盈利预测数据；不得推断市场一致预期。"
+      },
+      "supporting_evidence": [
+        {
+          "grade": "FACT",
+          "text": "PE-TTM 最新有效值 19.7451 倍，日期 2026-12-03；20日变化 -13.43%。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.301607'}",
+          "reason": ""
+        },
+        {
+          "grade": "FACT",
+          "text": "PB-MRQ 最新有效值 3.5012 倍，当日历史分位 1.66%（样本 543 个）。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'valuation_daily.pb_mrq', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.301607'}",
+          "reason": ""
+        },
+        {
+          "grade": "FACT",
+          "text": "行情最新交易日 2026-12-03，估值最新交易日 2026-12-03；分析日 2026-12-03 前行情 543 条、估值 543 条。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars / valuation_daily 行数与最大交易日', 'date': '2026-12-03', 'method': '按 code 与 trade_date<=分析日计数', 'source': 'formal DuckDB', 'subject': 'sz.301607'}",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "成交额较20日均值 -38.82%，换手率处于历史 9.02% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.301607'}",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 7.29%，20日日波动标准差较前20日变化 16.58%。这是价格行为描述，不代表基本面改善。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.301607'}",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "共同交易日 268 天，个股20日收益 -13.43%，全市场等权 -4.81%，相对强弱 -8.62 个百分点；当前市场状态 震荡偏强。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.301607'}",
+          "reason": ""
+        }
+      ],
+      "counter_evidence": [
+        {
+          "grade": "INFERENCE",
+          "text": "当前仅有少量报告期数据，未取得订单、客户、产能利用率与市场份额证据，增长来源尚不能确认。",
+          "source": "opportunity_discovery",
+          "trace": "growth-evidence-gap",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+          "source": "opportunity_discovery",
+          "trace": "boundary-check",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+          "source": "opportunity_discovery",
+          "trace": "industry-unavailable",
+          "reason": ""
+        }
+      ],
+      "risks": [
+        {
+          "grade": "HYPOTHESIS",
+          "text": "增长可能依赖补贴、单一客户或不可持续的资本开支；现有数据无法排除。",
+          "source": "opportunity_discovery",
+          "trace": "risk-check",
+          "reason": ""
+        },
+        {
+          "grade": "HYPOTHESIS",
+          "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.301607'}",
+          "reason": ""
+        },
+        {
+          "grade": "HYPOTHESIS",
+          "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.301607'}",
+          "reason": ""
+        }
+      ],
+      "setup_conditions": [
+        "下一期收入与利润增长延续",
+        "现金流继续覆盖利润",
+        "订单或产能证据可核实"
+      ],
+      "invalidation_conditions": [
+        "增速显著回落",
+        "应收/存货继续快于收入",
+        "估值隐含增速无法兑现"
+      ],
+      "tracking_indicators": [
+        "单季收入同比",
+        "单季利润同比",
+        "经营现金流/净利",
+        "应收同比",
+        "存货同比",
+        "PE/增速"
+      ],
+      "data_quality": {
+        "data_cutoff": "2026-12-03",
+        "financial_coverage": true,
+        "financial_backtest_eligible": false,
+        "financial_first_disclosure_available": false,
+        "industry_backtest_eligible": false,
+        "survivorship_bias": true,
+        "delisted_coverage": false,
+        "note": "财务历史首次披露版本不可得、行业观测不可严格回测、退市股票覆盖不足；本记录只用于当前研究，不进入严格历史回测。",
+        "evidence_grade_counts": {
+          "FACT": 8,
+          "INFERENCE": 3,
+          "HYPOTHESIS": 3
+        }
+      },
+      "versions": {
+        "model_version": "opportunity-discovery-v1.0",
+        "rule_version": "growth-v1",
+        "config_version": "strategy-params-2026.12.04-v1"
+      },
+      "evidence_completeness": "high",
+      "priority_tier": "A",
+      "priority_reasons": [
+        "收入同比 47.1%",
+        "利润同比 106.6%"
+      ],
+      "status": "candidate",
+      "status_label": "候选机会",
+      "price_verdict": "估值与增速大致匹配；不以高增长直接替代价格判断。",
+      "industry_state": {
+        "status": "unavailable",
+        "reason": "该股票不在本任务行业样本范围（钢铁/啤酒/光模块）"
+      },
+      "opportunity_id": "opp-0f518f01-0bc5-51ac-b337-ceff5d39706d",
+      "signal_id": "sig-05b2d4e1-30fa-5d8f-aab1-a56d7fbefb9a",
+      "last_seen_at": "2026-12-05 07:16:43.705093",
+      "source_type": "019_strategy"
+    },
+    {
+      "schema_version": "opportunity-discovery-v1.0",
+      "record_structure": [
+        "股票代码",
+        "股票名称",
+        "发现日期",
+        "所属策略",
+        "机会触发条件",
+        "关键事实及来源",
+        "涉及的驱动因素",
+        "因果传导逻辑",
+        "当前财务和经营状态",
+        "当前估值和价格位置",
+        "市场预期是否可识别",
+        "主要支持证据",
+        "主要反面证据",
+        "主要风险",
+        "机会成立条件",
+        "机会失效条件",
+        "后续需要跟踪的指标",
+        "数据质量和数据资格",
+        "模型版本、参数版本",
+        "证据完整程度",
+        "当前研究状态"
+      ],
+      "code": "sz.301630",
+      "plain_code": "301630",
+      "stock_name": "同宇新材",
+      "discovery_date": "2026-12-03",
+      "data_cutoff": "2026-12-03",
+      "strategy": "growth",
+      "strategy_label": "成长",
+      "trigger_conditions": [
+        "收入同比≥15% 且归母净利同比≥20%",
+        "经营现金流/净利≥0.5，应收与存货未显著快于收入",
+        "PE/净利增速≤2（数据可得时）"
+      ],
+      "key_facts": [
+        {
+          "grade": "FACT",
+          "text": "累计收入同比 41.85%",
+          "source": "financial_metrics",
+          "trace": "FIN_REVENUE_YOY_CUM@2026-10-30",
+          "as_of": "2026-10-30",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "累计归母净利同比 112.12%",
+          "source": "financial_metrics",
+          "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-30",
+          "as_of": "2026-10-30",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "经营现金流/净利 0.62",
+          "source": "financial_metrics",
+          "trace": "FIN_CFO_TO_NP_CUM@2026-10-30",
+          "as_of": "2026-10-30",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "应收同比 47.59%",
+          "source": "financial_metrics",
+          "trace": "FIN_AR_YOY@2026-10-30",
+          "as_of": "2026-10-30",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        },
+        {
+          "grade": "FACT",
+          "text": "存货同比 42.81%",
+          "source": "financial_metrics",
+          "trace": "FIN_INVENTORY_YOY@2026-10-30",
+          "as_of": "2026-10-30",
+          "availability": {
+            "public": true,
+            "strict_eligible": false,
+            "reason": "available_at 不晚于信号日"
+          }
+        }
+      ],
+      "driver_factors": [
+        {
+          "factor": "盈利预期",
+          "status": "证据不足，暂无法判断",
+          "available": [],
+          "missing": [
+            "财务报表",
+            "盈利预测",
+            "一致预期",
+            "业绩预告"
+          ],
+          "note": "正式库没有盈利与预期类字段，价格变化不能替代盈利判断。"
+        },
+        {
+          "factor": "估值与利率",
+          "status": "部分可分析：估值部分有数据，利率影响暂不充分",
+          "available": [
+            "PE-TTM 36.6127（2026-12-03）",
+            "PB-MRQ 4.8317（2026-12-03）",
+            "PS-TTM、PCF-NCF-TTM 的历史位置与变化（见估值变化章节）"
+          ],
+          "missing": [
+            "无风险利率",
+            "期限结构",
+            "风险溢价",
+            "行业估值中枢"
+          ],
+          "note": "只描述估值位置与变化，不输出低估/高估结论。"
+        },
+        {
+          "factor": "行业景气",
+          "status": "证据不足，暂无法判断",
+          "available": [],
+          "missing": [
+            "行业供需",
+            "景气指数",
+            "价格与库存",
+            "行业盈利"
+          ],
+          "note": "正式库没有个股行业归属与行业景气数据，外部行业快照不参与个股判断。"
+        },
+        {
+          "factor": "资金供求",
+          "status": "仅有代理指标，不能判断真实资金流向",
+          "available": [
+            "成交额 259788359.11（2026-12-03），较20日均值 30.59%",
+            "换手率 7.7218%，历史分位 41.35%"
+          ],
+          "missing": [
+            "真实资金净流入",
+            "机构持仓变化",
+            "基金持仓",
+            "股东变化",
+            "龙虎榜"
+          ],
+          "note": "成交与换手只反映交易活跃程度，不是机构建仓或资金净流入证据。"
+        },
+        {
+          "factor": "政策与事件",
+          "status": "证据不足，暂无法判断",
+          "available": [],
+          "missing": [
+            "公司公告",
+            "政策文件",
+            "事件时间线",
+            "可核实的披露日期"
+          ],
+          "note": "模型中有 1 条市场级数据快照事件，不是该股的政策或公司事件。"
+        },
+        {
+          "factor": "市场情绪",
+          "status": "仅有价格行为代理，非情绪调查数据",
+          "available": [
+            "20日收益 2.34%",
+            "ATR14 占价格 6.34%",
+            "与市场共同交易日 268 天"
+          ],
+          "missing": [
+            "舆情调查",
+            "投资者情绪指数",
+            "搜索与社交数据"
+          ],
+          "note": "价格、成交和波动是行为代理，不代表情绪调查结果。"
+        }
+      ],
+      "causal_chain": [
+        "收入与利润增长 → 现金流与应收存货验证增长质量 → 若增长可持续，盈利中枢可能上移",
+        "估值隐含预期仍可检验 → 增长不及预期时价格风险由估值与盈利同时放大"
+      ],
+      "financial_state": {
+        "FIN_REVENUE_YOY_CUM": 0.4185,
+        "FIN_PARENT_NP_YOY_CUM": 1.1212,
+        "FIN_DEDUCT_NP_YOY_CUM": 1.088,
+        "FIN_REVENUE_Q_YOY": 0.5814,
+        "FIN_PARENT_NP_Q_YOY": 1.7127,
+        "FIN_CFO_TO_NP_CUM": 0.6238,
+        "FIN_DEBT_RATIO": 0.3084,
+        "FIN_ROE_CUM": 0.1186,
+        "FIN_AR_YOY": 0.4759,
+        "FIN_INVENTORY_YOY": 0.4281
+      },
+      "financial_coverage": true,
+      "valuation_price_state": {
+        "last_trade_date": "2026-12-03",
+        "close": 158.52,
+        "pe_ttm": 36.6127,
+        "pb_mrq": 4.8317,
+        "ps_ttm": 5.6213,
+        "pcf_ncf_ttm": -24.7006,
+        "pe_percentile_250d": 0.0616,
+        "median_pe_250d": 56.2733,
+        "r20_pct": 2.34,
+        "r60_pct": -17.22,
+        "r120_pct": -19.34,
+        "r250_pct": 33.57,
+        "price_position_250d": 0.2155,
+        "turnover_rate": 7.7218,
+        "amount_avg5_yuan": 240421721.666,
+        "amount_avg20_yuan": 198937076.9835,
+        "market_regime": "震荡偏强",
+        "pe_to_growth": 0.3265
+      },
+      "market_expectation": {
+        "status": "unknown",
+        "note": "无可靠一致预期、目标价或盈利预测数据；不得推断市场一致预期。"
+      },
+      "supporting_evidence": [
+        {
+          "grade": "FACT",
+          "text": "PE-TTM 最新有效值 36.6127 倍，日期 2026-12-03；20日变化 2.34%。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.301630'}",
+          "reason": ""
+        },
+        {
+          "grade": "FACT",
+          "text": "PB-MRQ 最新有效值 4.8317 倍，当日历史分位 36.36%（样本 341 个）。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'valuation_daily.pb_mrq', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.301630'}",
+          "reason": ""
+        },
+        {
+          "grade": "FACT",
+          "text": "行情最新交易日 2026-12-03，估值最新交易日 2026-12-03；分析日 2026-12-03 前行情 341 条、估值 341 条。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars / valuation_daily 行数与最大交易日', 'date': '2026-12-03', 'method': '按 code 与 trade_date<=分析日计数', 'source': 'formal DuckDB', 'subject': 'sz.301630'}",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "成交额较20日均值 30.59%，换手率处于历史 41.35% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.301630'}",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 6.34%，20日日波动标准差较前20日变化 -8.56%。这是价格行为描述，不代表基本面改善。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.301630'}",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "共同交易日 268 天，个股20日收益 2.34%，全市场等权 -4.81%，相对强弱 7.15 个百分点；当前市场状态 震荡偏强。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.301630'}",
+          "reason": ""
+        }
+      ],
+      "counter_evidence": [
+        {
+          "grade": "INFERENCE",
+          "text": "当前仅有少量报告期数据，未取得订单、客户、产能利用率与市场份额证据，增长来源尚不能确认。",
+          "source": "opportunity_discovery",
+          "trace": "growth-evidence-gap",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+          "source": "opportunity_discovery",
+          "trace": "boundary-check",
+          "reason": ""
+        },
+        {
+          "grade": "INFERENCE",
+          "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+          "source": "opportunity_discovery",
+          "trace": "industry-unavailable",
+          "reason": ""
+        }
+      ],
+      "risks": [
+        {
+          "grade": "HYPOTHESIS",
+          "text": "增长可能依赖补贴、单一客户或不可持续的资本开支；现有数据无法排除。",
+          "source": "opportunity_discovery",
+          "trace": "risk-check",
+          "reason": ""
+        },
+        {
+          "grade": "HYPOTHESIS",
+          "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.301630'}",
+          "reason": ""
+        },
+        {
+          "grade": "HYPOTHESIS",
+          "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+          "source": "stock_driver_analysis.judgements",
+          "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.301630'}",
+          "reason": ""
+        }
+      ],
+      "setup_conditions": [
+        "下一期收入与利润增长延续",
+        "现金流继续覆盖利润",
+        "订单或产能证据可核实"
+      ],
+      "invalidation_conditions": [
+        "增速显著回落",
+        "应收/存货继续快于收入",
+        "估值隐含增速无法兑现"
+      ],
+      "tracking_indicators": [
+        "单季收入同比",
+        "单季利润同比",
+        "经营现金流/净利",
+        "应收同比",
+        "存货同比",
+        "PE/增速"
+      ],
+      "data_quality": {
+        "data_cutoff": "2026-12-03",
+        "financial_coverage": true,
+        "financial_backtest_eligible": false,
+        "financial_first_disclosure_available": false,
+        "industry_backtest_eligible": false,
+        "survivorship_bias": true,
+        "delisted_coverage": false,
+        "note": "财务历史首次披露版本不可得、行业观测不可严格回测、退市股票覆盖不足；本记录只用于当前研究，不进入严格历史回测。",
+        "evidence_grade_counts": {
+          "FACT": 8,
+          "INFERENCE": 3,
+          "HYPOTHESIS": 3
+        }
+      },
+      "versions": {
+        "model_version": "opportunity-discovery-v1.0",
+        "rule_version": "growth-v1",
+        "config_version": "strategy-params-2026.12.04-v1"
+      },
+      "evidence_completeness": "high",
+      "priority_tier": "A",
+      "priority_reasons": [
+        "收入同比 41.8%",
+        "利润同比 112.1%"
+      ],
+      "status": "candidate",
+      "status_label": "候选机会",
+      "price_verdict": "估值与增速大致匹配；不以高增长直接替代价格判断。",
+      "industry_state": {
+        "status": "unavailable",
+        "reason": "该股票不在本任务行业样本范围（钢铁/啤酒/光模块）"
+      },
+      "opportunity_id": "opp-9b505c72-fcfe-571c-b6ce-474c0f3982b1",
+      "signal_id": "sig-03305e5d-c68a-5ff0-af0f-9c10f8ee7ab6",
+      "last_seen_at": "2026-12-05 07:16:43.705093",
+      "source_type": "019_strategy"
+    }
+  ]
+}

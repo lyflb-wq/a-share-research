@@ -1,0 +1,123 @@
+{
+  "schema_version": "chatgpt-export-v1",
+  "generated_at": "2026-12-05T12:29:32+00:00",
+  "source_trade_date": "2026-12-04",
+  "source_as_of": {
+    "market_environment": "2026-12-05T12:29:32.556583+00:00",
+    "opportunity_scan": "2026-12-04 15:23:33.614053",
+    "research_pipeline_last_run": "2026-12-05 07:18:32.103802"
+  },
+  "data_nature": "static_readonly_mirror",
+  "purpose": "公开只读研究镜像，供 ChatGPT 免费版通过公开 URL 读取；不是实时数据库连接",
+  "access": "GitHub Pages public JSON; no authentication, no local API exposure",
+  "files": {
+    "market": {
+      "relative_path": "market.json",
+      "status": "ok",
+      "count": 8,
+      "description": "市场环境、指数、行业与宽度统计"
+    },
+    "candidates_growth_01": {
+      "relative_path": "candidates_growth_01.json",
+      "status": "ok",
+      "count": 60,
+      "description": "成长候选与研究依据（共 123 条，第 1/3 块）"
+    },
+    "candidates_growth_02": {
+      "relative_path": "candidates_growth_02.json",
+      "status": "ok",
+      "count": 60,
+      "description": "成长候选与研究依据（共 123 条，第 2/3 块）"
+    },
+    "candidates_growth_03": {
+      "relative_path": "candidates_growth_03.json",
+      "status": "ok",
+      "count": 3,
+      "description": "成长候选与研究依据（共 123 条，第 3/3 块）"
+    },
+    "candidates_institutional_flow_01": {
+      "relative_path": "candidates_institutional_flow_01.json",
+      "status": "ok",
+      "count": 60,
+      "description": "机构资金布局候选与研究依据（共 70 条，第 1/2 块）"
+    },
+    "candidates_institutional_flow_02": {
+      "relative_path": "candidates_institutional_flow_02.json",
+      "status": "ok",
+      "count": 10,
+      "description": "机构资金布局候选与研究依据（共 70 条，第 2/2 块）"
+    },
+    "candidates_turnaround": {
+      "relative_path": "candidates_turnaround.json",
+      "status": "ok",
+      "count": 49,
+      "description": "困境反转候选与研究依据（共 49 条，第 1/1 块）"
+    },
+    "candidates_value_01": {
+      "relative_path": "candidates_value_01.json",
+      "status": "ok",
+      "count": 60,
+      "description": "价值低估候选与研究依据（共 172 条，第 1/3 块）"
+    },
+    "candidates_value_02": {
+      "relative_path": "candidates_value_02.json",
+      "status": "ok",
+      "count": 60,
+      "description": "价值低估候选与研究依据（共 172 条，第 2/3 块）"
+    },
+    "candidates_value_03": {
+      "relative_path": "candidates_value_03.json",
+      "status": "ok",
+      "count": 52,
+      "description": "价值低估候选与研究依据（共 172 条，第 3/3 块）"
+    },
+    "opportunities": {
+      "relative_path": "opportunities.json",
+      "status": "ok",
+      "count": 414,
+      "description": "机会发现汇总、策略分类与扫描口径"
+    },
+    "stock_research": {
+      "relative_path": "stock_research.json",
+      "status": "ok",
+      "count": 300,
+      "description": "个股研究对象、证据等级、报告与快照"
+    },
+    "tracking": {
+      "relative_path": "tracking.json",
+      "status": "ok",
+      "count": 844,
+      "description": "机会跟踪、研究优先级与历史快照"
+    },
+    "research_reports": {
+      "relative_path": "research_reports.json",
+      "status": "ok",
+      "count": 6,
+      "description": "已有 023–026 研究成果（静态包，明确标注生成时间）"
+    },
+    "status": {
+      "relative_path": "status.json",
+      "status": "ok",
+      "count": 8,
+      "description": "扫描、日采集、研究流水线运行状态"
+    }
+  },
+  "counts": {
+    "opportunities": 414,
+    "research_subjects": 300,
+    "tracking_items": 844,
+    "priority_items": 71
+  },
+  "boundaries": {
+    "facts": "行情统计、机会触发条件与快照字段来自正式库只读接口",
+    "inference": "regime/score、策略判断、研究结论属于模型推断",
+    "to_verify": "evidence_grades 中的 HYPOTHESIS/UNKNOWN 与 data_gaps 保持待验证",
+    "no_fill": "缺失值保留 null，不填 0，不生成未经证实的研究结论"
+  },
+  "excluded": [
+    "DuckDB 文件与本地绝对路径",
+    "Tailscale 地址与本地 API 地址",
+    "Token、密钥、运行时凭据",
+    "写操作接口与本地服务控制命令"
+  ]
+}

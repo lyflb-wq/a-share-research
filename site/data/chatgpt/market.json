@@ -1,0 +1,203 @@
+{
+  "schema_version": "chatgpt-export-v1",
+  "generated_at": "2026-12-05T12:29:32+00:00",
+  "source_trade_date": "2026-12-04",
+  "data_nature": "static_readonly_mirror",
+  "market_environment": {
+    "regime": "风险释放",
+    "score": 22.3,
+    "components": {
+      "breadth": 0,
+      "trend": 22.4,
+      "liquidity": 72.3,
+      "composite": 22.3
+    },
+    "reasons": [
+      "下跌比例 90.7%≥70% 且20日趋势≤-8%或跌停估算超过涨停2倍",
+      "宽度分项 0.0、趋势分项 22.4、量能分项 72.3，权重 45%/35%/20%",
+      "成交额较上一完整交易日 +22.3%"
+    ],
+    "rules": {
+      "breadth_component": "50 + 100 × (上涨比例-下跌比例)，裁剪至0-100",
+      "trend_component": "50 + 4 × 全市场等权20日收益率(%)，裁剪至0-100",
+      "liquidity_component": "50 + 成交额较上一完整交易日变化(%)，裁剪至0-100",
+      "composite": "0.45×宽度 + 0.35×趋势 + 0.20×量能",
+      "thresholds": {
+        "风险释放": "下跌≥70%且趋势≤-8%或跌停>涨停2倍；或上涨≤10%且宽度≤-0.60",
+        "弱势": "评分<30或宽度≤-0.35",
+        "震荡偏弱": "评分<43或宽度≤-0.15",
+        "强势": "评分≥68且宽度≥0.30且20日趋势≥3%",
+        "震荡偏强": "评分≥56且宽度≥0.10",
+        "其余": "震荡"
+      }
+    }
+  },
+  "analysis_date_basis": "最近覆盖率≥90%的已完成交易日",
+  "breadth": {
+    "trade_date": "2026-12-04",
+    "expected_count": 4604,
+    "row_count": 4604,
+    "valid_count": 4602,
+    "missing_count": 0,
+    "null_pct_change_count": 2,
+    "coverage": 1.0,
+    "up_count": 408,
+    "down_count": 4174,
+    "flat_count": 20,
+    "up_ratio": 0.0887,
+    "down_ratio": 0.907,
+    "flat_ratio": 0.0043,
+    "limit_up_proxy": 38,
+    "limit_down_proxy": 117,
+    "basis": "仅 pct_change 非空记录计入涨跌平；缺失数据不视为平盘"
+  },
+  "turnover": {
+    "trade_date": "2026-12-04",
+    "total_yuan": 1675861102473.9,
+    "previous_complete_date": "2026-12-03",
+    "previous_yuan": 1370698106286.83,
+    "change_pct": 22.26,
+    "basis": "daily_bars.amount 按交易日合计；只统计有行情记录的证券"
+  },
+  "trend": {
+    "return_5d": 0.22,
+    "return_20d": -6.9,
+    "trend": "20日下跌",
+    "sessions_used": 21
+  },
+  "indices": {
+    "status": "ok",
+    "source": "新浪财经指数快照；日线趋势由新浪历史行情计算",
+    "as_of": "2026-12-05T20:29:32+08:00",
+    "trade_date": null,
+    "date_basis": "源接口未返回明确交易日，按本地抓取时点标注；与数据库分析日不一致，不能视为同日数据",
+    "stale": true,
+    "reason": null,
+    "indices": [
+      {
+        "code": "sh000001",
+        "name": "上证指数",
+        "change_pct": -1.237,
+        "latest_price": 3618.689,
+        "return_5d": 0.34,
+        "return_20d": -0.84,
+        "trend": "20日下跌"
+      },
+      {
+        "code": "sz399001",
+        "name": "深证成指",
+        "change_pct": -3.028,
+        "latest_price": 10701.06,
+        "return_5d": -1.04,
+        "return_20d": -4.25,
+        "trend": "20日下跌"
+      },
+      {
+        "code": "sz399006",
+        "name": "创业板指",
+        "change_pct": -4.48,
+        "latest_price": 2354.088,
+        "return_5d": -3.68,
+        "return_20d": -4.51,
+        "trend": "20日下跌"
+      }
+    ]
+  },
+  "industries": {
+    "status": "ok",
+    "source": "新浪财经行业板块快照",
+    "as_of": "2026-12-05T20:29:32+08:00",
+    "trade_date": null,
+    "date_basis": "源接口未返回明确交易日，按本地抓取时点标注；与数据库分析日不一致，不能视为同日数据",
+    "stale": true,
+    "reason": null,
+    "leaders": [
+      {
+        "industry": "开发区",
+        "change_pct": 4.8355493351994
+      },
+      {
+        "industry": "酿酒行业",
+        "change_pct": 2.0022049763289
+      },
+      {
+        "industry": "陶瓷行业",
+        "change_pct": 0.18953402366864
+      },
+      {
+        "industry": "家电行业",
+        "change_pct": -0.057419407759823
+      },
+      {
+        "industry": "公路桥梁",
+        "change_pct": -0.15650741350906
+      },
+      {
+        "industry": "船舶制造",
+        "change_pct": -0.52373158756137
+      },
+      {
+        "industry": "金融行业",
+        "change_pct": -0.58591111711468
+      },
+      {
+        "industry": "农林牧渔",
+        "change_pct": -0.77334171644137
+      }
+    ],
+    "laggards": [
+      {
+        "industry": "玻璃行业",
+        "change_pct": -5.743229926288
+      },
+      {
+        "industry": "化工行业",
+        "change_pct": -5.5898427549154
+      },
+      {
+        "industry": "次新股",
+        "change_pct": -5.3329881734984
+      },
+      {
+        "industry": "有色金属",
+        "change_pct": -5.2332400121065
+      },
+      {
+        "industry": "纺织机械",
+        "change_pct": -5.0162120923136
+      },
+      {
+        "industry": "化纤行业",
+        "change_pct": -4.9147057210246
+      },
+      {
+        "industry": "塑料制品",
+        "change_pct": -4.5746864310148
+      },
+      {
+        "industry": "机械行业",
+        "change_pct": -4.4631939349474
+      }
+    ]
+  },
+  "strategy": {
+    "name": "观望",
+    "regime": "风险释放",
+    "reasons": [
+      "下跌比例 90.7%≥70% 且20日趋势≤-8%或跌停估算超过涨停2倍",
+      "宽度分项 0.0、趋势分项 22.4、量能分项 72.3，权重 45%/35%/20%",
+      "成交额较上一完整交易日 +22.3%"
+    ],
+    "disclaimer": "规则化操作环境判断，不构成买卖指令、不承诺收益、不连接交易系统"
+  },
+  "data_gaps": [
+    "该交易日 2 条记录涨跌幅为空，未计入有效样本",
+    "指数/行业快照抓取日与数据库分析日不一致，仅作参考，不参与市场状态计算"
+  ],
+  "source_generated_at": "2026-12-05T12:29:32.556583+00:00",
+  "facts_vs_inference": {
+    "facts": "市场统计与指数来自正式行情库的只读接口",
+    "inference": "market_environment.regime/score 与 strategy 是模型判断，不是行情事实",
+    "unknown": "data_gaps 中列出的项目尚未接入，保持缺失而非填零"
+  }
+}

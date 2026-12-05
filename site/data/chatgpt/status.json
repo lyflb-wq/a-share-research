@@ -1,0 +1,267 @@
+{
+  "schema_version": "chatgpt-export-v1",
+  "generated_at": "2026-12-05T12:29:32+00:00",
+  "source_trade_date": "2026-12-04",
+  "data_nature": "static_readonly_mirror",
+  "scan_status": {
+    "running": false,
+    "started_at": null,
+    "finished_at": null,
+    "exit_code": null,
+    "log_tail": [],
+    "pid": null,
+    "database": {
+      "available": true,
+      "size_bytes": 1511534592,
+      "bar_rows": 3292061,
+      "covered_symbols": 4604,
+      "first_trade_date": "2023-12-01",
+      "last_trade_date": "2026-12-04",
+      "valuation_rows": 3290617,
+      "valuation_symbols": 4604,
+      "valuation_last_date": "2026-12-04"
+    }
+  },
+  "daily_collection_status": {
+    "status": "idle",
+    "started_at": null,
+    "finished_at": null,
+    "exit_code": null,
+    "pid": null,
+    "trade_date": null,
+    "success_count": null,
+    "failed_count": null,
+    "missing_count": null,
+    "error_reasons": [],
+    "log_tail": [],
+    "locked": false
+  },
+  "research_pipeline_status": {
+    "available": true,
+    "last_full_run_at": "2026-12-05 07:18:32.103802",
+    "run_id": "pipeline-20261205T071831644492-8d9200b4",
+    "data_cutoff": "2026-12-03",
+    "status": "partial",
+    "task_statuses": {
+      "ai_research_pack": {
+        "status": "failed",
+        "finished_at": "2026-12-05 07:18:32.078699",
+        "error_detail": "RuntimeError: latest.json 生成于 2026-12-01，早于本次数据截止日 2026-12-03；拒绝把旧快照包装成本次最新成果",
+        "processed_count": 0,
+        "changed_count": 0
+      },
+      "tracking_refresh": {
+        "status": "skipped",
+        "finished_at": "2026-12-05 07:18:32.013765",
+        "error_detail": "相同输入已成功执行，不重复研究",
+        "processed_count": 0,
+        "changed_count": 0
+      },
+      "research_handoff": {
+        "status": "skipped",
+        "finished_at": "2026-12-05 07:18:31.950655",
+        "error_detail": "相同输入已成功执行，不重复研究",
+        "processed_count": 0,
+        "changed_count": 0
+      },
+      "opportunity_scan": {
+        "status": "skipped",
+        "finished_at": "2026-12-05 07:18:31.850150",
+        "error_detail": "相同输入已成功执行，不重复研究",
+        "processed_count": 0,
+        "changed_count": 0
+      },
+      "market_environment": {
+        "status": "skipped",
+        "finished_at": "2026-12-05 07:18:31.772599",
+        "error_detail": "相同输入已成功执行，不重复研究",
+        "processed_count": 0,
+        "changed_count": 0
+      },
+      "data_readiness": {
+        "status": "success",
+        "finished_at": "2026-12-05 07:18:31.717601",
+        "error_detail": null,
+        "processed_count": 0,
+        "changed_count": 0
+      }
+    },
+    "processed_count": 5432,
+    "changed_count": 343,
+    "last_error": "相同输入已成功执行，不重复研究 | 相同输入已成功执行，不重复研究 | 相同输入已成功执行，不重复研究 | 相同输入已成功执行，不重复研究 | RuntimeError: latest.json 生成于 2026-12-01，早于本次数据截止日 2026-12-03；拒绝把旧快照包装成本次最新成果",
+    "pending_tasks": [
+      {
+        "task_name": "ai_research_pack",
+        "reason": "RuntimeError: latest.json 生成于 2026-12-01，早于本次数据截止日 2026-12-03；拒绝把旧快照包装成本次最新成果"
+      },
+      {
+        "task_name": "tracking_refresh",
+        "reason": "相同输入已成功执行，不重复研究"
+      },
+      {
+        "task_name": "research_handoff",
+        "reason": "相同输入已成功执行，不重复研究"
+      },
+      {
+        "task_name": "opportunity_scan",
+        "reason": "相同输入已成功执行，不重复研究"
+      },
+      {
+        "task_name": "market_environment",
+        "reason": "相同输入已成功执行，不重复研究"
+      },
+      {
+        "task_name": "020_admission_review",
+        "reason": "422 个 019 研究对象处于 pending，等待 026/人工证据准入"
+      }
+    ]
+  },
+  "research_pipeline_runs": {
+    "status": "ok",
+    "count": 8,
+    "items": [
+      {
+        "run_id": "task-20261205T071832045765-f6a08908",
+        "task_name": "ai_research_pack",
+        "trigger_reason": "manual",
+        "data_cutoff": "2026-12-03",
+        "started_at": "2026-12-05 07:18:32.054079",
+        "finished_at": "2026-12-05 07:18:32.078699",
+        "status": "failed",
+        "processed_count": 0,
+        "changed_count": 0,
+        "error_detail": "RuntimeError: latest.json 生成于 2026-12-01，早于本次数据截止日 2026-12-03；拒绝把旧快照包装成本次最新成果",
+        "idempotency_key": "TASK|ai_research_pack|2026-12-03|a01e1115171b83378fc5",
+        "parent_run_id": "pipeline-20261205T071831644492-8d9200b4",
+        "result": {}
+      },
+      {
+        "run_id": "task-20261205T071831982541-153e60bc",
+        "task_name": "tracking_refresh",
+        "trigger_reason": "manual",
+        "data_cutoff": "2026-12-03",
+        "started_at": "2026-12-05 07:18:31.991027",
+        "finished_at": "2026-12-05 07:18:32.013765",
+        "status": "skipped",
+        "processed_count": 0,
+        "changed_count": 0,
+        "error_detail": "相同输入已成功执行，不重复研究",
+        "idempotency_key": "TASK|tracking_refresh|2026-12-03|a01e1115171b83378fc5",
+        "parent_run_id": "pipeline-20261205T071831644492-8d9200b4",
+        "result": {
+          "status": "ok",
+          "opportunities": 414,
+          "as_of": "2026-12-03",
+          "model_version": "opportunity-tracking-v1"
+        }
+      },
+      {
+        "run_id": "task-20261205T071831919591-d65d4da2",
+        "task_name": "research_handoff",
+        "trigger_reason": "manual",
+        "data_cutoff": "2026-12-03",
+        "started_at": "2026-12-05 07:18:31.928239",
+        "finished_at": "2026-12-05 07:18:31.950655",
+        "status": "skipped",
+        "processed_count": 0,
+        "changed_count": 0,
+        "error_detail": "相同输入已成功执行，不重复研究",
+        "idempotency_key": "TASK|research_handoff|2026-12-03|a01e1115171b83378fc5",
+        "parent_run_id": "pipeline-20261205T071831644492-8d9200b4",
+        "result": {}
+      },
+      {
+        "run_id": "task-20261205T071831818408-b19fb965",
+        "task_name": "opportunity_scan",
+        "trigger_reason": "manual",
+        "data_cutoff": "2026-12-03",
+        "started_at": "2026-12-05 07:18:31.827669",
+        "finished_at": "2026-12-05 07:18:31.850150",
+        "status": "skipped",
+        "processed_count": 0,
+        "changed_count": 0,
+        "error_detail": "相同输入已成功执行，不重复研究",
+        "idempotency_key": "TASK|opportunity_scan|2026-12-03|a01e1115171b83378fc5",
+        "parent_run_id": "pipeline-20261205T071831644492-8d9200b4",
+        "result": {
+          "status": "ok",
+          "run_id": "scan-32d94424-b8d4-5932-b24c-fe5ef9b3e307",
+          "data_cutoff": "2026-12-03",
+          "generated_at": "2026-12-05T07:17:16.473513",
+          "config_version": "strategy-params-2026.12.04-v1",
+          "model_version": "opportunity-discovery-v1.0",
+          "market_regime": "震荡偏强",
+          "market_environment_status": "ok"
+        }
+      },
+      {
+        "run_id": "task-20261205T071831744952-8c97fc57",
+        "task_name": "market_environment",
+        "trigger_reason": "manual",
+        "data_cutoff": "2026-12-03",
+        "started_at": "2026-12-05 07:18:31.753269",
+        "finished_at": "2026-12-05 07:18:31.772599",
+        "status": "skipped",
+        "processed_count": 0,
+        "changed_count": 0,
+        "error_detail": "相同输入已成功执行，不重复研究",
+        "idempotency_key": "TASK|market_environment|2026-12-03|a01e1115171b83378fc5",
+        "parent_run_id": "pipeline-20261205T071831644492-8d9200b4",
+        "result": {
+          "generated_at": "2026-12-05T07:16:13.091506+00:00"
+        }
+      },
+      {
+        "run_id": "task-20261205T071831688989-4bed6286",
+        "task_name": "data_readiness",
+        "trigger_reason": "manual",
+        "data_cutoff": "2026-12-03",
+        "started_at": "2026-12-05 07:18:31.697658",
+        "finished_at": "2026-12-05 07:18:31.717601",
+        "status": "success",
+        "processed_count": 0,
+        "changed_count": 0,
+        "error_detail": null,
+        "idempotency_key": "TASK|data_readiness|2026-12-03|research-pipeline-v1",
+        "parent_run_id": "pipeline-20261205T071831644492-8d9200b4",
+        "result": {
+          "status": "ready",
+          "data_cutoff": "2026-12-03"
+        }
+      },
+      {
+        "run_id": "pipeline-20261205T071831644492-8d9200b4",
+        "task_name": "pipeline",
+        "trigger_reason": "manual",
+        "data_cutoff": "2026-12-03",
+        "started_at": "2026-12-05 07:18:31.653807",
+        "finished_at": "2026-12-05 07:18:32.103802",
+        "status": "partial",
+        "processed_count": 5432,
+        "changed_count": 343,
+        "error_detail": "相同输入已成功执行，不重复研究 | 相同输入已成功执行，不重复研究 | 相同输入已成功执行，不重复研究 | 相同输入已成功执行，不重复研究 | RuntimeError: latest.json 生成于 2026-12-01，早于本次数据截止日 2026-12-03；拒绝把旧快照包装成本次最新成果",
+        "idempotency_key": "run-20261205T071831644527-b5c42940",
+        "parent_run_id": null,
+        "result": {}
+      },
+      {
+        "run_id": "task-20261205T071815250608-c8452ef5",
+        "task_name": "ai_research_pack",
+        "trigger_reason": "manual",
+        "data_cutoff": "2026-12-03",
+        "started_at": "2026-12-05 07:18:15.260964",
+        "finished_at": "2026-12-05 07:18:15.281250",
+        "status": "failed",
+        "processed_count": 0,
+        "changed_count": 0,
+        "error_detail": "RuntimeError: latest.json 生成于 2026-12-01，早于本次数据截止日 2026-12-03；拒绝把旧快照包装成本次最新成果",
+        "idempotency_key": "TASK|ai_research_pack|2026-12-03|a01e1115171b83378fc5",
+        "parent_run_id": "pipeline-20261205T071613000690-2ae0b330",
+        "result": {}
+      }
+    ]
+  },
+  "mirror_generated_at": "2026-12-05T12:29:32+00:00",
+  "mirror_is_live_connection": false,
+  "status_note": "本文件是导出时刻的运行状态快照，不是与本地数据库的实时连接"
+}
