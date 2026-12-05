@@ -484,7 +484,7 @@ def _chatgpt_export_task(db_path: Path, cutoff: str) -> dict[str, Any]:
 
     This deliberately does not depend on ai_research_pack: that task can fail
     because site/data/latest.json is an older static scanner snapshot, while
-    the DuckDB research tables are already current. Gate on scan/tracking only.
+    the DuckDB research tables are already current. Gate on the scan task only.
     """
     summary = ce.build()
     source_date = str(summary.get("source_trade_date") or "")
@@ -646,9 +646,8 @@ def run(db_path: Path | str | None = None, *, trigger_reason: str = "manual",
         "chatgpt_export",
         lambda: _chatgpt_export_task(path, cutoff),
         cutoff=cutoff, fingerprint=fingerprint,
-        gate=scan_out["status"] in ("success", "skipped")
-        and track_out["status"] in ("success", "skipped"),
-        gate_reason="上游扫描或跟踪未完成，禁止生成可能过期的公开镜像",
+        gate=scan_out["status"] in ("success", "skipped"),
+        gate_reason="上游机会扫描未完成，禁止生成可能过期的公开镜像",
     )
     result["tasks"]["chatgpt_export"] = export_out
 
