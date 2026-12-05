@@ -168,7 +168,7 @@ def build() -> dict[str, Any]:
         strategy = str(row.get("strategy") or "unknown")
         by_strategy.setdefault(strategy, []).append(row)
         labels[strategy] = str(row.get("strategy_label") or strategy)
-    chunk_size = 60
+    chunk_size = 25
     for strategy, rows in sorted(by_strategy.items()):
         chunks = [rows[i:i + chunk_size] for i in range(0, len(rows), chunk_size)] or [[]]
         for index, chunk in enumerate(chunks, start=1):
@@ -228,21 +228,56 @@ def build() -> dict[str, Any]:
         "description": "个股研究对象、证据等级、报告与快照",
     }
 
+    def _chunked_tracking(prefix: str, response: dict[str, Any], label: str,
+                          size: int = 200) -> list[str]:
+        rows = response.get("items") or []
+        chunks = [rows[i:i + size] for i in range(0, len(rows), size)] or [[]]
+        paths: list[str] = []
+        for index, chunk in enumerate(chunks, start=1):
+            name = f"{prefix}_{index:02d}.json"
+            payload = {
+                "schema_version": SCHEMA_VERSION,
+                "generated_at": generated_at,
+                "source_trade_date": source_trade_date,
+                "data_nature": "static_readonly_mirror",
+                "status": response.get("status"),
+                "count": len(chunk),
+                "total": len(rows),
+                "part": index,
+                "part_count": len(chunks),
+                "items": chunk,
+            }
+            written.append(_write(name, payload))
+            key = f"{prefix}_{index:02d}"
+            files[key] = {
+                "relative_path": name, "status": "ok", "count": len(chunk),
+                "description": f"{label}（共 {len(rows)} 条，第 {index}/{len(chunks)} 块）",
+            }
+            paths.append(name)
+        return paths
+
+    tracking_paths = _chunked_tracking("tracking_list", tracking, "机会跟踪与历史快照")
+    priority_paths = _chunked_tracking("priority_list", priority, "研究优先级队列", size=20)
     tracking_payload = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": generated_at,
         "source_trade_date": source_trade_date,
         "data_nature": "static_readonly_mirror",
         "overview": tracking_overview,
-        "list": tracking,
         "priority_overview": priority_overview,
-        "priority_list": priority,
-        "history_note": "list/priority_list 的快照与变化字段即 Dashboard1 当前历史表现口径",
+        "tracking_files": tracking_paths,
+        "priority_files": priority_paths,
+        "counts": {
+            "tracking_items": len(tracking.get("items") or []),
+            "priority_items": len(priority.get("items") or []),
+        },
+        "history_note": "tracking_list/priority_list 分块中的快照与变化字段即 Dashboard1 当前历史表现口径",
     }
     written.append(_write("tracking.json", tracking_payload))
     files["tracking"] = {
-        "relative_path": "tracking.json", "status": "ok", "count": len(tracking.get("items") or []),
-        "description": "机会跟踪、研究优先级与历史快照",
+        "relative_path": "tracking.json", "status": "ok",
+        "count": len(tracking.get("items") or []),
+        "description": "机会跟踪总览与分块索引",
     }
 
     static_reports = {

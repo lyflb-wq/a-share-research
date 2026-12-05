@@ -1,0 +1,3928 @@
+{
+  "schema_version": "chatgpt-export-v1",
+  "generated_at": "2026-12-05T12:33:19+00:00",
+  "source_trade_date": "2026-12-04",
+  "data_nature": "static_readonly_mirror",
+  "status": "ok",
+  "count": 20,
+  "total": 71,
+  "part": 2,
+  "part_count": 4,
+  "items": [
+    {
+      "record_id": "prio-67d2961db99211b9",
+      "opportunity_id": "opp-f8264bc3-7798-59f9-a094-d9ce99455c34",
+      "code": "sh.605376",
+      "plain_code": "605376",
+      "stock_name": "博迁新材",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.65（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.73（原策略门槛 1.50）",
+        "最新快照5日均成交额 14.73亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 14.73亿元，20日均值 8.91亿元，比值 1.65",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 7.52，60日均值 4.34，比值 1.73",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 11.86%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-30"
+          },
+          {
+            "text": "经营现金流/净利 0.92",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-30"
+          },
+          {
+            "text": "资产负债率 37.56%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-30"
+          },
+          {
+            "text": "归母净利同比 49.86%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-30"
+          },
+          {
+            "text": "营业总收入同比 79.84%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-30"
+          },
+          {
+            "text": "PE-TTM 最新有效值 72.8634 倍，日期 2026-12-03；20日变化 3.56%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sh.605376'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 74.05%，换手率处于历史 96.29% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sh.605376'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 6.58%，20日日波动标准差较前20日变化 31.56%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sh.605376'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 3.56%，全市场等权 -4.81%，相对强弱 8.37 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sh.605376'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sh.605376'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sh.605376'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 14.73亿元，20日均值 8.91亿元，比值 1.65",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 7.52，60日均值 4.34，比值 1.73",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 11.86%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-30"
+          },
+          {
+            "text": "经营现金流/净利 0.92",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-30"
+          },
+          {
+            "text": "资产负债率 37.56%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-30"
+          },
+          {
+            "text": "归母净利同比 49.86%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-30"
+          },
+          {
+            "text": "营业总收入同比 79.84%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-30"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.65（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.73（原策略门槛 1.50）",
+          "最新快照5日均成交额 14.73亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-7dda8cc67802dc2b",
+      "opportunity_id": "opp-50d1e6ef-e94d-5a3a-832c-4d58a38f039c",
+      "code": "sz.000066",
+      "plain_code": "000066",
+      "stock_name": "中国长城",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.59（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.58（原策略门槛 1.50）",
+        "最新快照5日均成交额 17.15亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 17.15亿元，20日均值 10.79亿元，比值 1.59",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 4.36，60日均值 2.76，比值 1.58",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 2.16%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-29"
+          },
+          {
+            "text": "经营现金流/净利 -5.55",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-29"
+          },
+          {
+            "text": "资产负债率 65.31%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-29"
+          },
+          {
+            "text": "归母净利同比 1410.39%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-29"
+          },
+          {
+            "text": "营业总收入同比 31.71%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-29"
+          },
+          {
+            "text": "PE-TTM 最新有效值 243.1446 倍，日期 2026-12-03；20日变化 9.43%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.000066'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 52.5%，换手率处于历史 71.15% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.000066'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 4.97%，20日日波动标准差较前20日变化 29.06%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.000066'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 9.43%，全市场等权 -4.81%，相对强弱 14.24 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.000066'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.000066'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.000066'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 17.15亿元，20日均值 10.79亿元，比值 1.59",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 4.36，60日均值 2.76，比值 1.58",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 2.16%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-29"
+          },
+          {
+            "text": "经营现金流/净利 -5.55",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-29"
+          },
+          {
+            "text": "资产负债率 65.31%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-29"
+          },
+          {
+            "text": "归母净利同比 1410.39%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-29"
+          },
+          {
+            "text": "营业总收入同比 31.71%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-29"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.59（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.58（原策略门槛 1.50）",
+          "最新快照5日均成交额 17.15亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-367b40706b5244f9",
+      "opportunity_id": "opp-695a61e0-8be7-58e4-8178-0448ec846e9e",
+      "code": "sz.000636",
+      "plain_code": "000636",
+      "stock_name": "风华高科",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.78（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.58（原策略门槛 1.50）",
+        "最新快照5日均成交额 47.42亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 47.42亿元，20日均值 26.67亿元，比值 1.78",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 12.51，60日均值 7.91，比值 1.58",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 4.99%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-24"
+          },
+          {
+            "text": "经营现金流/净利 0.97",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-24"
+          },
+          {
+            "text": "资产负债率 25.72%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-24"
+          },
+          {
+            "text": "归母净利同比 180.9%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "营业总收入同比 41.15%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "PE-TTM 最新有效值 57.0769 倍，日期 2026-12-03；20日变化 4.62%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.000636'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 36.1%，换手率处于历史 88.46% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.000636'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 6.06%，20日日波动标准差较前20日变化 25.06%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.000636'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 4.62%，全市场等权 -4.81%，相对强弱 9.43 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.000636'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.000636'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.000636'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 47.42亿元，20日均值 26.67亿元，比值 1.78",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 12.51，60日均值 7.91，比值 1.58",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 4.99%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-24"
+          },
+          {
+            "text": "经营现金流/净利 0.97",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-24"
+          },
+          {
+            "text": "资产负债率 25.72%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-24"
+          },
+          {
+            "text": "归母净利同比 180.9%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "营业总收入同比 41.15%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-24"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.78（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.58（原策略门槛 1.50）",
+          "最新快照5日均成交额 47.42亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-cc782227f399d589",
+      "opportunity_id": "opp-a92a19cb-f6f7-517d-b730-8079f9e8a0e1",
+      "code": "sz.000733",
+      "plain_code": "000733",
+      "stock_name": "振华科技",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 2.14（原策略门槛 1.50）",
+        "最新快照5/60日换手比 2.27（原策略门槛 1.50）",
+        "最新快照5日均成交额 7.27亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 7.27亿元，20日均值 3.40亿元，比值 2.14",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 3.69，60日均值 1.62，比值 2.27",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 2.65%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-24"
+          },
+          {
+            "text": "经营现金流/净利 1.33",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-24"
+          },
+          {
+            "text": "资产负债率 15.08%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-24"
+          },
+          {
+            "text": "归母净利同比 -32.02%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "营业总收入同比 -10.74%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "PE-TTM 最新有效值 24.5452 倍，日期 2026-12-03；20日变化 2.61%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.000733'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 95.93%，换手率处于历史 76.37% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.000733'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 3.86%，20日日波动标准差较前20日变化 52.43%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.000733'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 2.61%，全市场等权 -4.81%，相对强弱 7.42 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.000733'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.000733'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.000733'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 7.27亿元，20日均值 3.40亿元，比值 2.14",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 3.69，60日均值 1.62，比值 2.27",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 2.65%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-24"
+          },
+          {
+            "text": "经营现金流/净利 1.33",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-24"
+          },
+          {
+            "text": "资产负债率 15.08%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-24"
+          },
+          {
+            "text": "归母净利同比 -32.02%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "营业总收入同比 -10.74%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-24"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 2.14（原策略门槛 1.50）",
+          "最新快照5/60日换手比 2.27（原策略门槛 1.50）",
+          "最新快照5日均成交额 7.27亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-1b461733783a4c6b",
+      "opportunity_id": "opp-cce6b112-4dbf-5396-9010-acbbdb4961d4",
+      "code": "sz.000815",
+      "plain_code": "000815",
+      "stock_name": "美利云",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.54（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.99（原策略门槛 1.50）",
+        "最新快照5日均成交额 15.28亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 15.28亿元，20日均值 9.93亿元，比值 1.54",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 14.15，60日均值 7.13，比值 1.99",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 3.61%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-26"
+          },
+          {
+            "text": "经营现金流/净利 -0.84",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-26"
+          },
+          {
+            "text": "资产负债率 35.59%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-26"
+          },
+          {
+            "text": "归母净利同比 60.57%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "营业总收入同比 -4.33%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "PE-TTM 最新有效值 121.7673 倍，日期 2026-12-03；20日变化 8.24%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.000815'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 0.9%，换手率处于历史 77.34% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.000815'}"
+          },
+          {
+            "text": "价格节奏：近5日与20日平均节奏接近；ATR14 占价格 6.79%，20日日波动标准差较前20日变化 0.18%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.000815'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 8.48%，全市场等权 -4.81%，相对强弱 13.29 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.000815'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.000815'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.000815'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 15.28亿元，20日均值 9.93亿元，比值 1.54",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 14.15，60日均值 7.13，比值 1.99",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 3.61%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-26"
+          },
+          {
+            "text": "经营现金流/净利 -0.84",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-26"
+          },
+          {
+            "text": "资产负债率 35.59%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-26"
+          },
+          {
+            "text": "归母净利同比 60.57%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "营业总收入同比 -4.33%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-26"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.54（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.99（原策略门槛 1.50）",
+          "最新快照5日均成交额 15.28亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-11332a6ca426abbb",
+      "opportunity_id": "opp-bbc676b2-5d7c-53b3-85c0-dd7a3721aa3a",
+      "code": "sz.000859",
+      "plain_code": "000859",
+      "stock_name": "国风新材",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.89（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.99（原策略门槛 1.50）",
+        "最新快照5日均成交额 6.43亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 6.43亿元，20日均值 3.41亿元，比值 1.89",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 8.76，60日均值 4.40，比值 1.99",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE -0.21%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-28"
+          },
+          {
+            "text": "资产负债率 41.34%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-28"
+          },
+          {
+            "text": "营业总收入同比 14.3%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-28"
+          },
+          {
+            "text": "PE-TTM 最新有效值 94.7345 倍，日期 2024-04-24；20日变化 0.0%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.000859'}"
+          },
+          {
+            "text": "PB-MRQ 最新有效值 2.7706 倍，当日历史分位 71.57%（样本 728 个）。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pb_mrq', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.000859'}"
+          },
+          {
+            "text": "行情最新交易日 2026-12-03，估值最新交易日 2026-12-03；分析日 2026-12-03 前行情 728 条、估值 728 条。",
+            "source": "019支持证据",
+            "trace": "{'data': 'daily_bars / valuation_daily 行数与最大交易日', 'date': '2026-12-03', 'method': '按 code 与 trade_date<=分析日计数', 'source': 'formal DuckDB', 'subject': 'sz.000859'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 61.45%，换手率处于历史 76.88% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.000859'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 6.5%，20日日波动标准差较前20日变化 43.36%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.000859'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 5.01%，全市场等权 -4.81%，相对强弱 9.82 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.000859'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.000859'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.000859'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 6.43亿元，20日均值 3.41亿元，比值 1.89",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 8.76，60日均值 4.40，比值 1.99",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE -0.21%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-28"
+          },
+          {
+            "text": "资产负债率 41.34%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-28"
+          },
+          {
+            "text": "营业总收入同比 14.3%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-28"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.89（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.99（原策略门槛 1.50）",
+          "最新快照5日均成交额 6.43亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-4d11444ddaacf097",
+      "opportunity_id": "opp-ea242dfa-c64a-5dc1-9592-3140b9802a71",
+      "code": "sz.000993",
+      "plain_code": "000993",
+      "stock_name": "闽东电力",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.77（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.55（原策略门槛 1.50）",
+        "最新快照5日均成交额 11.53亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 11.53亿元，20日均值 6.50亿元，比值 1.77",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 21.15，60日均值 13.63，比值 1.55",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 4.06%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-27"
+          },
+          {
+            "text": "经营现金流/净利 1.66",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-27"
+          },
+          {
+            "text": "资产负债率 26.42%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-27"
+          },
+          {
+            "text": "归母净利同比 -30.23%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-27"
+          },
+          {
+            "text": "营业总收入同比 -14.95%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-27"
+          },
+          {
+            "text": "PE-TTM 最新有效值 419.051 倍，日期 2026-12-03；20日变化 -2.13%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.000993'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 48.91%，换手率处于历史 96.43% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.000993'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 6.36%，20日日波动标准差较前20日变化 -23.68%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.000993'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 -2.13%，全市场等权 -4.81%，相对强弱 2.68 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.000993'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.000993'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.000993'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 11.53亿元，20日均值 6.50亿元，比值 1.77",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 21.15，60日均值 13.63，比值 1.55",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 4.06%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-27"
+          },
+          {
+            "text": "经营现金流/净利 1.66",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-27"
+          },
+          {
+            "text": "资产负债率 26.42%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-27"
+          },
+          {
+            "text": "归母净利同比 -30.23%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-27"
+          },
+          {
+            "text": "营业总收入同比 -14.95%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-27"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.77（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.55（原策略门槛 1.50）",
+          "最新快照5日均成交额 11.53亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-270dc1525c3eb04b",
+      "opportunity_id": "opp-e024aae5-9f82-53eb-a3b0-f17d33202ea4",
+      "code": "sz.002049",
+      "plain_code": "002049",
+      "stock_name": "紫光国微",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.55（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.58（原策略门槛 1.50）",
+        "最新快照5日均成交额 9.10亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 9.10亿元，20日均值 5.86亿元，比值 1.55",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 2.13，60日均值 1.35，比值 1.58",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 7.15%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-27"
+          },
+          {
+            "text": "经营现金流/净利 0.66",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-27"
+          },
+          {
+            "text": "资产负债率 25.41%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-27"
+          },
+          {
+            "text": "归母净利同比 -17.23%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-27"
+          },
+          {
+            "text": "营业总收入同比 -0.95%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-27"
+          },
+          {
+            "text": "PE-TTM 最新有效值 37.3286 倍，日期 2026-12-03；20日变化 5.18%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002049'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 89.73%，换手率处于历史 61.7% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002049'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 3.78%，20日日波动标准差较前20日变化 -9.89%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002049'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 5.18%，全市场等权 -4.81%，相对强弱 9.99 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002049'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002049'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002049'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 9.10亿元，20日均值 5.86亿元，比值 1.55",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 2.13，60日均值 1.35，比值 1.58",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 7.15%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-27"
+          },
+          {
+            "text": "经营现金流/净利 0.66",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-27"
+          },
+          {
+            "text": "资产负债率 25.41%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-27"
+          },
+          {
+            "text": "归母净利同比 -17.23%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-27"
+          },
+          {
+            "text": "营业总收入同比 -0.95%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-27"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.55（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.58（原策略门槛 1.50）",
+          "最新快照5日均成交额 9.10亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-ebe8a16cf2f3a7ff",
+      "opportunity_id": "opp-af5afc18-1001-585c-ba4a-aafa56f2c5e0",
+      "code": "sz.002065",
+      "plain_code": "002065",
+      "stock_name": "东华软件",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 2.12（原策略门槛 1.50）",
+        "最新快照5/60日换手比 2.72（原策略门槛 1.50）",
+        "最新快照5日均成交额 5.39亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 5.39亿元，20日均值 2.54亿元，比值 2.12",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 2.86，60日均值 1.05，比值 2.72",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 1.84%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-26"
+          },
+          {
+            "text": "经营现金流/净利 3.8",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-26"
+          },
+          {
+            "text": "资产负债率 49.24%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-26"
+          },
+          {
+            "text": "归母净利同比 -35.07%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "营业总收入同比 1.4%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "PE-TTM 最新有效值 66.7539 倍，日期 2026-12-03；20日变化 14.95%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002065'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 141.03%，换手率处于历史 75.69% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002065'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 4.36%，20日日波动标准差较前20日变化 73.49%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002065'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 14.95%，全市场等权 -4.81%，相对强弱 19.76 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002065'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002065'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002065'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 5.39亿元，20日均值 2.54亿元，比值 2.12",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 2.86，60日均值 1.05，比值 2.72",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 1.84%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-26"
+          },
+          {
+            "text": "经营现金流/净利 3.8",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-26"
+          },
+          {
+            "text": "资产负债率 49.24%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-26"
+          },
+          {
+            "text": "归母净利同比 -35.07%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "营业总收入同比 1.4%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-26"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 2.12（原策略门槛 1.50）",
+          "最新快照5/60日换手比 2.72（原策略门槛 1.50）",
+          "最新快照5日均成交额 5.39亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-a633353c1255be39",
+      "opportunity_id": "opp-7397ffde-54d2-550d-8e45-eca44bc3a52b",
+      "code": "sz.002081",
+      "plain_code": "002081",
+      "stock_name": "金螳螂",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.69（原策略门槛 1.50）",
+        "最新快照5/60日换手比 2.14（原策略门槛 1.50）",
+        "最新快照5日均成交额 22.03亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 22.03亿元，20日均值 13.04亿元，比值 1.69",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 16.44，60日均值 7.68，比值 2.14",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 2.4%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-28"
+          },
+          {
+            "text": "经营现金流/净利 -1.73",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-28"
+          },
+          {
+            "text": "资产负债率 55.74%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-28"
+          },
+          {
+            "text": "归母净利同比 -13.87%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-28"
+          },
+          {
+            "text": "营业总收入同比 -12.77%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-28"
+          },
+          {
+            "text": "PE-TTM 最新有效值 33.2299 倍，日期 2026-12-03；20日变化 3.38%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002081'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 39.03%，换手率处于历史 95.33% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002081'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 7.87%，20日日波动标准差较前20日变化 41.16%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002081'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 3.38%，全市场等权 -4.81%，相对强弱 8.19 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002081'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002081'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002081'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 22.03亿元，20日均值 13.04亿元，比值 1.69",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 16.44，60日均值 7.68，比值 2.14",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 2.4%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-28"
+          },
+          {
+            "text": "经营现金流/净利 -1.73",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-28"
+          },
+          {
+            "text": "资产负债率 55.74%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-28"
+          },
+          {
+            "text": "归母净利同比 -13.87%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-28"
+          },
+          {
+            "text": "营业总收入同比 -12.77%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-28"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.69（原策略门槛 1.50）",
+          "最新快照5/60日换手比 2.14（原策略门槛 1.50）",
+          "最新快照5日均成交额 22.03亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-43933fc81b2cbecd",
+      "opportunity_id": "opp-d128be74-741e-529d-bd76-e074fbf895c2",
+      "code": "sz.002179",
+      "plain_code": "002179",
+      "stock_name": "中航光电",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.54（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.62（原策略门槛 1.50）",
+        "最新快照5日均成交额 11.27亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 11.27亿元，20日均值 7.31亿元，比值 1.54",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 1.51，60日均值 0.93，比值 1.62",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 7.71%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-29"
+          },
+          {
+            "text": "经营现金流/净利 -0.57",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-29"
+          },
+          {
+            "text": "资产负债率 38.01%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-29"
+          },
+          {
+            "text": "归母净利同比 11.42%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-29"
+          },
+          {
+            "text": "营业总收入同比 14.42%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-29"
+          },
+          {
+            "text": "PE-TTM 最新有效值 31.9332 倍，日期 2026-12-03；20日变化 3.13%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002179'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 31.18%，换手率处于历史 74.73% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002179'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 3.23%，20日日波动标准差较前20日变化 23.88%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002179'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 3.13%，全市场等权 -4.81%，相对强弱 7.94 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002179'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002179'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002179'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 11.27亿元，20日均值 7.31亿元，比值 1.54",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 1.51，60日均值 0.93，比值 1.62",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 7.71%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-29"
+          },
+          {
+            "text": "经营现金流/净利 -0.57",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-29"
+          },
+          {
+            "text": "资产负债率 38.01%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-29"
+          },
+          {
+            "text": "归母净利同比 11.42%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-29"
+          },
+          {
+            "text": "营业总收入同比 14.42%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-29"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.54（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.62（原策略门槛 1.50）",
+          "最新快照5日均成交额 11.27亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-4fa085dcbb96dfcf",
+      "opportunity_id": "opp-e93208a4-d5fc-55ee-8f3b-36dfd3afdd97",
+      "code": "sz.002236",
+      "plain_code": "002236",
+      "stock_name": "大华股份",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.72（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.96（原策略门槛 1.50）",
+        "最新快照5日均成交额 6.45亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 6.45亿元，20日均值 3.76亿元，比值 1.72",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 1.86，60日均值 0.95，比值 1.96",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 7.51%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-24"
+          },
+          {
+            "text": "经营现金流/净利 -0.75",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-24"
+          },
+          {
+            "text": "资产负债率 30.9%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-24"
+          },
+          {
+            "text": "归母净利同比 -17.88%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "营业总收入同比 9.58%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "PE-TTM 最新有效值 15.0302 倍，日期 2026-12-03；20日变化 0.61%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002236'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 51.77%，换手率处于历史 50.69% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002236'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 2.8%，20日日波动标准差较前20日变化 35.76%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002236'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 0.61%，全市场等权 -4.81%，相对强弱 5.42 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002236'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002236'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002236'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 6.45亿元，20日均值 3.76亿元，比值 1.72",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 1.86，60日均值 0.95，比值 1.96",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 7.51%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-24"
+          },
+          {
+            "text": "经营现金流/净利 -0.75",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-24"
+          },
+          {
+            "text": "资产负债率 30.9%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-24"
+          },
+          {
+            "text": "归母净利同比 -17.88%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "营业总收入同比 9.58%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-24"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.72（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.96（原策略门槛 1.50）",
+          "最新快照5日均成交额 6.45亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-a5f48843bee23cf9",
+      "opportunity_id": "opp-22dae537-7a5b-5924-a7ee-55cc87f1ac25",
+      "code": "sz.002265",
+      "plain_code": "002265",
+      "stock_name": "建设工业",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.58（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.60（原策略门槛 1.50）",
+        "最新快照5日均成交额 7.81亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 7.81亿元，20日均值 4.93亿元，比值 1.58",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 3.47，60日均值 2.17，比值 1.60",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 3.22%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-24"
+          },
+          {
+            "text": "经营现金流/净利 -1.49",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-24"
+          },
+          {
+            "text": "资产负债率 54.13%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-24"
+          },
+          {
+            "text": "归母净利同比 321.78%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "营业总收入同比 35.7%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "PE-TTM 最新有效值 75.0724 倍，日期 2026-12-03；20日变化 13.59%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002265'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 193.55%，换手率处于历史 79.12% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002265'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 6.1%，20日日波动标准差较前20日变化 48.47%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002265'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 13.59%，全市场等权 -4.81%，相对强弱 18.4 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002265'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002265'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002265'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 7.81亿元，20日均值 4.93亿元，比值 1.58",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 3.47，60日均值 2.17，比值 1.60",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 3.22%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-24"
+          },
+          {
+            "text": "经营现金流/净利 -1.49",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-24"
+          },
+          {
+            "text": "资产负债率 54.13%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-24"
+          },
+          {
+            "text": "归母净利同比 321.78%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-24"
+          },
+          {
+            "text": "营业总收入同比 35.7%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-24"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.58（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.60（原策略门槛 1.50）",
+          "最新快照5日均成交额 7.81亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-508e850f60f7ae0b",
+      "opportunity_id": "opp-4977e2d7-ae86-5167-829b-93f1c5714783",
+      "code": "sz.002272",
+      "plain_code": "002272",
+      "stock_name": "川润股份",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.55（原策略门槛 1.50）",
+        "最新快照5/60日换手比 2.11（原策略门槛 1.50）",
+        "最新快照5日均成交额 6.54亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "PE 历史分位：有效样本不足",
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 6.54亿元，20日均值 4.23亿元，比值 1.55",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 13.00，60日均值 6.15，比值 2.11",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE -5.66%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-30"
+          },
+          {
+            "text": "资产负债率 60.61%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-30"
+          },
+          {
+            "text": "营业总收入同比 7.21%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-30"
+          },
+          {
+            "text": "PB-MRQ 最新有效值 4.3256 倍，当日历史分位 60.71%（样本 728 个）。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pb_mrq', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002272'}"
+          },
+          {
+            "text": "行情最新交易日 2026-12-03，估值最新交易日 2026-12-03；分析日 2026-12-03 前行情 728 条、估值 728 条。",
+            "source": "019支持证据",
+            "trace": "{'data': 'daily_bars / valuation_daily 行数与最大交易日', 'date': '2026-12-03', 'method': '按 code 与 trade_date<=分析日计数', 'source': 'formal DuckDB', 'subject': 'sz.002272'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 51.6%，换手率处于历史 59.75% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002272'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 7.54%，20日日波动标准差较前20日变化 102.55%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002272'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 7.09%，全市场等权 -4.81%，相对强弱 11.9 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002272'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002272'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002272'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 6.54亿元，20日均值 4.23亿元，比值 1.55",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 13.00，60日均值 6.15，比值 2.11",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE -5.66%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-30"
+          },
+          {
+            "text": "资产负债率 60.61%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-30"
+          },
+          {
+            "text": "营业总收入同比 7.21%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-30"
+          }
+        ],
+        "gaps": [
+          "PE 历史分位：有效样本不足",
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.55（原策略门槛 1.50）",
+          "最新快照5/60日换手比 2.11（原策略门槛 1.50）",
+          "最新快照5日均成交额 6.54亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-ec644ffd23f7bd4f",
+      "opportunity_id": "opp-4e890b98-e022-584f-8780-020111cc5f42",
+      "code": "sz.002298",
+      "plain_code": "002298",
+      "stock_name": "中电鑫龙",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.81（原策略门槛 1.50）",
+        "最新快照5/60日换手比 2.09（原策略门槛 1.50）",
+        "最新快照5日均成交额 6.86亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "PE 历史分位：有效样本不足",
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 6.86亿元，20日均值 3.80亿元，比值 1.81",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 12.66，60日均值 6.06，比值 2.09",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 2.54%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-28"
+          },
+          {
+            "text": "经营现金流/净利 0.56",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-28"
+          },
+          {
+            "text": "资产负债率 51.63%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-28"
+          },
+          {
+            "text": "归母净利同比 74.44%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-28"
+          },
+          {
+            "text": "营业总收入同比 -18.01%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-28"
+          },
+          {
+            "text": "PB-MRQ 最新有效值 3.1212 倍，当日历史分位 63.6%（样本 728 个）。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pb_mrq', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002298'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 40.92%，换手率处于历史 72.94% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002298'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 7.24%，20日日波动标准差较前20日变化 109.71%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002298'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 0.51%，全市场等权 -4.81%，相对强弱 5.32 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002298'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002298'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002298'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 6.86亿元，20日均值 3.80亿元，比值 1.81",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 12.66，60日均值 6.06，比值 2.09",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 2.54%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-28"
+          },
+          {
+            "text": "经营现金流/净利 0.56",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-28"
+          },
+          {
+            "text": "资产负债率 51.63%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-28"
+          },
+          {
+            "text": "归母净利同比 74.44%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-28"
+          },
+          {
+            "text": "营业总收入同比 -18.01%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-28"
+          }
+        ],
+        "gaps": [
+          "PE 历史分位：有效样本不足",
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.81（原策略门槛 1.50）",
+          "最新快照5/60日换手比 2.09（原策略门槛 1.50）",
+          "最新快照5日均成交额 6.86亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-e4188c2301185d17",
+      "opportunity_id": "opp-826435f9-cb40-50e5-b1e6-b3e8e8c25097",
+      "code": "sz.002414",
+      "plain_code": "002414",
+      "stock_name": "高德红外",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.53（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.88（原策略门槛 1.50）",
+        "最新快照5日均成交额 9.17亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 9.17亿元，20日均值 5.98亿元，比值 1.53",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 2.50，60日均值 1.33，比值 1.88",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 21.8%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-30"
+          },
+          {
+            "text": "经营现金流/净利 0.08",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-30"
+          },
+          {
+            "text": "资产负债率 29.15%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-30"
+          },
+          {
+            "text": "归母净利同比 217.07%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-30"
+          },
+          {
+            "text": "营业总收入同比 91.52%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-30"
+          },
+          {
+            "text": "PE-TTM 最新有效值 24.4928 倍，日期 2026-12-03；20日变化 7.19%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002414'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 83.81%，换手率处于历史 85.3% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002414'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 3.99%，20日日波动标准差较前20日变化 41.34%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002414'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 7.19%，全市场等权 -4.81%，相对强弱 12.0 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002414'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002414'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002414'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 9.17亿元，20日均值 5.98亿元，比值 1.53",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 2.50，60日均值 1.33，比值 1.88",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 21.8%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-30"
+          },
+          {
+            "text": "经营现金流/净利 0.08",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-30"
+          },
+          {
+            "text": "资产负债率 29.15%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-30"
+          },
+          {
+            "text": "归母净利同比 217.07%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-30"
+          },
+          {
+            "text": "营业总收入同比 91.52%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-30"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.53（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.88（原策略门槛 1.50）",
+          "最新快照5日均成交额 9.17亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-bcb43f9a48c10510",
+      "opportunity_id": "opp-077c2b7f-ba15-5370-8a27-e88955f260bb",
+      "code": "sz.002429",
+      "plain_code": "002429",
+      "stock_name": "兆驰股份",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.53（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.68（原策略门槛 1.50）",
+        "最新快照5日均成交额 5.75亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 5.75亿元，20日均值 3.75亿元，比值 1.53",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 1.96，60日均值 1.17，比值 1.68",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 4.56%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-26"
+          },
+          {
+            "text": "经营现金流/净利 -0.83",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-26"
+          },
+          {
+            "text": "资产负债率 40.35%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-26"
+          },
+          {
+            "text": "归母净利同比 -23.6%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "营业总收入同比 6.24%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "PE-TTM 最新有效值 28.8874 倍，日期 2026-12-03；20日变化 3.03%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002429'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 76.33%，换手率处于历史 73.49% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002429'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 4.8%，20日日波动标准差较前20日变化 33.79%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002429'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 3.03%，全市场等权 -4.81%，相对强弱 7.84 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002429'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002429'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002429'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 5.75亿元，20日均值 3.75亿元，比值 1.53",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 1.96，60日均值 1.17，比值 1.68",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 4.56%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-26"
+          },
+          {
+            "text": "经营现金流/净利 -0.83",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-26"
+          },
+          {
+            "text": "资产负债率 40.35%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-26"
+          },
+          {
+            "text": "归母净利同比 -23.6%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "营业总收入同比 6.24%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-26"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.53（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.68（原策略门槛 1.50）",
+          "最新快照5日均成交额 5.75亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-6bda7b21413830c2",
+      "opportunity_id": "opp-5480318b-9511-54a1-baff-9f02d336d168",
+      "code": "sz.002651",
+      "plain_code": "002651",
+      "stock_name": "利君股份",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 2.97（原策略门槛 1.50）",
+        "最新快照5/60日换手比 4.15（原策略门槛 1.50）",
+        "最新快照5日均成交额 8.65亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 8.65亿元，20日均值 2.91亿元，比值 2.97",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 16.49，60日均值 3.97，比值 4.15",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 0.41%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-30"
+          },
+          {
+            "text": "经营现金流/净利 3.24",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-30"
+          },
+          {
+            "text": "资产负债率 25.71%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-30"
+          },
+          {
+            "text": "归母净利同比 -87.33%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-30"
+          },
+          {
+            "text": "营业总收入同比 7.89%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-30"
+          },
+          {
+            "text": "PE-TTM 最新有效值 266.3631 倍，日期 2026-10-29；20日变化 0.0%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002651'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 131.26%，换手率处于历史 94.64% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002651'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏减弱；ATR14 占价格 8.25%，20日日波动标准差较前20日变化 129.99%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002651'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 6.11%，全市场等权 -4.81%，相对强弱 10.92 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002651'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002651'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002651'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 8.65亿元，20日均值 2.91亿元，比值 2.97",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 16.49，60日均值 3.97，比值 4.15",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 0.41%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-30"
+          },
+          {
+            "text": "经营现金流/净利 3.24",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-30"
+          },
+          {
+            "text": "资产负债率 25.71%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-30"
+          },
+          {
+            "text": "归母净利同比 -87.33%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-30"
+          },
+          {
+            "text": "营业总收入同比 7.89%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-30"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 2.97（原策略门槛 1.50）",
+          "最新快照5/60日换手比 4.15（原策略门槛 1.50）",
+          "最新快照5日均成交额 8.65亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-12182a9b4a07e0c0",
+      "opportunity_id": "opp-7fec70d0-cfdd-559c-a217-beb0709f982a",
+      "code": "sz.002670",
+      "plain_code": "002670",
+      "stock_name": "国盛证券",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 2.82（原策略门槛 1.50）",
+        "最新快照5/60日换手比 3.10（原策略门槛 1.50）",
+        "最新快照5日均成交额 7.52亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 7.52亿元，20日均值 2.66亿元，比值 2.82",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 4.49，60日均值 1.45，比值 3.10",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 2.16%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-28"
+          },
+          {
+            "text": "经营现金流/净利 17.16",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-28"
+          },
+          {
+            "text": "资产负债率 75.98%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-28"
+          },
+          {
+            "text": "归母净利同比 3.06%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-28"
+          },
+          {
+            "text": "营业总收入同比 -6.1%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-28"
+          },
+          {
+            "text": "PE-TTM 最新有效值 75.3697 倍，日期 2026-12-03；20日变化 7.37%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002670'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 267.51%，换手率处于历史 85.16% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002670'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 4.26%，20日日波动标准差较前20日变化 59.32%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002670'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 7.37%，全市场等权 -4.81%，相对强弱 12.18 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002670'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002670'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002670'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 7.52亿元，20日均值 2.66亿元，比值 2.82",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 4.49，60日均值 1.45，比值 3.10",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 2.16%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-28"
+          },
+          {
+            "text": "经营现金流/净利 17.16",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-28"
+          },
+          {
+            "text": "资产负债率 75.98%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-28"
+          },
+          {
+            "text": "归母净利同比 3.06%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-28"
+          },
+          {
+            "text": "营业总收入同比 -6.1%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-28"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 2.82（原策略门槛 1.50）",
+          "最新快照5/60日换手比 3.10（原策略门槛 1.50）",
+          "最新快照5日均成交额 7.52亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    },
+    {
+      "record_id": "prio-61b00d1a254d948b",
+      "opportunity_id": "opp-f2f52600-56f8-5cc2-89a0-2214b7f7aa40",
+      "code": "sz.002947",
+      "plain_code": "002947",
+      "stock_name": "恒铭达",
+      "strategy": "institutional_flow",
+      "strategy_label": "机构资金布局",
+      "queue": "watch",
+      "queue_label": "观察储备",
+      "source": "rule",
+      "manual_kept": false,
+      "as_of": "2026-12-04",
+      "reasons": [
+        "最新快照5/20日成交额比 1.68（原策略门槛 1.50）",
+        "最新快照5/60日换手比 1.84（原策略门槛 1.50）",
+        "最新快照5日均成交额 6.59亿元（原策略门槛 5.00亿元）",
+        "019信号仅为成交额/换手率代理，正式库无真实机构持仓；不得称为机构建仓",
+        "存在行业或经营观测，但传导逻辑尚未验证，仅列为观察储备"
+      ],
+      "upgrade_conditions": [
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据",
+        "价格上涨不得单独当作逻辑验证"
+      ],
+      "todo": [
+        "财务 FIN_REVENUE_YOY_CUM：无数据",
+        "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+        "后续成交额继续维持活跃",
+        "出现可核实的行业经营或企业财务证据"
+      ],
+      "report_conclusion": null,
+      "report_conclusion_label": null,
+      "lifecycle_status": "candidate",
+      "lifecycle_status_label": "候选机会",
+      "evidence": {
+        "facts": [
+          {
+            "text": "5日均成交额 6.59亿元，20日均值 3.92亿元，比值 1.68",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 6.83，60日均值 3.72，比值 1.84",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          },
+          {
+            "text": "累计ROE 10.31%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-26"
+          },
+          {
+            "text": "经营现金流/净利 1.81",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-26"
+          },
+          {
+            "text": "资产负债率 30.22%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-26"
+          },
+          {
+            "text": "归母净利同比 -14.2%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "营业总收入同比 11.88%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "PE-TTM 最新有效值 27.8386 倍，日期 2026-12-03；20日变化 6.35%。",
+            "source": "019支持证据",
+            "trace": "{'data': 'valuation_daily.pe_ttm', 'date': '2026-12-03', 'method': '当前有效值在截至分析日的全部有效值中的秩分位（含当前值，不剔除极端值）', 'source': 'formal DuckDB', 'subject': 'sz.002947'}"
+          }
+        ],
+        "inferences": [
+          {
+            "text": "成交额较20日均值 81.24%，换手率处于历史 85.99% 分位，说明交易活跃程度出现变化；不能据此认定为资金净流入或机构建仓。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.amount / turnover_rate', 'date': '2026-12-03', 'method': 'daily_bars.amount；20/40 交易日均值，缺失值不参与均值；daily_bars.turnover_rate；分位为截至分析日的秩分位', 'source': 'formal DuckDB', 'subject': 'sz.002947'}"
+          },
+          {
+            "text": "价格节奏：近5日较20日平均节奏加快；ATR14 占价格 6.85%，20日日波动标准差较前20日变化 53.61%。这是价格行为描述，不代表基本面改善。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars.close/high/low/pct_change', 'date': '2026-12-03', 'method': 'ATR14=近14日真实波幅均值；波动率为日涨跌幅样本标准差（百分点）', 'source': 'formal DuckDB', 'subject': 'sz.002947'}"
+          },
+          {
+            "text": "共同交易日 268 天，个股20日收益 6.35%，全市场等权 -4.81%，相对强弱 11.16 个百分点；当前市场状态 震荡偏强。",
+            "source": "019合理推断",
+            "trace": "{'data': 'daily_bars 个股与市场同日切片 + market_environment', 'date': '2026-12-03', 'method': '只使用个股有行情、且当日市场记录数≥4144 的共同交易日', 'source': 'formal DuckDB', 'subject': 'sz.002947'}"
+          }
+        ],
+        "hypotheses": [
+          {
+            "text": "高位放量后快速撤离风险无法通过当前日频数据准确识别。",
+            "source": "019待验证假设",
+            "trace": "risk-check"
+          },
+          {
+            "text": "若后续成交额持续高于20日均值、换手率维持较高分位且价格波动收敛，可能意味着筹码换手趋于充分；该假设需用真实资金流与股东数据验证，当前证据不足。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'daily_bars 成交/波动代理', 'date': '2026-12-03', 'method': '基于代理指标提出，未获资金流数据验证', 'source': 'formal DuckDB', 'subject': 'sz.002947'}"
+          },
+          {
+            "text": "若估值分位处于历史低位且价格趋势同步走弱，可能反映市场对盈利预期的下修；正式库没有盈利预期数据，暂不能验证。",
+            "source": "019待验证假设",
+            "trace": "{'data': 'valuation_daily + price trend', 'date': '2026-12-03', 'method': '估值与价格代理，缺少盈利预期字段', 'source': 'formal DuckDB', 'subject': 'sz.002947'}"
+          }
+        ],
+        "counter": [
+          {
+            "text": "成交额与换手率可能来自短期交易、量化或散户情绪，不能证明资金持续性。",
+            "source": "019反面证据",
+            "trace": "proxy-limit"
+          },
+          {
+            "text": "关键事实偏正面，但仅代表当前报告期与可得数据，不能证明未来改善持续。",
+            "source": "019反面证据",
+            "trace": "boundary-check"
+          },
+          {
+            "text": "行业景气或经营数据不可得，不能把行业因素当作已证实利好。",
+            "source": "019反面证据",
+            "trace": "industry-unavailable"
+          }
+        ],
+        "proxy": [
+          {
+            "text": "5日均成交额 6.59亿元，20日均值 3.92亿元，比值 1.68",
+            "source": "019关键事实",
+            "trace": "amount_avg5/amount_avg20@cutoff=2026-12-03"
+          },
+          {
+            "text": "5日均换手率 6.83，60日均值 3.72，比值 1.84",
+            "source": "019关键事实",
+            "trace": "turnover_avg5/turnover_avg60@cutoff=2026-12-03"
+          }
+        ],
+        "financial_facts": [
+          {
+            "text": "累计ROE 10.31%",
+            "source": "019关键事实",
+            "trace": "FIN_ROE_CUM@2026-10-26"
+          },
+          {
+            "text": "经营现金流/净利 1.81",
+            "source": "019关键事实",
+            "trace": "FIN_CFO_TO_NP_CUM@2026-10-26"
+          },
+          {
+            "text": "资产负债率 30.22%",
+            "source": "019关键事实",
+            "trace": "FIN_DEBT_RATIO@2026-10-26"
+          },
+          {
+            "text": "归母净利同比 -14.2%",
+            "source": "019关键事实",
+            "trace": "FIN_PARENT_NP_YOY_CUM@2026-10-26"
+          },
+          {
+            "text": "营业总收入同比 11.88%",
+            "source": "019关键事实",
+            "trace": "FIN_REVENUE_YOY_CUM@2026-10-26"
+          }
+        ],
+        "gaps": [
+          "财务 FIN_REVENUE_YOY_CUM：无数据",
+          "财务 FIN_PARENT_NP_YOY_CUM：无数据",
+          "财务 FIN_ROE_CUM：无数据",
+          "财务 FIN_CFO_TO_NP_CUM：无数据",
+          "财务 FIN_DEBT_RATIO：无数据",
+          "财务 FIN_GROSS_MARGIN_CUM：无数据",
+          "行业分类：样本外"
+        ],
+        "boundaries": [
+          "历史财务数据不代表有未来盈利预测；正式库无可靠一致预期。",
+          "行业指数表现不等于行业经营景气已经验证。",
+          "资金代理指标不等于真实机构持仓或机构建仓。",
+          "没有数据不等于数值为零；缺失项保持未知。",
+          "不满足严格历史回测资格，不影响当前时点的初步研究。"
+        ],
+        "changes": []
+      },
+      "signal_state": {
+        "valid": true,
+        "basis": [
+          "最新快照5/20日成交额比 1.68（原策略门槛 1.50）",
+          "最新快照5/60日换手比 1.84（原策略门槛 1.50）",
+          "最新快照5日均成交额 6.59亿元（原策略门槛 5.00亿元）"
+        ]
+      },
+      "queue_from": null,
+      "adjust_reason": null
+    }
+  ]
+}

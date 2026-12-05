@@ -1,6 +1,6 @@
 {
   "schema_version": "chatgpt-export-v1",
-  "generated_at": "2026-12-05T12:29:32+00:00",
+  "generated_at": "2026-12-05T12:33:19+00:00",
   "source_trade_date": "2026-12-04",
   "data_nature": "static_readonly_mirror",
   "summary": {
@@ -76,11 +76,19 @@
     "candidates_growth_01.json",
     "candidates_growth_02.json",
     "candidates_growth_03.json",
+    "candidates_growth_04.json",
+    "candidates_growth_05.json",
     "candidates_institutional_flow_01.json",
     "candidates_institutional_flow_02.json",
-    "candidates_turnaround.json",
+    "candidates_institutional_flow_03.json",
+    "candidates_turnaround_01.json",
+    "candidates_turnaround_02.json",
     "candidates_value_01.json",
     "candidates_value_02.json",
-    "candidates_value_03.json"
+    "candidates_value_03.json",
+    "candidates_value_04.json",
+    "candidates_value_05.json",
+    "candidates_value_06.json",
+    "candidates_value_07.json"
   ]
 }
