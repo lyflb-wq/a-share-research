@@ -1,11 +1,11 @@
 {
   "schema_version": "chatgpt-export-v1",
-  "generated_at": "2026-12-05T12:33:19+00:00",
+  "generated_at": "2026-12-05T12:43:21+00:00",
   "source_trade_date": "2026-12-04",
   "source_as_of": {
-    "market_environment": "2026-12-05T12:33:19.361530+00:00",
-    "opportunity_scan": "2026-12-04 15:23:33.614053",
-    "research_pipeline_last_run": "2026-12-05 07:18:32.103802"
+    "market_environment": "2026-12-05T12:43:21.300149+00:00",
+    "opportunity_scan": "2026-12-05 12:38:22.428438",
+    "research_pipeline_last_run": "2026-12-05 12:41:24.142431"
   },
   "data_nature": "static_readonly_mirror",
   "purpose": "公开只读研究镜像，供 ChatGPT 免费版通过公开 URL 读取；不是实时数据库连接",
@@ -21,108 +21,222 @@
       "relative_path": "candidates_growth_01.json",
       "status": "ok",
       "count": 25,
-      "description": "成长候选与研究依据（共 123 条，第 1/5 块）"
+      "description": "成长候选与研究依据（共 247 条，第 1/10 块）"
     },
     "candidates_growth_02": {
       "relative_path": "candidates_growth_02.json",
       "status": "ok",
       "count": 25,
-      "description": "成长候选与研究依据（共 123 条，第 2/5 块）"
+      "description": "成长候选与研究依据（共 247 条，第 2/10 块）"
     },
     "candidates_growth_03": {
       "relative_path": "candidates_growth_03.json",
       "status": "ok",
       "count": 25,
-      "description": "成长候选与研究依据（共 123 条，第 3/5 块）"
+      "description": "成长候选与研究依据（共 247 条，第 3/10 块）"
     },
     "candidates_growth_04": {
       "relative_path": "candidates_growth_04.json",
       "status": "ok",
       "count": 25,
-      "description": "成长候选与研究依据（共 123 条，第 4/5 块）"
+      "description": "成长候选与研究依据（共 247 条，第 4/10 块）"
     },
     "candidates_growth_05": {
       "relative_path": "candidates_growth_05.json",
       "status": "ok",
-      "count": 23,
-      "description": "成长候选与研究依据（共 123 条，第 5/5 块）"
+      "count": 25,
+      "description": "成长候选与研究依据（共 247 条，第 5/10 块）"
+    },
+    "candidates_growth_06": {
+      "relative_path": "candidates_growth_06.json",
+      "status": "ok",
+      "count": 25,
+      "description": "成长候选与研究依据（共 247 条，第 6/10 块）"
+    },
+    "candidates_growth_07": {
+      "relative_path": "candidates_growth_07.json",
+      "status": "ok",
+      "count": 25,
+      "description": "成长候选与研究依据（共 247 条，第 7/10 块）"
+    },
+    "candidates_growth_08": {
+      "relative_path": "candidates_growth_08.json",
+      "status": "ok",
+      "count": 25,
+      "description": "成长候选与研究依据（共 247 条，第 8/10 块）"
+    },
+    "candidates_growth_09": {
+      "relative_path": "candidates_growth_09.json",
+      "status": "ok",
+      "count": 25,
+      "description": "成长候选与研究依据（共 247 条，第 9/10 块）"
+    },
+    "candidates_growth_10": {
+      "relative_path": "candidates_growth_10.json",
+      "status": "ok",
+      "count": 22,
+      "description": "成长候选与研究依据（共 247 条，第 10/10 块）"
     },
     "candidates_institutional_flow_01": {
       "relative_path": "candidates_institutional_flow_01.json",
       "status": "ok",
       "count": 25,
-      "description": "机构资金布局候选与研究依据（共 70 条，第 1/3 块）"
+      "description": "机构资金布局候选与研究依据（共 141 条，第 1/6 块）"
     },
     "candidates_institutional_flow_02": {
       "relative_path": "candidates_institutional_flow_02.json",
       "status": "ok",
       "count": 25,
-      "description": "机构资金布局候选与研究依据（共 70 条，第 2/3 块）"
+      "description": "机构资金布局候选与研究依据（共 141 条，第 2/6 块）"
     },
     "candidates_institutional_flow_03": {
       "relative_path": "candidates_institutional_flow_03.json",
       "status": "ok",
-      "count": 20,
-      "description": "机构资金布局候选与研究依据（共 70 条，第 3/3 块）"
+      "count": 25,
+      "description": "机构资金布局候选与研究依据（共 141 条，第 3/6 块）"
+    },
+    "candidates_institutional_flow_04": {
+      "relative_path": "candidates_institutional_flow_04.json",
+      "status": "ok",
+      "count": 25,
+      "description": "机构资金布局候选与研究依据（共 141 条，第 4/6 块）"
+    },
+    "candidates_institutional_flow_05": {
+      "relative_path": "candidates_institutional_flow_05.json",
+      "status": "ok",
+      "count": 25,
+      "description": "机构资金布局候选与研究依据（共 141 条，第 5/6 块）"
+    },
+    "candidates_institutional_flow_06": {
+      "relative_path": "candidates_institutional_flow_06.json",
+      "status": "ok",
+      "count": 16,
+      "description": "机构资金布局候选与研究依据（共 141 条，第 6/6 块）"
     },
     "candidates_turnaround_01": {
       "relative_path": "candidates_turnaround_01.json",
       "status": "ok",
       "count": 25,
-      "description": "困境反转候选与研究依据（共 49 条，第 1/2 块）"
+      "description": "困境反转候选与研究依据（共 118 条，第 1/5 块）"
     },
     "candidates_turnaround_02": {
       "relative_path": "candidates_turnaround_02.json",
       "status": "ok",
-      "count": 24,
-      "description": "困境反转候选与研究依据（共 49 条，第 2/2 块）"
+      "count": 25,
+      "description": "困境反转候选与研究依据（共 118 条，第 2/5 块）"
+    },
+    "candidates_turnaround_03": {
+      "relative_path": "candidates_turnaround_03.json",
+      "status": "ok",
+      "count": 25,
+      "description": "困境反转候选与研究依据（共 118 条，第 3/5 块）"
+    },
+    "candidates_turnaround_04": {
+      "relative_path": "candidates_turnaround_04.json",
+      "status": "ok",
+      "count": 25,
+      "description": "困境反转候选与研究依据（共 118 条，第 4/5 块）"
+    },
+    "candidates_turnaround_05": {
+      "relative_path": "candidates_turnaround_05.json",
+      "status": "ok",
+      "count": 18,
+      "description": "困境反转候选与研究依据（共 118 条，第 5/5 块）"
     },
     "candidates_value_01": {
       "relative_path": "candidates_value_01.json",
       "status": "ok",
       "count": 25,
-      "description": "价值低估候选与研究依据（共 172 条，第 1/7 块）"
+      "description": "价值低估候选与研究依据（共 368 条，第 1/15 块）"
     },
     "candidates_value_02": {
       "relative_path": "candidates_value_02.json",
       "status": "ok",
       "count": 25,
-      "description": "价值低估候选与研究依据（共 172 条，第 2/7 块）"
+      "description": "价值低估候选与研究依据（共 368 条，第 2/15 块）"
     },
     "candidates_value_03": {
       "relative_path": "candidates_value_03.json",
       "status": "ok",
       "count": 25,
-      "description": "价值低估候选与研究依据（共 172 条，第 3/7 块）"
+      "description": "价值低估候选与研究依据（共 368 条，第 3/15 块）"
     },
     "candidates_value_04": {
       "relative_path": "candidates_value_04.json",
       "status": "ok",
       "count": 25,
-      "description": "价值低估候选与研究依据（共 172 条，第 4/7 块）"
+      "description": "价值低估候选与研究依据（共 368 条，第 4/15 块）"
     },
     "candidates_value_05": {
       "relative_path": "candidates_value_05.json",
       "status": "ok",
       "count": 25,
-      "description": "价值低估候选与研究依据（共 172 条，第 5/7 块）"
+      "description": "价值低估候选与研究依据（共 368 条，第 5/15 块）"
     },
     "candidates_value_06": {
       "relative_path": "candidates_value_06.json",
       "status": "ok",
       "count": 25,
-      "description": "价值低估候选与研究依据（共 172 条，第 6/7 块）"
+      "description": "价值低估候选与研究依据（共 368 条，第 6/15 块）"
     },
     "candidates_value_07": {
       "relative_path": "candidates_value_07.json",
       "status": "ok",
-      "count": 22,
-      "description": "价值低估候选与研究依据（共 172 条，第 7/7 块）"
+      "count": 25,
+      "description": "价值低估候选与研究依据（共 368 条，第 7/15 块）"
+    },
+    "candidates_value_08": {
+      "relative_path": "candidates_value_08.json",
+      "status": "ok",
+      "count": 25,
+      "description": "价值低估候选与研究依据（共 368 条，第 8/15 块）"
+    },
+    "candidates_value_09": {
+      "relative_path": "candidates_value_09.json",
+      "status": "ok",
+      "count": 25,
+      "description": "价值低估候选与研究依据（共 368 条，第 9/15 块）"
+    },
+    "candidates_value_10": {
+      "relative_path": "candidates_value_10.json",
+      "status": "ok",
+      "count": 25,
+      "description": "价值低估候选与研究依据（共 368 条，第 10/15 块）"
+    },
+    "candidates_value_11": {
+      "relative_path": "candidates_value_11.json",
+      "status": "ok",
+      "count": 25,
+      "description": "价值低估候选与研究依据（共 368 条，第 11/15 块）"
+    },
+    "candidates_value_12": {
+      "relative_path": "candidates_value_12.json",
+      "status": "ok",
+      "count": 25,
+      "description": "价值低估候选与研究依据（共 368 条，第 12/15 块）"
+    },
+    "candidates_value_13": {
+      "relative_path": "candidates_value_13.json",
+      "status": "ok",
+      "count": 25,
+      "description": "价值低估候选与研究依据（共 368 条，第 13/15 块）"
+    },
+    "candidates_value_14": {
+      "relative_path": "candidates_value_14.json",
+      "status": "ok",
+      "count": 25,
+      "description": "价值低估候选与研究依据（共 368 条，第 14/15 块）"
+    },
+    "candidates_value_15": {
+      "relative_path": "candidates_value_15.json",
+      "status": "ok",
+      "count": 18,
+      "description": "价值低估候选与研究依据（共 368 条，第 15/15 块）"
     },
     "opportunities": {
       "relative_path": "opportunities.json",
       "status": "ok",
-      "count": 414,
+      "count": 874,
       "description": "机会发现汇总、策略分类与扫描口径"
     },
     "stock_research": {
@@ -135,31 +249,31 @@
       "relative_path": "tracking_list_01.json",
       "status": "ok",
       "count": 200,
-      "description": "机会跟踪与历史快照（共 844 条，第 1/5 块）"
+      "description": "机会跟踪与历史快照（共 1000 条，第 1/5 块）"
     },
     "tracking_list_02": {
       "relative_path": "tracking_list_02.json",
       "status": "ok",
       "count": 200,
-      "description": "机会跟踪与历史快照（共 844 条，第 2/5 块）"
+      "description": "机会跟踪与历史快照（共 1000 条，第 2/5 块）"
     },
     "tracking_list_03": {
       "relative_path": "tracking_list_03.json",
       "status": "ok",
       "count": 200,
-      "description": "机会跟踪与历史快照（共 844 条，第 3/5 块）"
+      "description": "机会跟踪与历史快照（共 1000 条，第 3/5 块）"
     },
     "tracking_list_04": {
       "relative_path": "tracking_list_04.json",
       "status": "ok",
       "count": 200,
-      "description": "机会跟踪与历史快照（共 844 条，第 4/5 块）"
+      "description": "机会跟踪与历史快照（共 1000 条，第 4/5 块）"
     },
     "tracking_list_05": {
       "relative_path": "tracking_list_05.json",
       "status": "ok",
-      "count": 44,
-      "description": "机会跟踪与历史快照（共 844 条，第 5/5 块）"
+      "count": 200,
+      "description": "机会跟踪与历史快照（共 1000 条，第 5/5 块）"
     },
     "priority_list_01": {
       "relative_path": "priority_list_01.json",
@@ -188,7 +302,7 @@
     "tracking": {
       "relative_path": "tracking.json",
       "status": "ok",
-      "count": 844,
+      "count": 1000,
       "description": "机会跟踪总览与分块索引"
     },
     "research_reports": {
@@ -205,9 +319,9 @@
     }
   },
   "counts": {
-    "opportunities": 414,
+    "opportunities": 874,
     "research_subjects": 300,
-    "tracking_items": 844,
+    "tracking_items": 1000,
     "priority_items": 71
   },
   "boundaries": {

@@ -1,16 +1,16 @@
 {
   "schema_version": "chatgpt-export-v1",
-  "generated_at": "2026-12-05T12:33:19+00:00",
+  "generated_at": "2026-12-05T12:43:21+00:00",
   "source_trade_date": "2026-12-04",
   "data_nature": "static_readonly_mirror",
   "overview": {
     "status": "ok",
-    "total": 414,
+    "total": 874,
     "by_strategy": {
-      "turnaround": 49,
-      "value": 172,
-      "growth": 123,
-      "institutional_flow": 70
+      "turnaround": 118,
+      "value": 368,
+      "growth": 247,
+      "institutional_flow": 141
     },
     "by_status": {
       "detected": {
@@ -18,7 +18,7 @@
         "label": "新发现"
       },
       "candidate": {
-        "count": 413,
+        "count": 873,
         "label": "候选机会"
       },
       "researching": {
@@ -43,63 +43,63 @@
       }
     },
     "deep_research_covered": 3,
-    "needs_deep_research": 411,
+    "needs_deep_research": 871,
     "archived": 0,
-    "pending_changes": 8,
+    "pending_changes": 125,
     "recent_changes": [
       {
-        "opportunity_id": "opp-fcaf7806-a09b-57ce-a3cd-fc4be8f74fa0",
+        "opportunity_id": "opp-d6f5965b-6cf0-5b63-8d49-a63b326d50f2",
         "change_type": "valuation_percentile_move",
         "data_date": "2026-12-04",
-        "impact": "250 日 PE 分位变化 -14.62 个百分点；原估值判断依据可能变化。",
+        "impact": "250 日 PE 分位变化 -11.26 个百分点；原估值判断依据可能变化。",
         "needs_recheck": true,
-        "created_at": "2026-12-05 09:06:08.540890"
+        "created_at": "2026-12-05 20:43:20.249430"
       },
       {
-        "opportunity_id": "opp-fcaf7806-a09b-57ce-a3cd-fc4be8f74fa0",
+        "opportunity_id": "opp-d11863cb-9789-5969-b1e2-33492bb61932",
+        "change_type": "financial_new_period",
+        "data_date": "2026-12-04",
+        "impact": "出现新的财务报告期；需复核经营与现金流判断。",
+        "needs_recheck": true,
+        "created_at": "2026-12-05 20:43:18.471927"
+      },
+      {
+        "opportunity_id": "opp-17502237-0779-542a-bc65-d8a6fc02309f",
+        "change_type": "momentum_move",
+        "data_date": "2026-12-04",
+        "impact": "20 日收益变化 -11.77 个百分点；仅表示价格行为变化，不自动认定机会成立。",
+        "needs_recheck": true,
+        "created_at": "2026-12-05 20:43:18.261169"
+      },
+      {
+        "opportunity_id": "opp-17502237-0779-542a-bc65-d8a6fc02309f",
         "change_type": "price_move",
         "data_date": "2026-12-04",
-        "impact": "价格较上次跟踪快照变化 -9.97%；需复核原价格判断是否仍成立。",
+        "impact": "价格较上次跟踪快照变化 -14.6%；需复核原价格判断是否仍成立。",
         "needs_recheck": true,
-        "created_at": "2026-12-05 09:06:08.540197"
+        "created_at": "2026-12-05 20:43:18.260500"
       },
       {
-        "opportunity_id": "opp-44cb25d7-9074-57b4-a0bb-38052f30197d",
+        "opportunity_id": "opp-cd6756a9-acf1-5d3c-9dc0-cf0431d1c0f5",
         "change_type": "price_move",
         "data_date": "2026-12-04",
-        "impact": "价格较上次跟踪快照变化 -9.97%；需复核原价格判断是否仍成立。",
+        "impact": "价格较上次跟踪快照变化 -8.68%；需复核原价格判断是否仍成立。",
         "needs_recheck": true,
-        "created_at": "2026-12-05 09:06:07.689516"
+        "created_at": "2026-12-05 20:43:16.855361"
       },
       {
-        "opportunity_id": "opp-a2e7245a-d343-58bc-90f8-3c2b98f2ff80",
-        "change_type": "price_move",
+        "opportunity_id": "opp-f0356e7e-c045-5d4b-9c01-afe14a084093",
+        "change_type": "financial_new_period",
         "data_date": "2026-12-04",
-        "impact": "价格较上次跟踪快照变化 -10.03%；需复核原价格判断是否仍成立。",
+        "impact": "出现新的财务报告期；需复核经营与现金流判断。",
         "needs_recheck": true,
-        "created_at": "2026-12-05 09:06:07.561697"
-      },
-      {
-        "opportunity_id": "opp-b10839a6-724c-59ce-9e73-e63b29c7930b",
-        "change_type": "valuation_percentile_move",
-        "data_date": "2026-12-04",
-        "impact": "250 日 PE 分位变化 30.15 个百分点；原估值判断依据可能变化。",
-        "needs_recheck": true,
-        "created_at": "2026-12-05 00:04:39.571782"
-      },
-      {
-        "opportunity_id": "opp-b10839a6-724c-59ce-9e73-e63b29c7930b",
-        "change_type": "valuation_move",
-        "data_date": "2026-12-04",
-        "impact": "PE-TTM 变化 24.85%；需重新检查估值分位与安全边际。",
-        "needs_recheck": true,
-        "created_at": "2026-12-05 00:04:39.571285"
+        "created_at": "2026-12-05 20:43:16.634252"
       }
     ],
-    "data_cutoff": "2026-12-03",
-    "scan_date": "2026-12-03",
-    "scan_generated_at": "2026-12-04 15:23:33.614053",
-    "market_regime": "震荡偏强",
+    "data_cutoff": "2026-12-04",
+    "scan_date": "2026-12-04",
+    "scan_generated_at": "2026-12-05 12:38:22.428438",
+    "market_regime": "风险释放",
     "survivorship_bias": true,
     "data_boundaries": {
       "financial_strict_backtest": false,
@@ -149,7 +149,7 @@
     "priority_list_04.json"
   ],
   "counts": {
-    "tracking_items": 844,
+    "tracking_items": 1000,
     "priority_items": 71
   },
   "history_note": "tracking_list/priority_list 分块中的快照与变化字段即 Dashboard1 当前历史表现口径"
