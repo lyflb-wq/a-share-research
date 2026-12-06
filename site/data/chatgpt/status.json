@@ -1,6 +1,6 @@
 {
   "schema_version": "chatgpt-export-v2",
-  "generated_at": "2026-12-06T02:00:23+00:00",
+  "generated_at": "2026-12-06T02:11:25+00:00",
   "source_trade_date": "2026-12-04",
   "data_nature": "static_readonly_mirror",
   "scan_status": {
@@ -308,7 +308,7 @@
       "error": 4
     }
   },
-  "mirror_generated_at": "2026-12-06T02:00:23+00:00",
+  "mirror_generated_at": "2026-12-06T02:11:25+00:00",
   "mirror_is_live_connection": false,
   "status_note": "本文件是导出时刻的运行状态快照，不是与本地数据库的实时连接"
 }
