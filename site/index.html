@@ -322,14 +322,22 @@ function renderPicks(){
   const ex = s.excluded || [];
   const box = $('#pickCard');
 
+  const riskColor = r => r==='高'?'var(--sell)':(r==='中'?'var(--warn)':'var(--good)');
   const pickRows = picks.map((p,i)=>{
     const sc = p.spec==null?'—':p.spec.toFixed(2);
+    const ai = p.ai_risk ? `<span style="color:${riskColor(p.ai_risk)};font-weight:600">${esc(p.ai_risk)}</span>`
+                         : '<span class="dim">—</span>';
+    const verdict = p.ai_verdict==='剔除'
+      ? `<span class="bd 排除" title="${esc(p.ai_reason||'')}">剔除</span>`
+      : (p.ai_verdict ? `<span class="bd 可买池" title="${esc(p.ai_reason||'')}">保留</span>` : '');
     return `<tr><td class="num dim">${i+1}</td>
       <td class="code">${esc(p.code)}</td>
       <td class="strong">${esc(p.name||'—')}</td>
       <td class="dim">${esc(p.industry||'—')}</td>
       <td class="num">${sc}</td>
-      <td class="num dim">${p.amt20!=null?(p.amt20/1e8).toFixed(1)+' 亿':'—'}</td></tr>`;
+      <td class="num dim">${p.amt20!=null?(p.amt20/1e8).toFixed(1)+' 亿':'—'}</td>
+      <td class="num">${ai}</td>
+      <td>${verdict}</td></tr>`;
   }).join('');
 
   const exRows = ex.map((x,i)=>{
@@ -352,8 +360,13 @@ function renderPicks(){
       长样本（101 期）：中间带年化 <b style="color:var(--good)">+6%</b>，最投机那档 <b style="color:var(--bad)">−13%</b>。
       但超额 t 值只有 <b>1.11</b>，<b style="color:var(--warn)">不能算证明，只能算倾向</b>。
     </div>
+    <div class="hint" style="margin-bottom:12px;padding:10px 12px;background:#12151c;border-radius:8px">
+      <b>AI 审查</b>：让模型读财报字段之间的矛盾（如「低 PE 是否来自一次性收益」「利润与现金流是否背离」）。
+      它<b>不预测涨跌</b>——LLM 训练数据含未来结果，做了回测也是作弊。
+      所以这一列只能当<b>风险提示</b>，悬停可看理由。</div>
     ${picks.length ? `<div class="scroll"><table>
-      <thead><tr><th>#</th><th>代码</th><th>名称</th><th>行业</th><th>投机度</th><th>20日均额</th></tr></thead>
+      <thead><tr><th>#</th><th>代码</th><th>名称</th><th>行业</th><th>投机度</th><th>20日均额</th>
+        <th>AI 风险</th><th>AI 结论</th></tr></thead>
       <tbody>${pickRows}</tbody></table></div>`
       : '<div class="empty-hero"><div class="big" style="font-size:16px">今日无买入标的</div></div>'}
 
