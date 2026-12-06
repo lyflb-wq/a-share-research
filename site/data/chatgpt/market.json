@@ -1,6 +1,6 @@
 {
-  "schema_version": "chatgpt-export-v1",
-  "generated_at": "2026-12-06T00:50:20+00:00",
+  "schema_version": "chatgpt-export-v2",
+  "generated_at": "2026-12-06T01:51:22+00:00",
   "source_trade_date": "2026-12-04",
   "data_nature": "static_readonly_mirror",
   "market_environment": {
@@ -68,7 +68,7 @@
   "indices": {
     "status": "ok",
     "source": "新浪财经指数快照；日线趋势由新浪历史行情计算",
-    "as_of": "2026-12-06T08:50:20+08:00",
+    "as_of": "2026-12-06T09:51:22+08:00",
     "trade_date": null,
     "date_basis": "源接口未返回明确交易日，按本地抓取时点标注；与数据库分析日不一致，不能视为同日数据",
     "stale": true,
@@ -106,7 +106,7 @@
   "industries": {
     "status": "ok",
     "source": "新浪财经行业板块快照",
-    "as_of": "2026-12-06T08:50:20+08:00",
+    "as_of": "2026-12-06T09:51:22+08:00",
     "trade_date": null,
     "date_basis": "源接口未返回明确交易日，按本地抓取时点标注；与数据库分析日不一致，不能视为同日数据",
     "stale": true,
@@ -194,7 +194,7 @@
     "该交易日 2 条记录涨跌幅为空，未计入有效样本",
     "指数/行业快照抓取日与数据库分析日不一致，仅作参考，不参与市场状态计算"
   ],
-  "source_generated_at": "2026-12-06T00:50:20.697344+00:00",
+  "source_generated_at": "2026-12-06T01:51:22.410600+00:00",
   "facts_vs_inference": {
     "facts": "市场统计与指数来自正式行情库的只读接口",
     "inference": "market_environment.regime/score 与 strategy 是模型判断，不是行情事实",

@@ -1,6 +1,6 @@
 {
-  "schema_version": "chatgpt-export-v1",
-  "generated_at": "2026-12-06T00:50:20+00:00",
+  "schema_version": "chatgpt-export-v2",
+  "generated_at": "2026-12-06T01:51:22+00:00",
   "source_trade_date": "2026-12-04",
   "data_nature": "static_readonly_mirror",
   "strategy": "turnaround",

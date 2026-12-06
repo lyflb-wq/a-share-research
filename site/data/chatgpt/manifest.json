@@ -1,9 +1,9 @@
 {
-  "schema_version": "chatgpt-export-v1",
-  "generated_at": "2026-12-06T00:50:20+00:00",
+  "schema_version": "chatgpt-export-v2",
+  "generated_at": "2026-12-06T01:51:22+00:00",
   "source_trade_date": "2026-12-04",
   "source_as_of": {
-    "market_environment": "2026-12-06T00:50:20.697344+00:00",
+    "market_environment": "2026-12-06T01:51:22.410600+00:00",
     "opportunity_scan": "2026-12-05 12:38:22.428438",
     "research_pipeline_last_run": "2026-12-06 00:45:43.431009"
   },
@@ -311,6 +311,18 @@
       "count": 6,
       "description": "已有 023–026 研究成果（静态包，明确标注生成时间）"
     },
+    "recommendations": {
+      "relative_path": "recommendations.json",
+      "status": "ok",
+      "count": 8,
+      "description": "个股推荐决策、历史版本、AI研判与跟踪关联"
+    },
+    "ai_research": {
+      "relative_path": "ai_research.json",
+      "status": "ok",
+      "count": 8,
+      "description": "本地模型研判输出、模型信息与证据版本"
+    },
     "status": {
       "relative_path": "status.json",
       "status": "ok",
@@ -322,7 +334,9 @@
     "opportunities": 874,
     "research_subjects": 300,
     "tracking_items": 1000,
-    "priority_items": 71
+    "priority_items": 71,
+    "recommendation_items": 8,
+    "ai_syntheses": 8
   },
   "boundaries": {
     "facts": "行情统计、机会触发条件与快照字段来自正式库只读接口",
