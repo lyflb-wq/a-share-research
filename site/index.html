@@ -75,6 +75,8 @@ main{max-width:1280px;margin:0 auto;padding:16px 26px 64px}
 .bd.建议卖出{background:#3a1616;color:var(--sell);border:1px solid #7a2a2a}
 .bd.风险提示{background:#4a1030;color:var(--risk);border:1px solid #8a1f5a}
 .bd.不关注,.bd.不在池{background:#1e2430;color:var(--dim);border:1px solid var(--line)}
+.bd.可买池{background:#12351f;color:var(--buy);border:1px solid #1f6b3a}
+.bd.排除{background:#3a1616;color:var(--sell);border:1px solid #7a2a2a}
 
 .fbar{display:grid;grid-template-columns:88px 1fr 52px;gap:10px;align-items:center;
   margin:6px 0;font-size:12px}
@@ -123,7 +125,7 @@ form.add input{width:100%}
   <section class="stats" id="stats"></section>
 
   <nav class="tabs">
-    <div class="tab on" data-tab="picks">今日推荐</div>
+    <div class="tab on" data-tab="picks">仓位与排除</div>
     <div class="tab" data-tab="hold">我的持仓</div>
     <div class="tab" data-tab="factors">因子说明</div>
     <div class="tab" data-tab="research">依据</div>
@@ -256,12 +258,15 @@ function renderStats(){
   const mv = hv.reduce((a,x)=>a+(x.mv||0),0);
   const pnl = hv.reduce((a,x)=>a+(x.pnl||0),0);
   const tone = pnl>=0 ? 'var(--bad)' : 'var(--good)';
+  const g = s.regime || {};
+  const pos = g.position ?? 0;
+  const posPct = g.position!=null ? Math.round(g.position*100)+'%' : '—';
   const card=(k,v,sub,c)=>`<div class="stat"><div class="k">${k}</div>
     <div class="v" ${c?`style="color:${c}"`:''}>${v}</div><div class="s">${sub||''}</div></div>`;
-  const g = s.gate||{};
   $('#stats').innerHTML =
-    card('今日推荐', (s.picks||[]).length, `门槛 分数≥${g.min_score??'—'}`, 'var(--good)') +
-    card('全市场扫描', s.pool_size, '主板 · 已过滤') +
+    card('建议仓位', posPct, g.label||'—', pos>=1?'var(--good)':(g.position>=0.6?'#9ad86a':(g.position>=0.3?'var(--warn)':'var(--dim)'))) +
+    card('可买池', s.buyable_count ?? '—', '通过筛选且不投机', 'var(--buy)') +
+    card('排除', s.excluded_count ?? '—', '投机度最差的 80 只', 'var(--sell)') +
     card('持仓', hv.length, mv?`${(mv/1e4).toFixed(1)} 万元`:'—') +
     card('浮动盈亏', (pnl>=0?'+':'')+pnl.toFixed(0), hv.length?'按最新收盘':'—', tone);
 }
@@ -281,7 +286,7 @@ function renderRegime(){
     ['涨停', (g.limit_up ?? '—') + ' 只'],
     ['趋势', fmt(g.trend,2) + '%'],
     ['波动', (g.vol ?? '—') + '%'],
-  ].map(([k,v])=>`<div class="p">${k}<b>${v}</b></div>`).join('');
+  ].map(([k,v])=>`<div class="p"><b>${v}</b>${k}</div>`).join('');
 
   box.innerHTML = `<div class="regime">
     <div>
@@ -291,105 +296,73 @@ function renderRegime(){
     <div>
       <div class="parts">${parts}</div>
       <div class="hint" style="margin-top:10px">
-        市场温度 <b style="color:${color}">${fmt(g.temp,2)}</b>
-        —— 由宽度、量能、涨停数、趋势、波动五项合成。
-        温度决定<b>总仓位</b>，选股只决定<b>买哪几只</b>。
+        市场温度 <b style="color:${color}">${fmt(g.temp,2)}</b> ——
+        温度决定<b>总仓位</b>，投机度决定<b>排除哪些</b>。这套系统不预测哪只票会涨。
       </div>
     </div>
   </div>`;
 }
 
-/* ---------- 今日推荐 ---------- */
+/* ---------- 排除名单 ---------- */
 function renderPicks(){
-  const s = S.snap, g = s.gate||{};
-  const picks = s.picks||[];
-
-  if(!picks.length){
-    $('#pickCard').innerHTML = `<div class="empty-hero">
-      <div class="big">今天没有推荐</div>
-      <div class="why">
-        最高分 <b>${fmt(g.max_score,2)}</b>，低于门槛 <b>${fmt(g.min_score,2)}</b><br>
-        ${s.pool_size} 只主板股中：过分数线 <b>${g.n_score_pass??0}</b> 只 →
-        强因子够数 <b>${g.n_strong_pass??0}</b> 只 →
-        通过风险检查 <b>${g.n_risk_pass??0}</b> 只 →
-        有质量/成长支撑 <b>${g.n_quality_pass??0}</b> 只<br>
-        <span style="color:#6b7280">没有一个标的同时满足全部条件。硬凑名单没有意义，明天再看。</span>
-      </div></div>`;
+  const s = S.snap;
+  const ex = s.excluded || [];
+  const box = $('#pickCard');
+  if(!ex.length){
+    box.innerHTML = '<div class="empty-hero"><div class="big" style="font-size:16px">今日无排除标的</div></div>';
     return;
   }
-
-  const items = picks.map(p=>{
-    const zs = (s.factors||[]).map(f=>{
-      const z = p.z ? p.z[f.col] : null;
-      const w = Math.min(Math.abs(z||0),4)/4*50;
-      const bar = z==null ? '' : `<i class="${z>=0?'p':'n'}" style="${z>=0?`left:50%;width:${w}%`:`right:50%;width:${w}%`}"></i>`;
-      return `<div class="fbar"><span class="dim">${esc(f.label)}</span>
-        <div class="track"><span class="mid"></span>${bar}</div>
-        <span class="num ${z>0?'pos':(z<0?'neg':'dim')}" style="text-align:right">${z==null?'—':(z>0?'+':'')+z.toFixed(1)}</span></div>`;
-    }).join('');
-    return `<div class="pick">
-      <div class="rk">${p.rank}</div>
-      <div>
-        <div class="nm">${esc(p.name)} <span class="code">${esc(p.code)}</span></div>
-        <div class="sub">${esc(p.industry)} · ${esc(p.reason||'')}</div>
-        <div class="sub" style="color:#6b7280">站得住的地方：${esc(p.pros||'—')}　|　短板：${esc(p.cons||'—')}</div>
-        <div style="margin-top:8px">${zs}</div>
-      </div>
-      <div>
-        <div class="sc">${fmt(p.score,2)}<small>综合分</small></div>
-        <div style="margin-top:6px;text-align:right">
-          <span class="bd 建议买入">${esc(p.verdict||'建议买入')}</span>
-        </div>
-        <div class="sub" style="text-align:right;margin-top:6px">
-          ${fmt(p.close,2)} 元 · PE ${fmt(p.pe,1)} · PB ${fmt(p.pb,2)}<br>
-          市值 ${yi(p.mcap)} 亿 · 20日均额 ${yi(p.amt20)} 亿
-        </div>
-      </div>
-    </div>`;
+  const rows = ex.map((x,i)=>{
+    const reasons = [];
+    if(x.turn20 != null && x.turn20 > 10) reasons.push(`换手 ${x.turn20.toFixed(0)}%`);
+    if(x.vol60 != null && x.vol60 > 0.04) reasons.push(`波动 ${(x.vol60*100).toFixed(1)}%`);
+    if(x.max20 != null && x.max20 > 0.09) reasons.push('有涨停');
+    if(x.rev20 != null && x.rev20 > 0.3) reasons.push(`20日涨 ${(x.rev20*100).toFixed(0)}%`);
+    return `<tr><td class="num dim">${i+1}</td>
+      <td class="code">${esc(x.code)}</td>
+      <td class="strong">${esc(x.name||'—')}</td>
+      <td class="dim">${esc(x.industry||'—')}</td>
+      <td class="num">${x.spec!=null?x.spec.toFixed(2):'—'}</td>
+      <td class="dim" style="font-size:12.5px">${esc(reasons.join(' · ')||'综合偏投机')}</td>
+      <td><span class="bd 排除">排除</span></td></tr>`;
   }).join('');
 
-  const rpos = (S.snap?.regime || {}).position;
-  const wpos = (rpos != null && rpos <= 0)
-    ? `<div class="warnbar" style="margin-bottom:14px">当前市场温度处于空仓档，以下名单仅供跟踪，不建议建仓。</div>`
-    : (rpos != null && rpos < 1
-        ? `<div class="hint" style="margin-bottom:12px">建议总仓位 ${Math.round(rpos*100)}%，名单按此比例分配资金。</div>`
-        : '');
-  $('#pickCard').innerHTML = `
-    <h2>今天过闸门的 ${picks.length} 只 —— 数量由市场决定，不是固定名单</h2>
-    ${wpos}
-    ${items}
+  box.innerHTML = `
+    <h2>建议避开 —— 投机度最高的 ${s.excluded_count || ex.length} 只（列出前 ${ex.length}）</h2>
+    <div class="hint" style="margin-bottom:12px">
+      依据：长样本 101 期回测，投机度最高的 20% 年化 <b style="color:var(--bad)">−12.8%</b>，
+      而其余各档差别很小。所以系统的选股只做减法：<b>不买这些</b>。
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>#</th><th>代码</th><th>名称</th><th>行业</th><th>投机度</th><th>原因</th><th>判断</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>
     <div class="hint">
-      通过条件：综合分 ≥ ${g.min_score}、至少 ${g.min_strong_factors} 项因子 ≥ ${g.strong_z}、
-      非 ST/停牌/跌停、且有质量或成长因子支撑（不能只靠"便宜"入选）。<br>
-      今天 ${s.pool_size} 只里走到最后的就这 ${picks.length} 只。
+      去掉这 ${s.excluded_count} 只之后，剩下的 <b>${s.buyable_count}</b> 只构成可买池。
+      池内股票系统不排序、不推荐——因为回测证明排序并不能跑赢等权。
     </div>`;
 }
 
 /* ---------- 持仓 ---------- */
-function poolInfo(code){ return (S.snap?.pool||{})[code] || null; }
+function poolInfo(code){ return (S.snap?.pool_meta||{})[code] || null; }
 
-/* 持仓判断必须现算：快照里的 v 是上次跑批时按「未持有」给的，
-   用户刚录入的票要按「持有中」重新判定。 */
-function verdictFor(info){
-  if(!info) return '不在池';
-  if(info.v === '风险提示') return '风险提示';
-  const th = S.snap?.thresholds || {hold_score:1.0, trim_score:0.5};
-  const s = info.s == null ? -99 : info.s;
-  if(s >= th.hold_score) return '继续持有';
-  if(s >= th.trim_score) return '减仓观察';
-  return '建议卖出';
+/* 持仓判断：只问一件事——它是否落在投机度排除名单里。
+   快照不带服务器算好的判断，这里用 excluded_codes 现算，
+   这样刚录入的持仓立刻就有结论。 */
+function exSet(){ 
+  if(!S._ex) S._ex = new Set((S.snap?.excluded_codes)||[]);
+  return S._ex;
 }
-
-function holdNote(info){
-  if(!info) return '该股不在主板合格池内（可能 ST、停牌、流动性或上市时长不满足），需单独判断';
-  if(info.v === '风险提示') return info.n || '风险状态，优先处理';
-  const th = S.snap?.thresholds || {hold_score:1.0, trim_score:0.5};
-  const s = info.s == null ? -99 : info.s;
-  if(s >= th.hold_score) return `综合分 ${s.toFixed(2)}，仍在持有线 ${th.hold_score} 以上，不动`;
-  if(s >= th.trim_score) return `综合分 ${s.toFixed(2)}，掉到减仓区间 ${th.trim_score}–${th.hold_score}，建议减一半`;
-  return `综合分 ${s.toFixed(2)}，跌破减仓线 ${th.trim_score}，按纪律卖出`;
+function verdictFor(code, held){
+  const ex = exSet().has(code);
+  if(held) return ex ? '建议卖出' : '继续持有';
+  return ex ? '排除' : '可买池';
 }
-function priceOf(code){ const p=(S.snap?.prices||{})[code]; return p==null?null:p; }
+function holdNote(code){
+  const ex = exSet().has(code);
+  return ex
+    ? '该股落在投机度最差的 20% 里（高换手 / 高波动 / 有涨停 / 近期大涨），按纪律卖出。'
+    : '投机度在合格范围内，没有落在排除名单，可以继续持有。';
+}
 
 function holdRows(){
   const lots = S.hold.lots||[], names = S.hold.names||{};
@@ -409,10 +382,11 @@ function holdRows(){
     const mv = price!=null ? price*x.shares : null;
     const pnl = mv!=null ? mv-invested : null;
     const info = poolInfo(x.code);
+    const vNow = verdictFor(x.code, true);
     return {...x, price, invested, mv, pnl,
       pnl_pct: (pnl!=null&&invested)? pnl/invested : null,
       avg: x.shares? invested/x.shares : null,
-      info, verdict: verdictFor(info),
+      info, verdict: vNow,
       score: info? info.s : null, rank: info? info.r : null};
   });
 }
@@ -447,12 +421,11 @@ function renderHold(){
         ${x.shares.toLocaleString()} 股 · 均价 ${fmt(x.avg,3)} · 现价 ${fmt(x.price,2)} ·
         市值 ${x.mv!=null?(x.mv/1e4).toFixed(1)+' 万':'—'} ·
         建仓 ${esc(x.first||'')} · ${x.n} 笔
-        ${x.rank!=null?` · 全市场第 <b>${x.rank}</b> 名 · 综合分 ${fmt(x.score,2)}`:''}
+        ${''}
       </div>
       <div style="background:#12151c;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.9">
-        <div><span class="dim">结论：</span>${esc(holdNote(x.info))}</div>
-        ${x.info?.p?`<div><span class="dim">站得住：</span>${esc(x.info.p)}</div>`:''}
-        ${x.info?.c?`<div><span class="dim">短板：</span>${esc(x.info.c)}</div>`:''}
+        <div><span class="dim">结论：</span>${esc(holdNote(x.code))}</div>
+        ${x.info?.n?`<div><span class="dim">系统记录：</span>${esc(x.info.n)}</div>`:''}
         ${isSell?`<div style="color:var(--trim);margin-top:4px">↑ 按纪律需要处理，别拖</div>`:''}
       </div>
     </div>`;
@@ -498,108 +471,101 @@ function renderResearch(){
   const R = S.research;
   const box = $('#researchCard');
   if(!R){ box.innerHTML = '<div class="empty-hero"><div class="big" style="font-size:16px">暂无研究数据</div></div>'; return; }
-  const P = R.period || {};
   const MD = R.market_dominance || {};
   const r2 = MD.r2!=null ? (MD.r2*100).toFixed(1)+'%' : '—';
 
-  const concl = (R.conclusions||[]).map(x=>`<li>${esc(x)}</li>`).join('');
-  const cave = (R.caveats||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const fTable = (list, note) => {
+    const mx = Math.max(...(list||[]).map(f=>Math.abs(f.ic||0)), 0.01);
+    const rows = (list||[]).map(f=>`<tr>
+      <td class="strong">${esc(f.label)}</td>
+      <td class="num">${numf(f.ic,4)}</td>
+      <td class="num">${numf(f.icir,2)}</td>
+      <td class="num">${pctf(f.win)}</td>
+      <td class="num" style="color:${Math.abs(f.t||0)>=2?'var(--good)':'var(--dim)'}">${numf(f.t,2)}</td>
+      <td>${bar(f.ic||0, mx, 'var(--good)', 'var(--bad)')}</td></tr>`).join('');
+    return `<div class="scroll"><table>
+      <thead><tr><th>因子</th><th>IC 均值</th><th>ICIR</th><th>同向占比</th><th>t 值</th><th></th></tr></thead>
+      <tbody>${rows}</tbody></table></div>${note?`<div class="hint">${note}</div>`:''}`;
+  };
 
-  const rg = R.regime || {};
-  const full = rg.full || {};
-  const bh = full.buyhold || {}, td = full.timed || {};
-  const segrows = (rg.splits||[]).map(s=>`<tr>
+  const sTable = (list) => `<div class="scroll"><table>
+    <thead><tr><th>方案</th><th>策略年化</th><th>基准年化</th><th>超额</th><th>最大回撤</th></tr></thead>
+    <tbody>${(list||[]).map(s=>`<tr><td>${esc(s.name)}</td>
+      <td class="num">${pctf(s.ann)}</td><td class="num">${pctf(s.bench)}</td>
+      <td class="num" style="color:${s.excess>=0?'var(--good)':'var(--bad)'}">${pctf(s.excess)}</td>
+      <td class="num">${pctf(s.mdd)}</td></tr>`).join('')}</tbody></table></div>`;
+
+  const LG = R.long || {}, SH = R.short || {}, RG = R.regime || {};
+  const bh = (RG.full||{}).buyhold || {}, td = (RG.full||{}).timed || {};
+
+  const qrows = (LG.quintiles||[]).map(q=>`<tr><td>${esc(q.bucket)}</td>
+    <td class="num">${pctf(q.ann)}</td><td class="num">${pctf(q.win)}</td></tr>`).join('');
+
+  const frows5 = (RG.sensitivity||[]).map(s=>`<tr><td class="num">${esc(s.band)}</td>
+    <td class="num">${pctf(s.ann)}</td><td class="num">${pctf(s.mdd)}</td>
+    <td class="num">${numf(s.sharpe,2)}</td></tr>`).join('');
+
+  const segrows = (RG.splits||[]).map(s=>`<tr>
     <td class="dim">${esc(s.label)}<br><span style="font-size:11px">${esc(s.start)} ~ ${esc(s.end)}</span></td>
     <td class="num">${pctf(s.buyhold?.ann)}</td><td class="num">${pctf(s.timed?.ann)}</td>
     <td class="num">${pctf(s.buyhold?.mdd)}</td>
     <td class="num" style="color:var(--good)">${pctf(s.timed?.mdd)}</td></tr>`).join('');
-  const sensrows = (rg.sensitivity||[]).map(s=>`<tr>
-    <td class="num">${esc(s.band)}</td><td class="num">${pctf(s.ann)}</td>
-    <td class="num">${pctf(s.mdd)}</td><td class="num">${numf(s.sharpe,2)}</td></tr>`).join('');
-  const singlerows = (rg.singles||[]).map(s=>`<tr>
-    <td>${esc(s.label)}</td><td class="num">${pctf(s.ann)}</td>
-    <td class="num">${pctf(s.mdd)}</td><td class="num">${numf(s.sharpe,2)}</td></tr>`).join('');
 
-  const fmax = Math.max(...(R.factors||[]).map(f=>Math.abs(f.ic||0)), 0.01);
-  const frows = (R.factors||[]).map(f=>`<tr>
-    <td class="strong">${esc(f.label)}</td>
-    <td class="num">${numf(f.ic,4)}</td>
-    <td class="num">${numf(f.icir,2)}</td>
-    <td class="num">${pctf(f.win)}</td>
-    <td class="num" style="color:${Math.abs(f.t||0)>=2?'var(--good)':'var(--dim)'}">${numf(f.t,2)}</td>
-    <td>${bar(f.ic||0, fmax, 'var(--good)', 'var(--bad)')}</td></tr>`).join('');
-
-  const qrows = (R.quantiles||[]).map(q=>`<tr>
-    <td>${esc(q.bucket)}</td><td class="num">${pctf(q.monthly)}</td>
-    <td class="num">${pctf(q.ann)}</td><td class="num">${pctf(q.win)}</td></tr>`).join('');
-
-  const srows = (R.strategies||[]).map(s=>`<tr>
-    <td>${esc(s.name)}</td><td class="num">${pctf(s.ann)}</td>
-    <td class="num">${pctf(s.bench)}</td>
-    <td class="num" style="color:${s.excess>=0?'var(--good)':'var(--bad)'}">${pctf(s.excess)}</td>
-    <td class="num">${pctf(s.mdd)}</td><td class="num">${numf(s.sharpe,2)}</td></tr>`).join('');
-
-  const crows = (R.cost_sensitivity||[]).map(c=>`<tr>
-    <td class="num">${(c.cost*100).toFixed(1)}%</td><td class="num">${pctf(c.ann)}</td></tr>`).join('');
+  const concl = (R.conclusions||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const cave = (R.caveats||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+  const crows = (SH.cost_sensitivity||[]).map(c=>`<tr><td class="num">${(c.cost*100).toFixed(1)}%</td>
+    <td class="num">${pctf(c.ann)}</td></tr>`).join('');
 
   box.innerHTML = `
-    <div style="text-align:center;padding:10px 0 18px">
-      <div style="font-size:13px;color:var(--dim)">这套系统的收益波动中，由市场（而非选股）解释的比例</div>
+    <div style="text-align:center;padding:10px 0 16px">
+      <div style="font-size:13px;color:var(--dim)">组合收益波动中，由市场（而非选股）解释的比例</div>
       <div style="font-size:44px;font-weight:700;color:var(--acc);line-height:1.2;margin-top:4px">${r2}</div>
-      <div class="hint" style="margin-top:4px">策略与等权基准的相关系数 ${numf(MD.corr,3)} · ${MD.n||0} 期月度数据</div>
-    </div>
-    <div class="warnbar" style="background:#1a2333;border-color:#2b5a8c;color:#a8d3ff">
-      所以这套系统是<b>两层</b>结构：市场状态决定<b>总仓位</b>（第一层），因子打分只决定<b>买哪几只</b>（第二层）。
-      下面的数据按这个顺序排列。
+      <div class="hint" style="margin-top:4px">与等权基准相关系数 ${numf(MD.corr,3)} · ${MD.n||0} 期</div>
     </div>
 
-    <h2 style="margin-top:22px">第一层：市场状态 → 总仓位</h2>
+    <h2>第一层：市场状态 → 总仓位</h2>
     <div class="scroll"><table>
-      <thead><tr><th>全样本 ${rg.full?.buyhold?.n||''} 个交易日</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
+      <thead><tr><th>全样本 ${bh.n||''} 个交易日</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
       <tbody>
         <tr><td>一直满仓</td><td class="num">${pctf(bh.ann)}</td><td class="num">${pctf(bh.mdd)}</td><td class="num">${numf(bh.sharpe,2)}</td></tr>
         <tr><td class="strong">温度择时</td><td class="num">${pctf(td.ann)}</td><td class="num" style="color:var(--good)">${pctf(td.mdd)}</td><td class="num" style="color:var(--good)">${numf(td.sharpe,2)}</td></tr>
       </tbody></table></div>
-
-    <div class="scroll" style="margin-top:14px"><table>
-      <thead><tr><th>分两段各自检验</th><th>满仓年化</th><th>择时年化</th><th>满仓回撤</th><th>择时回撤</th></tr></thead>
+    <div class="scroll" style="margin-top:12px"><table>
+      <thead><tr><th>分两段独立检验</th><th>满仓年化</th><th>择时年化</th><th>满仓回撤</th><th>择时回撤</th></tr></thead>
       <tbody>${segrows}</tbody></table></div>
-
-    <div class="scroll" style="margin-top:14px"><table>
+    <div class="scroll" style="margin-top:12px"><table>
       <thead><tr><th>参数敏感性</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
-      <tbody>${sensrows}</tbody></table></div>
+      <tbody>${frows5}</tbody></table></div>
     <div class="hint">四组阈值结论一致 → 不是靠某一组凑出来的。</div>
 
-    <div class="scroll" style="margin-top:14px"><table>
-      <thead><tr><th>单指标对照</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
-      <tbody>${singlerows}</tbody></table></div>
-    <div class="hint">合成反而不如单用量能/宽度 —— 说明涨停家数与波动在稀释信号。
-      但单挑最强者属于样本内选择，故暂不改动。</div>
-
-    <h2 style="margin-top:26px">第二层：因子 → 买哪几只</h2>
-    <div class="scroll"><table>
-      <thead><tr><th>因子</th><th>IC 均值</th><th>ICIR</th><th>IC&gt;0 占比</th><th>t 值</th><th></th></tr></thead>
-      <tbody>${frows}</tbody></table></div>
-    <div class="hint">t 值绝对值 ≥ 2 视为统计上显著（绿色）。IC = 因子值与未来 20 日收益的秩相关。${P.periods} 期 · ${(P.obs||0).toLocaleString()} 条观测。</div>
+    <h2 style="margin-top:26px">第二层：长样本（${LG.period?.periods||0} 期 · 含退市股 · 仅量价因子）</h2>
+    <div class="hint">${esc(LG.period?.start||'')} ~ ${esc(LG.period?.end||'')} ·
+      ${(LG.period?.obs||0).toLocaleString()} 条观测 · ${LG.period?.stocks||0} 只股票</div>
+    <div style="margin-top:10px">${fTable(LG.factors, 't 值绝对值 ≥ 2 标绿。负 IC 表示「越小越好」。')}</div>
 
     <div class="scroll" style="margin-top:14px"><table>
-      <thead><tr><th>综合分五分组</th><th>平均月收益</th><th>年化</th><th>胜率</th></tr></thead>
-      <tbody>${qrows}</tbody></table></div>
+      <thead><tr><th>合成分五分组</th><th>年化</th><th>胜率</th></tr></thead><tbody>${qrows}</tbody></table></div>
+    <div class="hint">Q1 = 最投机（高换手 + 高波动 + 有暴涨 + 近期大涨），Q5 = 最不投机。
+      注意：<b>不单调</b>，Q4 反而最好，Q5 回落。</div>
 
-    <div class="scroll" style="margin-top:14px"><table>
-      <thead><tr><th>按分数选股 vs 等权基准（扣 0.3% 成本）</th><th>策略年化</th><th>基准年化</th><th>超额</th><th>最大回撤</th><th>夏普</th></tr></thead>
-      <tbody>${srows}</tbody></table></div>
+    <div style="margin-top:14px">${sTable(LG.strategies)}</div>
+    <div class="hint">按合成分选前 N 只，在长样本上依然跑不赢等权 —— 因子能识别「要完蛋的」，识别不了「会大涨的」。</div>
 
+    <h2 style="margin-top:26px">第三层：短样本（${SH.period?.periods||0} 期 · 完整因子 · 含价值与质量）</h2>
+    <div class="hint">${esc(SH.period?.start||'')} ~ ${esc(SH.period?.end||'')} ·
+      2018–2022 缺财报，价值/质量/成长因子只能在这段检验</div>
+    <div style="margin-top:10px">${fTable(SH.factors)}</div>
+    <div style="margin-top:14px">${sTable(SH.strategies)}</div>
     <div class="scroll" style="margin-top:14px"><table>
-      <thead><tr><th>成本敏感性（选前 30 只）</th><th>策略年化</th></tr></thead><tbody>${crows}</tbody></table></div>
+      <thead><tr><th>成本敏感性（前 30 只）</th><th>策略年化</th></tr></thead><tbody>${crows}</tbody></table></div>
     <div class="hint">毛超额约 +2.9%/年，月度换手成本约 3.6%/年 —— 正好抵消。</div>
 
     <h2 style="margin-top:26px">结论</h2>
     <ul style="margin:0 0 18px 18px;padding:0;line-height:2;font-size:13.5px">${concl}</ul>
 
-    <h2 style="margin-top:18px">这套结论的边界</h2>
+    <h2>这套结论的边界</h2>
     <ul style="margin:0 0 0 18px;padding:0;line-height:2;font-size:12.5px;color:var(--dim)">${cave}</ul>
-    <div class="hint">生成于 ${esc(R.generated_at||'')} · 回测区间 ${esc(P.start||'')} ~ ${esc(P.end||'')}</div>`;
+    <div class="hint">生成于 ${esc(R.generated_at||'')}</div>`;
 }
 
 /* ---------- 因子说明 ---------- */
