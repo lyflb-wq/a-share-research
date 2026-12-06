@@ -265,7 +265,8 @@ function renderStats(){
     <div class="v" ${c?`style="color:${c}"`:''}>${v}</div><div class="s">${sub||''}</div></div>`;
   $('#stats').innerHTML =
     card('建议仓位', posPct, g.label||'—', pos>=1?'var(--good)':(g.position>=0.6?'#9ad86a':(g.position>=0.3?'var(--warn)':'var(--dim)'))) +
-    card('可买池', s.buyable_count ?? '—', '通过筛选且不投机', 'var(--buy)') +
+    card('买入名单', (s.picks||[]).length, '中间带 · 行业分散', 'var(--buy)') +
+    card('可买池', s.buyable_count ?? '—', '通过筛选且不投机', 'var(--dim)') +
     card('排除', s.excluded_count ?? '—', '投机度最差的 80 只', 'var(--sell)') +
     card('持仓', hv.length, mv?`${(mv/1e4).toFixed(1)} 万元`:'—') +
     card('浮动盈亏', (pnl>=0?'+':'')+pnl.toFixed(0), hv.length?'按最新收盘':'—', tone);
@@ -314,42 +315,58 @@ function renderRegime(){
   </div>`;
 }
 
-/* ---------- 排除名单 ---------- */
+/* ---------- 买入名单 + 排除名单 ---------- */
 function renderPicks(){
   const s = S.snap;
+  const picks = s.picks || [];
   const ex = s.excluded || [];
   const box = $('#pickCard');
-  if(!ex.length){
-    box.innerHTML = '<div class="empty-hero"><div class="big" style="font-size:16px">今日无排除标的</div></div>';
-    return;
-  }
-  const rows = ex.map((x,i)=>{
-    const reasons = [];
-    if(x.turn20 != null && x.turn20 > 10) reasons.push(`换手 ${x.turn20.toFixed(0)}%`);
-    if(x.vol60 != null && x.vol60 > 0.04) reasons.push(`波动 ${(x.vol60*100).toFixed(1)}%`);
-    if(x.max20 != null && x.max20 > 0.09) reasons.push('有涨停');
-    if(x.rev20 != null && x.rev20 > 0.3) reasons.push(`20日涨 ${(x.rev20*100).toFixed(0)}%`);
+
+  const pickRows = picks.map((p,i)=>{
+    const sc = p.spec==null?'—':p.spec.toFixed(2);
     return `<tr><td class="num dim">${i+1}</td>
-      <td class="code">${esc(x.code)}</td>
-      <td class="strong">${esc(x.name||'—')}</td>
+      <td class="code">${esc(p.code)}</td>
+      <td class="strong">${esc(p.name||'—')}</td>
+      <td class="dim">${esc(p.industry||'—')}</td>
+      <td class="num">${sc}</td>
+      <td class="num dim">${p.amt20!=null?(p.amt20/1e8).toFixed(1)+' 亿':'—'}</td></tr>`;
+  }).join('');
+
+  const exRows = ex.map((x,i)=>{
+    const why=[];
+    if(x.turn20>10) why.push(`换手 ${x.turn20.toFixed(0)}%`);
+    if(x.vol60>0.04) why.push(`波动 ${(x.vol60*100).toFixed(1)}%`);
+    if(x.max20>0.09) why.push('有涨停');
+    if(x.rev20>0.3) why.push(`20日涨 ${(x.rev20*100).toFixed(0)}%`);
+    return `<tr><td class="num dim">${i+1}</td>
+      <td class="code">${esc(x.code)}</td><td class="strong">${esc(x.name||'—')}</td>
       <td class="dim">${esc(x.industry||'—')}</td>
       <td class="num">${x.spec!=null?x.spec.toFixed(2):'—'}</td>
-      <td class="dim" style="font-size:12.5px">${esc(reasons.join(' · ')||'综合偏投机')}</td>
-      <td><span class="bd 排除">排除</span></td></tr>`;
+      <td class="dim" style="font-size:12.5px">${esc(why.join(' · ')||'综合偏投机')}</td></tr>`;
   }).join('');
 
   box.innerHTML = `
-    <h2>建议避开 —— 投机度最高的 ${s.excluded_count || ex.length} 只（列出前 ${ex.length}）</h2>
+    <h2>今日买入名单（${picks.length} 只）</h2>
     <div class="hint" style="margin-bottom:12px">
-      依据：长样本 101 期回测，投机度最高的 20% 年化 <b style="color:var(--bad)">−12.8%</b>，
-      而其余各档差别很小。所以系统的选股只做减法：<b>不买这些</b>。
+      从「可买池」里取投机度<b>中间带（40–80 分位）</b>、按行业分散、按成交额挑流动性好的。
+      长样本（101 期）：中间带年化 <b style="color:var(--good)">+6%</b>，最投机那档 <b style="color:var(--bad)">−13%</b>。
+      但超额 t 值只有 <b>1.11</b>，<b style="color:var(--warn)">不能算证明，只能算倾向</b>。
+    </div>
+    ${picks.length ? `<div class="scroll"><table>
+      <thead><tr><th>#</th><th>代码</th><th>名称</th><th>行业</th><th>投机度</th><th>20日均额</th></tr></thead>
+      <tbody>${pickRows}</tbody></table></div>`
+      : '<div class="empty-hero"><div class="big" style="font-size:16px">今日无买入标的</div></div>'}
+
+    <h2 style="margin-top:26px">建议避开（诈骗度最高的 ${s.excluded_count||ex.length} 只，列前 ${ex.length}）</h2>
+    <div class="hint" style="margin-bottom:12px">
+      这部分是有硬证据的：最投机的 20% 年化 <b style="color:var(--bad)">−12.8%</b>，t 值 −5.0 ~ −3.2。
     </div>
     <div class="scroll"><table>
-      <thead><tr><th>#</th><th>代码</th><th>名称</th><th>行业</th><th>投机度</th><th>原因</th><th>判断</th></tr></thead>
-      <tbody>${rows}</tbody></table></div>
+      <thead><tr><th>#</th><th>代码</th><th>名称</th><th>行业</th><th>投机度</th><th>原因</th></tr></thead>
+      <tbody>${exRows}</tbody></table></div>
     <div class="hint">
-      去掉这 ${s.excluded_count} 只之后，剩下的 <b>${s.buyable_count}</b> 只构成可买池。
-      池内股票系统不排序、不推荐——因为回测证明排序并不能跑赢等权。
+      去掉这 ${s.excluded_count} 只之后剩 <b>${s.buyable_count}</b> 只可买池。
+      买入名单是其中的一个子集，不是「会涨的票」。
     </div>`;
 }
 
