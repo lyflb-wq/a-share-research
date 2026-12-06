@@ -57,7 +57,7 @@
    *    every existing getElementById(), stampNote() and report link still works.
    */
   const groups = [
-    { top: 'industry', caption: '025 行业排序与 024 产业景气分列展示', views: [
+    { top: 'industry', caption: '主库实时行业景气与指标分列展示，不使用静态快照', views: [
       { label: '行业机会排序', source: 'industryRadar' },
       { label: '产业数据与景气指标', source: 'industryData' },
     ] },

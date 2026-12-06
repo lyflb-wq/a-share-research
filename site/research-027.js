@@ -30,10 +30,10 @@
   const sourceLine = (extra) => `<div class="res-source">来源：${esc2(extra || '既有研究报告与结构化结果')} · 转换生成：${esc2(convertedAt)} · 证据分级：<span class="res-pill res-pill-blue">事实</span> 原始记录 / <span class="res-pill res-pill-amber">推断</span> 基于事实的解释 / <span class="res-pill res-pill-muted">假设</span> 未验证前提；缺失值保留为空，不显示为 0。</div>`;
 
   const tabs = [
-    { id: 'industryRadar', label: '行业机会雷达', caption: '025 排序 + 026 复核 + 024 产业数据，分数背后可展开证据' },
+    { id: 'industryRadar', label: '行业机会雷达', caption: '主库实时行业景气：按实时数据覆盖排序，不使用 025 静态快照' },
     { id: 'companyValidation', label: '候选个股验证', caption: '026 主板口径验证结果；非主板候选单列且不计入主板清单' },
     { id: 'signalEvidence', label: '历史信号实证', caption: '023：IC、分位收益与成本敏感性；历史能力不等于未来收益' },
-    { id: 'industryData', label: '产业数据研究', caption: '024：生猪与钢铁真实指标、数据日期与来源' },
+    { id: 'industryData', label: '产业数据研究', caption: '主库实时指标：数据日、来源与较上期变化，不使用 024 静态快照' },
     { id: 'researchProgress', label: '研究进度', caption: '研究任务状态与投资机会状态严格区分' },
   ];
   tabs.forEach(t => {
@@ -56,6 +56,11 @@
     const r2 = await fetch('./data/research/' + name + '.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r2.ok) throw new Error(name + ' 数据不可用');
     return r2.json();
+  }
+  async function getLive() {
+    const r = await fetch(API_BASE + '/api/research/industry-dashboard?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error('主库实时行业接口 HTTP ' + r.status);
+    return r.json();
   }
   const mountError = (id, e) => {
     const h = document.getElementById('mount-' + id);
@@ -343,6 +348,62 @@
       sourceLine('reports/DEV_TASK_023—026 报告文件时间戳与结构化结果');
   }
 
+  /* ---------- live industry views (main database, no static snapshot) ---------- */
+  const industryKindLabel = { price: '价格', inventory: '库存', hog: '生猪产业链', macro: '宏观供需' };
+  const industryChange = (v) => (v === null || v === undefined || !Number.isFinite(Number(v))) ? '—' : (Number(v) > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
+
+  function renderLiveIndustries(d) {
+    const host = document.getElementById('mount-industryRadar');
+    if (!host) return;
+    const rows = (d.industries || []).map(x => {
+      const indicators = x.indicators || [];
+      const changes = indicators.map(i => Number(i.change_pct)).filter(Number.isFinite);
+      return {
+        industry: x.industry,
+        companies_mapped: x.companies_mapped || 0,
+        indicators,
+        count: indicators.length,
+        up: changes.filter(v => v > 0).length,
+        down: changes.filter(v => v < 0).length,
+        as_of: indicators.map(i => i.as_of || '').sort().pop() || x.as_of || '—',
+      };
+    }).sort((a, b) => b.count - a.count || b.companies_mapped - a.companies_mapped || String(a.industry).localeCompare(String(b.industry), 'zh-CN'));
+    const mapped = Array.isArray(d.coverage) ? d.coverage : [];
+    const covered = new Set(rows.map(x => x.industry));
+    const noLive = mapped.filter(x => !covered.has(x.industry));
+    const indicatorTotal = rows.reduce((n, x) => n + x.count, 0);
+    const companyTotal = mapped.reduce((n, x) => n + Number(x.companies || 0), 0);
+    const head = `<div class="res-kpis">${kpi('实时覆盖行业', rows.length, '主库')}${kpi('实时指标', indicatorTotal, '最新观测')}${kpi('行业映射公司记录', companyTotal, '本地申万缓存')}${kpi('最新数据日', rows[0]?.as_of || '—', '指标最大日期')}</div>` +
+      `<div class="res-notice notice">本表只使用本地主库实时接口，不再读取 025 静态排序快照。排序依据是实时指标数量与映射公司数，代表数据覆盖，不代表投资机会大小；价格/库存变化是行业代理事实，不等于具体公司利好或利空。</div>`;
+    const tableRows = rows.map((x, i) => `<tr><td>#${i + 1}</td><td><b>${esc2(x.industry)}</b></td>` +
+      `<td>${x.companies_mapped}</td><td>${x.count}</td>` +
+      `<td><span class="up">${x.up} 涨</span> / <span class="down">${x.down} 跌</span></td>` +
+      `<td>${esc2(x.as_of)}</td><td>${esc2(x.indicators.slice(0, 3).map(z => z.code).join('、') || '—')}</td></tr>`).join('');
+    const table = `<div class="tablebox"><table class="res-table"><thead><tr><th>排序</th><th>申万一级行业</th><th>映射公司</th><th>实时指标</th><th>指标变化</th><th>最新数据日</th><th>代表指标</th></tr></thead><tbody>${tableRows}</tbody></table></div>`;
+    const noLiveHtml = noLive.length ? `<details class="res-card" style="margin-top:12px"><summary>${noLive.length} 个行业有公司映射但没有免费高频实时指标，不参与排序</summary>` +
+      `<div class="res-footnote" style="margin-top:8px">${esc2(noLive.map(x => x.industry + '（' + x.companies + ' 家）').join('、'))}</div></details>` : '';
+    host.innerHTML = head + table + noLiveHtml +
+      `<div class="res-source">来源：本地主库 /api/research/industry-dashboard · 数据边界：${esc2(d.boundary || '')}</div>`;
+  }
+
+  function renderLiveIndustryData(d) {
+    const host = document.getElementById('mount-industryData');
+    if (!host) return;
+    const industries = d.industries || [];
+    const total = industries.reduce((n, x) => n + (x.indicators || []).length, 0);
+    const head = `<div class="res-kpis">${kpi('实时行业', industries.length, '主库')}${kpi('实时指标', total, '最新观测')}${kpi('映射公司记录', (d.coverage || []).reduce((n, x) => n + Number(x.companies || 0), 0), '本地映射')}</div>` +
+      `<div class="res-notice notice">本区只显示本地主库实时采集，不再读取 024 静态产业快照。“较上期”为最新观测相对上一观测的变化百分比；宏观指标为月度同比值的变化。价格/库存是行业事实，不构成公司利好或利空结论。</div>`;
+    const rows = industries.map(ind => (ind.indicators || []).map((x, i) =>
+      `<tr>${i === 0 ? `<td rowspan="${(ind.indicators || []).length}"><b>${esc2(ind.industry)}</b><div class="res-footnote">映射 ${ind.companies_mapped ?? 0} 家公司</div></td>` : ''}` +
+      `<td>${esc2(x.code)}</td><td>${esc2(industryKindLabel[x.kind] || x.kind)}</td><td>${num2(x.latest)}</td>` +
+      `<td>${esc2(x.unit)}</td><td class="${Number(x.change_pct) > 0 ? 'up' : (Number(x.change_pct) < 0 ? 'down' : '')}">${industryChange(x.change_pct)}</td>` +
+      `<td>${esc2(x.as_of)}</td><td>${esc2(x.source)}</td></tr>`).join('')).join('');
+    host.innerHTML = head + `<div class="tablebox"><table class="res-table"><thead><tr>` +
+      `<th>申万一级行业</th><th>指标</th><th>类型</th><th>最新值</th><th>单位</th><th>较上期</th><th>数据日</th><th>来源</th>` +
+      `</tr></thead><tbody>${rows}</tbody></table></div>` +
+      `<div class="res-source">来源：本地主库 /api/research/industry-dashboard · 数据边界：${esc2(d.boundary || '')}</div>`;
+  }
+
   /* ---------- bootstrap ---------- */
   (async () => {
     try {
@@ -354,14 +415,23 @@
       }).format(new Date(at)) + ' 北京时间';
     } catch (_) { /* keep the explicit unknown label if manifest is unavailable */ }
     const tasks = [
-      ['industryRadar', 'industries', renderIndustries],
       ['companyValidation', 'companies', renderCompanies],
       ['signalEvidence', 'signals', renderSignals],
-      ['industryData', 'industry_data', renderIndustryData],
       ['researchProgress', 'progress', renderProgress],
     ];
+    const liveTask = (async () => {
+      try {
+        const live = await getLive();
+        renderLiveIndustries(live);
+        renderLiveIndustryData(live);
+      } catch (e) {
+        mountError('industryRadar', e);
+        mountError('industryData', e);
+      }
+    })();
     await Promise.all(tasks.map(async ([id, name, fn]) => {
       try { fn(await get(name)); } catch (e) { mountError(id, e); }
     }));
+    await liveTask;
   })();
 })();
