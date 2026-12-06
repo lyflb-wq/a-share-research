@@ -1,11 +1,11 @@
 {
   "schema_version": "chatgpt-export-v1",
-  "generated_at": "2026-12-05T12:43:21+00:00",
+  "generated_at": "2026-12-06T00:50:20+00:00",
   "source_trade_date": "2026-12-04",
   "source_as_of": {
-    "market_environment": "2026-12-05T12:43:21.300149+00:00",
+    "market_environment": "2026-12-06T00:50:20.697344+00:00",
     "opportunity_scan": "2026-12-05 12:38:22.428438",
-    "research_pipeline_last_run": "2026-12-05 12:41:24.142431"
+    "research_pipeline_last_run": "2026-12-06 00:45:43.431009"
   },
   "data_nature": "static_readonly_mirror",
   "purpose": "公开只读研究镜像，供 ChatGPT 免费版通过公开 URL 读取；不是实时数据库连接",

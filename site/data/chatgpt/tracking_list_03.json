@@ -1,6 +1,6 @@
 {
   "schema_version": "chatgpt-export-v1",
-  "generated_at": "2026-12-05T12:43:21+00:00",
+  "generated_at": "2026-12-06T00:50:20+00:00",
   "source_trade_date": "2026-12-04",
   "data_nature": "static_readonly_mirror",
   "status": "ok",
@@ -2203,15 +2203,15 @@
       "status_label": "候选机会",
       "priority_tier": "C",
       "evidence_completeness": "low",
-      "latest_conclusion": null,
-      "latest_research_date": null,
+      "latest_conclusion": "证据不足",
+      "latest_research_date": "2026-12-05",
       "latest_change": "financial_new_period@2026-12-04：出现新的财务报告期；需复核经营与现金流判断。",
       "pending_change_count": 2,
       "last_snapshot_date": "2026-12-04",
       "close": 3.69,
       "pe_ttm": -65.2976,
       "pe_percentile_250d": null,
-      "needs_deep_research": true
+      "needs_deep_research": false
     },
     {
       "opportunity_id": "opp-25c3dda8-7c62-5f30-9275-39d872de6d2d",
@@ -2290,15 +2290,15 @@
       "status_label": "候选机会",
       "priority_tier": "C",
       "evidence_completeness": "low",
-      "latest_conclusion": null,
-      "latest_research_date": null,
+      "latest_conclusion": "证据不足",
+      "latest_research_date": "2026-12-05",
       "latest_change": "financial_new_period@2026-12-04：出现新的财务报告期；需复核经营与现金流判断。",
       "pending_change_count": 2,
       "last_snapshot_date": "2026-12-04",
       "close": 3.21,
       "pe_ttm": -8.5731,
       "pe_percentile_250d": null,
-      "needs_deep_research": true
+      "needs_deep_research": false
     },
     {
       "opportunity_id": "opp-e08f873c-a165-58e5-ad36-791f96847fcf",
@@ -2580,15 +2580,15 @@
       "status_label": "候选机会",
       "priority_tier": "C",
       "evidence_completeness": "low",
-      "latest_conclusion": null,
-      "latest_research_date": null,
+      "latest_conclusion": "证据不足",
+      "latest_research_date": "2026-12-05",
       "latest_change": "financial_new_period@2026-12-04：出现新的财务报告期；需复核经营与现金流判断。",
       "pending_change_count": 1,
       "last_snapshot_date": "2026-12-04",
       "close": 15.55,
       "pe_ttm": 23.1535,
       "pe_percentile_250d": 0.0357,
-      "needs_deep_research": true
+      "needs_deep_research": false
     },
     {
       "opportunity_id": "opp-502c6515-f95b-5489-98eb-4857de1cab0c",
@@ -2667,15 +2667,15 @@
       "status_label": "候选机会",
       "priority_tier": "B",
       "evidence_completeness": "low",
-      "latest_conclusion": null,
-      "latest_research_date": null,
+      "latest_conclusion": "证据不足",
+      "latest_research_date": "2026-12-05",
       "latest_change": "financial_new_period@2026-12-04：出现新的财务报告期；需复核经营与现金流判断。",
       "pending_change_count": 1,
       "last_snapshot_date": "2026-12-04",
       "close": 31.29,
       "pe_ttm": 178.6509,
       "pe_percentile_250d": 0.9547,
-      "needs_deep_research": true
+      "needs_deep_research": false
     },
     {
       "opportunity_id": "opp-f44dc8aa-f4cd-572e-9cdf-29cbc9954021",
@@ -2812,15 +2812,15 @@
       "status_label": "候选机会",
       "priority_tier": "C",
       "evidence_completeness": "low",
-      "latest_conclusion": null,
-      "latest_research_date": null,
+      "latest_conclusion": "证据不足",
+      "latest_research_date": "2026-12-05",
       "latest_change": "financial_new_period@2026-12-04：出现新的财务报告期；需复核经营与现金流判断。",
       "pending_change_count": 1,
       "last_snapshot_date": "2026-12-04",
       "close": 30.55,
       "pe_ttm": 989.599,
       "pe_percentile_250d": 0.1256,
-      "needs_deep_research": true
+      "needs_deep_research": false
     },
     {
       "opportunity_id": "opp-382be5ee-ca65-55f6-8e08-49e1a5adbead",
@@ -2870,15 +2870,15 @@
       "status_label": "候选机会",
       "priority_tier": "C",
       "evidence_completeness": "low",
-      "latest_conclusion": null,
-      "latest_research_date": null,
+      "latest_conclusion": "证据不足",
+      "latest_research_date": "2026-12-06",
       "latest_change": "financial_new_period@2026-12-04：出现新的财务报告期；需复核经营与现金流判断。",
       "pending_change_count": 1,
       "last_snapshot_date": "2026-12-04",
       "close": 6.74,
       "pe_ttm": -62.7724,
       "pe_percentile_250d": null,
-      "needs_deep_research": true
+      "needs_deep_research": false
     },
     {
       "opportunity_id": "opp-e78d122f-8e5d-5d41-99be-063757291ebc",
@@ -2928,15 +2928,15 @@
       "status_label": "候选机会",
       "priority_tier": "B",
       "evidence_completeness": "low",
-      "latest_conclusion": null,
-      "latest_research_date": null,
+      "latest_conclusion": "证据不足",
+      "latest_research_date": "2026-12-06",
       "latest_change": "financial_new_period@2026-12-04：出现新的财务报告期；需复核经营与现金流判断。",
       "pending_change_count": 1,
       "last_snapshot_date": "2026-12-04",
       "close": 9.98,
       "pe_ttm": 32.9286,
       "pe_percentile_250d": 0.0357,
-      "needs_deep_research": true
+      "needs_deep_research": false
     },
     {
       "opportunity_id": "opp-efb721f9-94a8-5225-8544-c725c5d85779",
@@ -3189,15 +3189,15 @@
       "status_label": "候选机会",
       "priority_tier": "C",
       "evidence_completeness": "low",
-      "latest_conclusion": null,
-      "latest_research_date": null,
+      "latest_conclusion": "证据不足",
+      "latest_research_date": "2026-12-06",
       "latest_change": "financial_new_period@2026-12-04：出现新的财务报告期；需复核经营与现金流判断。",
       "pending_change_count": 3,
       "last_snapshot_date": "2026-12-04",
       "close": 7.92,
       "pe_ttm": 24.4055,
       "pe_percentile_250d": 0.5879,
-      "needs_deep_research": true
+      "needs_deep_research": false
     },
     {
       "opportunity_id": "opp-5032698a-0886-5f25-9605-abbbe257b52d",
@@ -3624,15 +3624,15 @@
       "status_label": "候选机会",
       "priority_tier": "C",
       "evidence_completeness": "low",
-      "latest_conclusion": null,
-      "latest_research_date": null,
+      "latest_conclusion": "证据不足",
+      "latest_research_date": "2026-12-06",
       "latest_change": "financial_new_period@2026-12-04：出现新的财务报告期；需复核经营与现金流判断。",
       "pending_change_count": 1,
       "last_snapshot_date": "2026-12-04",
       "close": 8.6,
       "pe_ttm": 84.8617,
       "pe_percentile_250d": 0.4589,
-      "needs_deep_research": true
+      "needs_deep_research": false
     },
     {
       "opportunity_id": "opp-7c4de191-3db3-511b-a597-3e5c5667209b",
@@ -3682,15 +3682,15 @@
       "status_label": "候选机会",
       "priority_tier": "C",
       "evidence_completeness": "low",
-      "latest_conclusion": null,
-      "latest_research_date": null,
+      "latest_conclusion": "证据不足",
+      "latest_research_date": "2026-12-06",
       "latest_change": "financial_new_period@2026-12-04：出现新的财务报告期；需复核经营与现金流判断。",
       "pending_change_count": 1,
       "last_snapshot_date": "2026-12-04",
       "close": 6.18,
       "pe_ttm": 69.3874,
       "pe_percentile_250d": 0.0407,
-      "needs_deep_research": true
+      "needs_deep_research": false
     },
     {
       "opportunity_id": "opp-c2e20be6-24ce-5fcc-ba8d-c757c07b50bc",
