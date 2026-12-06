@@ -45,6 +45,12 @@ main{max-width:1280px;margin:0 auto;padding:16px 26px 64px}
   padding:16px 18px;margin-bottom:14px}
 .card h2{font-size:14px;margin:0 0 12px;color:var(--dim);font-weight:500}
 
+.regime{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center}
+.regime .pos{font-size:34px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.regime .plabel{font-size:13px;color:var(--dim);margin-top:4px}
+.regime .parts{display:flex;gap:22px;flex-wrap:wrap}
+.regime .p{font-size:12px;color:var(--dim)}
+.regime .p b{display:block;font-size:15px;color:var(--tx);font-variant-numeric:tabular-nums}
 .empty-hero{text-align:center;padding:46px 20px}
 .empty-hero .big{font-size:26px;font-weight:600;color:var(--dim)}
 .empty-hero .why{margin-top:16px;color:var(--dim);font-size:13px;line-height:2}
@@ -123,6 +129,7 @@ form.add input{width:100%}
   </nav>
 
   <section class="panel on" id="panel-picks">
+    <div class="card" id="regimeCard"></div>
     <div class="card" id="pickCard"></div>
   </section>
 
@@ -202,7 +209,7 @@ async function loadSnap(date){
   $('#asof').textContent = '数据截止 ' + s.as_of;
   $('#genAt').textContent = `生成于 ${s.generated_at} · 全市场扫描 ${s.pool_size} 只`;
   $('#warn').innerHTML = s.warning ? `<div class="warnbar">⚠ ${esc(s.warning)}</div>` : '';
-  renderStats(); renderPicks(); renderFactors(); renderHold();
+  renderStats(); renderRegime(); renderPicks(); renderFactors(); renderHold();
 }
 
 async function loadHold(){
@@ -242,6 +249,39 @@ function renderStats(){
     card('全市场扫描', s.pool_size, '主板 · 已过滤') +
     card('持仓', hv.length, mv?`${(mv/1e4).toFixed(1)} 万元`:'—') +
     card('浮动盈亏', (pnl>=0?'+':'')+pnl.toFixed(0), hv.length?'按最新收盘':'—', tone);
+}
+
+/* ---------- 市场状态 ---------- */
+function renderRegime(){
+  const g = S.snap?.regime || {};
+  const box = $('#regimeCard');
+  if(g.temp == null){ box.innerHTML = ''; return; }
+  const pos = g.position ?? 0;
+  const color = pos>=1 ? 'var(--good)' : pos>=0.6 ? '#9ad86a' :
+                pos>=0.3 ? 'var(--warn)' : 'var(--dim)';
+  const pct = Math.round(pos*100);
+  const parts = [
+    ['市场宽度', (g.breadth ?? '—') + '%'],
+    ['量能', (g.amount_ratio ?? '—') + ' 倍'],
+    ['涨停', (g.limit_up ?? '—') + ' 只'],
+    ['趋势', fmt(g.trend,2) + '%'],
+    ['波动', (g.vol ?? '—') + '%'],
+  ].map(([k,v])=>`<div class="p">${k}<b>${v}</b></div>`).join('');
+
+  box.innerHTML = `<div class="regime">
+    <div>
+      <div class="pos" style="color:${color}">${pct}%</div>
+      <div class="plabel">建议总仓位 · ${esc(g.label||'')}</div>
+    </div>
+    <div>
+      <div class="parts">${parts}</div>
+      <div class="hint" style="margin-top:10px">
+        市场温度 <b style="color:${color}">${fmt(g.temp,2)}</b>
+        —— 由宽度、量能、涨停数、趋势、波动五项合成。
+        温度决定<b>总仓位</b>，选股只决定<b>买哪几只</b>。
+      </div>
+    </div>
+  </div>`;
 }
 
 /* ---------- 今日推荐 ---------- */
@@ -293,8 +333,15 @@ function renderPicks(){
     </div>`;
   }).join('');
 
+  const rpos = (S.snap?.regime || {}).position;
+  const wpos = (rpos != null && rpos <= 0)
+    ? `<div class="warnbar" style="margin-bottom:14px">当前市场温度处于空仓档，以下名单仅供跟踪，不建议建仓。</div>`
+    : (rpos != null && rpos < 1
+        ? `<div class="hint" style="margin-bottom:12px">建议总仓位 ${Math.round(rpos*100)}%，名单按此比例分配资金。</div>`
+        : '');
   $('#pickCard').innerHTML = `
     <h2>今天过闸门的 ${picks.length} 只 —— 数量由市场决定，不是固定名单</h2>
+    ${wpos}
     ${items}
     <div class="hint">
       通过条件：综合分 ≥ ${g.min_score}、至少 ${g.min_strong_factors} 项因子 ≥ ${g.strong_z}、
