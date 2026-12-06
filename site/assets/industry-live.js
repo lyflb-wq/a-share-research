@@ -9,12 +9,27 @@
   const num = (v, d = 2) => (v === null || v === undefined || !Number.isFinite(Number(v))) ? '—' : Number(v).toFixed(d);
   const pct = (v) => (v === null || v === undefined || !Number.isFinite(Number(v))) ? '—' : (Number(v) > 0 ? '+' : '') + Number(v).toFixed(2) + '%';
   const kindLabel = { price: '价格', inventory: '库存', hog: '生猪产业链', macro: '宏观供需' };
-  const mount = () => document.getElementById('mount-industryData');
+  const mount = () => {
+    const source = document.getElementById('mount-industryData');
+    if (!source || !source.parentNode) return null;
+    // research-027.js replaces mount-industryData.innerHTML after its static
+    // 024 snapshot loads. Keep the live block in a sibling mount so the static
+    // renderer cannot wipe it, regardless of which fetch finishes first.
+    let host = document.getElementById('mount-industryData-live');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'mount-industryData-live';
+      host.className = 'res-mount';
+      source.parentNode.insertBefore(host, source.nextSibling);
+    }
+    return host;
+  };
   let attempts = 0;
 
   function renderLive(d) {
     const host = mount();
     if (!host) return;
+    host.innerHTML = '';
     const industries = d.industries || [];
     const total = industries.reduce((n, x) => n + (x.indicators || []).length, 0);
     const head = `<div class="res-card" style="margin-bottom:14px"><div class="res-card-head"><div>` +
@@ -41,6 +56,7 @@
   function renderError(message) {
     const host = mount();
     if (!host) return;
+    host.innerHTML = '';
     host.insertAdjacentHTML('beforeend', `<div class="res-card"><b>免费景气指标暂不可用</b>` +
       `<div class="res-footnote">${esc(message)}</div></div>`);
   }
