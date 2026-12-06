@@ -1,11 +1,17 @@
 /* Dashboard1 P0: global manual update entry + cross-page progress overlay.
  * Shared orchestrator (/api/update/*) with automatic updates. All progress is
  * read from the backend state machine; no fake timers or invented percentages.
+ *
+ * Visibility rule: the overlay follows an active update only. On a terminal
+ * state the result is shown briefly and then auto-closes, so it never hangs
+ * on screen. Routine status polling syncs the top button but never re-opens a
+ * finished overlay, and an explicit "收起" stays dismissed until a new run.
  */
 (function () {
   'use strict';
   var API_BASE = window.ASHARE_API_BASE || '';
   var POLL_MS = 2500;
+  var AUTO_HIDE_MS = 4000;  // 终态结果展示时长，之后自动关闭
 
   function $(id) { return document.getElementById(id); }
 
@@ -37,7 +43,12 @@
         '<button id="p0Stop" disabled style="border:1px solid #7f3b3b;background:#3a1d1d;color:#ffd7d7">停止更新</button>' +
       '</div>';
     document.body.appendChild(box);
-    $('p0Close').addEventListener('click', function () { box.style.display = 'none'; });
+    $('p0Close').addEventListener('click', function () {
+      // 用户主动收起：记住决定，例行轮询不得再把它弹回来。
+      userDismissed = true;
+      if (autoHideTimer) { clearTimeout(autoHideTimer); autoHideTimer = null; }
+      hideOverlay();
+    });
     $('p0Stop').addEventListener('click', stopUpdate);
     return box;
   }
@@ -62,15 +73,36 @@
     } catch (_) { return iso; }
   }
 
+  function isTerminal(status) {
+    return status === 'success' || status === 'failed' ||
+           status === 'cancelled' || status === 'skipped';
+  }
+
+  function hideOverlay() {
+    var box = $('p0UpdateOverlay');
+    if (box) box.style.display = 'none';
+  }
+
+  function scheduleAutoHide() {
+    if (autoHideTimer) clearTimeout(autoHideTimer);
+    autoHideTimer = setTimeout(function () {
+      hideOverlay();
+      autoHideTimer = null;
+    }, AUTO_HIDE_MS);
+  }
+
   var activeRunId = null;
   var timer = null;
   var lastStatus = null;
+  var trackedRunId = null;    // 当前正在展示的 run；变化时视为新任务
+  var userDismissed = false;  // 用户主动收起后不再自动弹出（直到新任务）
+  var autoHideTimer = null;
 
+  // render: 只填充内容与同步按钮，是否显示交给 reveal 决定。
   function render(s) {
-    if (!s || !s.run_id) return;
+    if (!s || !s.run_id) return null;
     activeRunId = s.run_id;
-    var box = ensureOverlay();
-    box.style.display = 'block';
+    ensureOverlay();
     var status = s.status || 'unknown';
     var label = STATUS_LABEL[status] || status;
     $('p0Title').textContent = '数据更新 · ' + (s.trigger === 'schedule' ? '自动' : '手动');
@@ -101,10 +133,30 @@
     stopBtn.disabled = !stoppable || status === 'stopping' || Boolean(s.stop_requested);
     stopBtn.textContent = status === 'stopping' ? '请求已提交' : '停止更新';
 
-    var terminal = status === 'success' || status === 'failed' || status === 'cancelled' || status === 'skipped';
+    var terminal = isTerminal(status);
     lastStatus = status;
     if (terminal && timer) { clearInterval(timer); timer = null; }
     syncTopButton(status);
+    return { status: status, terminal: terminal };
+  }
+
+  // reveal: 渲染并按状态决定显示 / 自动关闭。
+  function reveal(s) {
+    var info = render(s);
+    if (!info) return;
+    if (trackedRunId !== s.run_id) {
+      trackedRunId = s.run_id;
+      userDismissed = false;   // 新任务，重新允许展示
+    }
+    if (userDismissed) return;  // 用户已收起，不再自动弹出
+    var box = $('p0UpdateOverlay');
+    if (info.terminal) {
+      box.style.display = 'block';
+      scheduleAutoHide();
+    } else {
+      if (autoHideTimer) { clearTimeout(autoHideTimer); autoHideTimer = null; }
+      box.style.display = 'block';
+    }
   }
 
   function syncTopButton(status) {
@@ -126,7 +178,7 @@
   async function pollRun(runId) {
     try {
       var r = await fetch(API_BASE + '/api/update/' + encodeURIComponent(runId), { cache: 'no-store' });
-      if (r.ok) { render(await r.json()); return; }
+      if (r.ok) { reveal(await r.json()); return; }
     } catch (_) {}
   }
 
@@ -138,7 +190,12 @@
       var run = d.run;
       if (run && run.run_id) {
         activeRunId = run.run_id;
-        render(run);
+        if (!isTerminal(run.status)) {
+          reveal(run);               // 进行中：跟随并展示进度
+          startPolling(run.run_id);
+        } else {
+          syncTopButton(run.status); // 已完成：只同步按钮，绝不弹窗
+        }
       } else {
         syncTopButton('idle');
       }
@@ -159,18 +216,23 @@
       if (!r.ok) throw new Error(d.detail || '请求失败');
       if (!d.accepted) {
         if (d.status) syncTopButton(d.status);
+        userDismissed = false;
         ensureOverlay().style.display = 'block';
         $('p0Status').textContent = d.message || '已有任务运行中，不能重复启动';
         if (d.run_id) { activeRunId = d.run_id; startPolling(d.run_id); }
+        else scheduleAutoHide();
         return;
       }
       activeRunId = d.run_id;
-      render({ run_id: d.run_id, trigger: d.trigger, status: 'queued', started_at: d.started_at,
+      userDismissed = false;
+      reveal({ run_id: d.run_id, trigger: d.trigger, status: 'queued', started_at: d.started_at,
                progress_percent: 0, stage_details: [], data_cutoff: null });
       startPolling(d.run_id);
     } catch (e) {
+      userDismissed = false;
       ensureOverlay().style.display = 'block';
       $('p0Status').textContent = '启动失败：' + e.message + '（写入操作请从本地后端页面打开）';
+      scheduleAutoHide();
     }
   }
 
