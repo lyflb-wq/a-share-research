@@ -1,6 +1,6 @@
 {
   "schema_version": "chatgpt-export-v2",
-  "generated_at": "2026-12-06T02:22:27+00:00",
+  "generated_at": "2026-12-06T02:48:50+00:00",
   "source_trade_date": "2026-12-04",
   "data_nature": "static_readonly_mirror",
   "counts": {
@@ -13,7 +13,7 @@
     {
       "status": "ok",
       "decision": {
-        "decision_id": "rec-a79b308b8cd292d77ad5",
+        "decision_id": "rec-b78a21aeb8e8ab8a01a1",
         "code": "sh.600188",
         "stock_name": "兖矿能源",
         "industry": "煤炭",
@@ -61,6 +61,11 @@
           "ai_status": "暂不推荐",
           "data_gaps": [],
           "deep_report_id": "deep-84fdfc25d7512cea5e1d",
+          "historical_signal": {
+            "direction": "observe",
+            "signal_id": "sig-42e33514-89c3-5315-8b9c-cfa5286fbdb9",
+            "status": "created"
+          },
           "reasons": [
             "有主库行业观测",
             "已检查1条反面证据",
@@ -70,9 +75,17 @@
           "rules": "recommendation-engine-v1"
         },
         "model_version": "recommendation-engine-v1",
-        "created_at": "2026-12-06T01:51:16.700127"
+        "created_at": "2026-12-06T02:46:17.704036"
       },
       "history": [
+        {
+          "history_id": "rh-4a80b765e682436308fe",
+          "from_status": "暂不推荐",
+          "to_status": "暂不推荐",
+          "reason": "有主库行业观测；已检查1条反面证据；AI综合研判建议：暂不推荐；AI发现实质反面证据，规则层不覆盖该否决意见",
+          "triggered_by": "recommendation-engine-v1",
+          "changed_at": "2026-12-06T02:46:17.713040"
+        },
         {
           "history_id": "rh-b09a85fad8cf93c6edee",
           "from_status": "暂不推荐",
@@ -350,7 +363,7 @@
     {
       "status": "ok",
       "decision": {
-        "decision_id": "rec-c5c5c0da21d3bd5c0d2d",
+        "decision_id": "rec-1b5c4e477c4e7f234ea3",
         "code": "sh.600227",
         "stock_name": "赤天化",
         "industry": "基础化工",
@@ -396,6 +409,11 @@
           "ai_status": "暂不推荐",
           "data_gaps": [],
           "deep_report_id": "deep-d7b8edd9f77ffdf80129",
+          "historical_signal": {
+            "direction": "observe",
+            "signal_id": "sig-c9abc09b-4421-543b-9195-e6fa63b92d37",
+            "status": "created"
+          },
           "reasons": [
             "有主库行业观测",
             "已检查3条反面证据",
@@ -405,9 +423,17 @@
           "rules": "recommendation-engine-v1"
         },
         "model_version": "recommendation-engine-v1",
-        "created_at": "2026-12-06T01:46:46.208868"
+        "created_at": "2026-12-06T02:46:17.888045"
       },
       "history": [
+        {
+          "history_id": "rh-eaf429a3f12b62d3e079",
+          "from_status": "暂不推荐",
+          "to_status": "暂不推荐",
+          "reason": "有主库行业观测；已检查3条反面证据；AI综合研判建议：暂不推荐；AI发现实质反面证据，规则层不覆盖该否决意见",
+          "triggered_by": "recommendation-engine-v1",
+          "changed_at": "2026-12-06T02:46:17.896966"
+        },
         {
           "history_id": "rh-812bf1a721f02b591262",
           "from_status": null,
@@ -1269,7 +1295,7 @@
     {
       "status": "ok",
       "decision": {
-        "decision_id": "rec-ff05846b5e1de5d74fc9",
+        "decision_id": "rec-cf1f36c4f67a9200a2bb",
         "code": "sh.600354",
         "stock_name": "敦煌种业",
         "industry": "农林牧渔",
@@ -1319,6 +1345,11 @@
             "无正式深度研究报告"
           ],
           "deep_report_id": null,
+          "historical_signal": {
+            "direction": "observe",
+            "signal_id": "sig-66ed0055-ac7e-5fda-a577-7ffaf6fae699",
+            "status": "created"
+          },
           "reasons": [
             "缺正式深度研究报告",
             "有主库行业观测",
@@ -1328,9 +1359,17 @@
           "rules": "recommendation-engine-v1"
         },
         "model_version": "recommendation-engine-v1",
-        "created_at": "2026-12-06T01:42:34.811253"
+        "created_at": "2026-12-06T02:46:18.068808"
       },
       "history": [
+        {
+          "history_id": "rh-ef3dc8cc7cddf6247554",
+          "from_status": "暂不推荐",
+          "to_status": "暂不推荐",
+          "reason": "缺正式深度研究报告；有主库行业观测；AI综合研判建议：暂不推荐；AI发现实质反面证据，规则层不覆盖该否决意见",
+          "triggered_by": "recommendation-engine-v1",
+          "changed_at": "2026-12-06T02:46:18.077822"
+        },
         {
           "history_id": "rh-33d27f5e1d0eeb4f2ba8",
           "from_status": null,
@@ -2060,7 +2099,7 @@
     {
       "status": "ok",
       "decision": {
-        "decision_id": "rec-57449022fec167961ed9",
+        "decision_id": "rec-282978dbe9275fd44b3e",
         "code": "sh.600589",
         "stock_name": "大位科技",
         "industry": "计算机",
@@ -2107,6 +2146,11 @@
           "ai_status": "暂不推荐",
           "data_gaps": [],
           "deep_report_id": "deep-0fc8c98400ebc885bb32",
+          "historical_signal": {
+            "direction": "observe",
+            "signal_id": "sig-c7b8e9cd-4d9d-54d1-8306-3af7110ad9a1",
+            "status": "created"
+          },
           "reasons": [
             "无可用行业景气观测",
             "已检查3条反面证据",
@@ -2116,9 +2160,17 @@
           "rules": "recommendation-engine-v1"
         },
         "model_version": "recommendation-engine-v1",
-        "created_at": "2026-12-06T01:40:45.553020"
+        "created_at": "2026-12-06T02:46:18.260270"
       },
       "history": [
+        {
+          "history_id": "rh-e183e71616b8e205fb2a",
+          "from_status": "暂不推荐",
+          "to_status": "暂不推荐",
+          "reason": "无可用行业景气观测；已检查3条反面证据；AI综合研判建议：暂不推荐；AI发现实质反面证据，规则层不覆盖该否决意见",
+          "triggered_by": "recommendation-engine-v1",
+          "changed_at": "2026-12-06T02:46:18.269316"
+        },
         {
           "history_id": "rh-17512e37dd293e6a1cd6",
           "from_status": "重点观察",
@@ -3013,7 +3065,7 @@
     {
       "status": "ok",
       "decision": {
-        "decision_id": "rec-74c94159d25e2c840c4e",
+        "decision_id": "rec-2cbe5a0a177a5ebc78df",
         "code": "sh.600600",
         "stock_name": "青岛啤酒",
         "industry": "食品饮料",
@@ -3064,6 +3116,11 @@
           "ai_status": "暂不推荐",
           "data_gaps": [],
           "deep_report_id": "deep-c4167597ba046c6f05b4",
+          "historical_signal": {
+            "direction": "observe",
+            "signal_id": "sig-1eb65b8a-5a73-5ffb-991f-0f303bc96efb",
+            "status": "created"
+          },
           "reasons": [
             "有主库行业观测",
             "已检查2条反面证据",
@@ -3073,9 +3130,17 @@
           "rules": "recommendation-engine-v1"
         },
         "model_version": "recommendation-engine-v1",
-        "created_at": "2026-12-06T01:40:45.400178"
+        "created_at": "2026-12-06T02:46:18.452832"
       },
       "history": [
+        {
+          "history_id": "rh-aed59d25f81519674b0e",
+          "from_status": "暂不推荐",
+          "to_status": "暂不推荐",
+          "reason": "有主库行业观测；已检查2条反面证据；AI综合研判建议：暂不推荐；AI发现实质反面证据，规则层不覆盖该否决意见",
+          "triggered_by": "recommendation-engine-v1",
+          "changed_at": "2026-12-06T02:46:18.461601"
+        },
         {
           "history_id": "rh-6f3d6302208bbafe35e1",
           "from_status": "重点观察",
@@ -4392,7 +4457,7 @@
     {
       "status": "ok",
       "decision": {
-        "decision_id": "rec-22eb3786166f7b1a99ea",
+        "decision_id": "rec-1bd7cd8e532a5c5c0f10",
         "code": "sh.600601",
         "stock_name": "方正科技",
         "industry": "电子",
@@ -4440,6 +4505,11 @@
           "ai_status": "暂不推荐",
           "data_gaps": [],
           "deep_report_id": "deep-6da55f881639aa76ac78",
+          "historical_signal": {
+            "direction": "observe",
+            "signal_id": "sig-cb393439-3f0e-50ae-9bed-7de0e93c308d",
+            "status": "created"
+          },
           "reasons": [
             "无可用行业景气观测",
             "已检查3条反面证据",
@@ -4449,9 +4519,17 @@
           "rules": "recommendation-engine-v1"
         },
         "model_version": "recommendation-engine-v1",
-        "created_at": "2026-12-06T01:40:45.704654"
+        "created_at": "2026-12-06T02:46:18.637224"
       },
       "history": [
+        {
+          "history_id": "rh-5292504f9fdd91fd891c",
+          "from_status": "暂不推荐",
+          "to_status": "暂不推荐",
+          "reason": "无可用行业景气观测；已检查3条反面证据；AI综合研判建议：暂不推荐；AI发现实质反面证据，规则层不覆盖该否决意见",
+          "triggered_by": "recommendation-engine-v1",
+          "changed_at": "2026-12-06T02:46:18.646153"
+        },
         {
           "history_id": "rh-73154fbaac3934cd3675",
           "from_status": "重点观察",
@@ -5349,7 +5427,7 @@
     {
       "status": "ok",
       "decision": {
-        "decision_id": "rec-a4ca61b5e2ee2b01cae9",
+        "decision_id": "rec-29303d8e723995017abd",
         "code": "sh.600814",
         "stock_name": "杭州解百",
         "industry": "商贸零售",
@@ -5406,6 +5484,11 @@
           "ai_status": "",
           "data_gaps": [],
           "deep_report_id": "deep-8ad22a96e33c229cdfd1",
+          "historical_signal": {
+            "direction": "observe",
+            "signal_id": "sig-8b9f7698-bd4b-50e7-bbe4-57d8010f9f56",
+            "status": "created"
+          },
           "reasons": [
             "AI综合研判未完成",
             "无可用行业景气观测",
@@ -5414,9 +5497,17 @@
           "rules": "recommendation-engine-v1"
         },
         "model_version": "recommendation-engine-v1",
-        "created_at": "2026-12-06T01:45:03.830829"
+        "created_at": "2026-12-06T02:46:18.820342"
       },
       "history": [
+        {
+          "history_id": "rh-e134d648be963176437d",
+          "from_status": "暂不推荐",
+          "to_status": "暂不推荐",
+          "reason": "AI综合研判未完成；无可用行业景气观测；已检查3条反面证据",
+          "triggered_by": "recommendation-engine-v1",
+          "changed_at": "2026-12-06T02:46:18.829522"
+        },
         {
           "history_id": "rh-4381a39a8ef77aa43a6c",
           "from_status": null,
@@ -6236,7 +6327,7 @@
     {
       "status": "ok",
       "decision": {
-        "decision_id": "rec-aab2e77aae961ea80033",
+        "decision_id": "rec-cc87eb274387e270ff5b",
         "code": "sh.603262",
         "stock_name": "技源集团",
         "industry": "食品饮料",
@@ -6288,6 +6379,11 @@
             "无正式深度研究报告"
           ],
           "deep_report_id": null,
+          "historical_signal": {
+            "direction": "observe",
+            "signal_id": "sig-95972718-36e9-5dde-8b59-a686b4048ba2",
+            "status": "created"
+          },
           "reasons": [
             "缺正式深度研究报告",
             "有主库行业观测",
@@ -6297,9 +6393,17 @@
           "rules": "recommendation-engine-v1"
         },
         "model_version": "recommendation-engine-v1",
-        "created_at": "2026-12-06T01:44:56.280715"
+        "created_at": "2026-12-06T02:46:18.998444"
       },
       "history": [
+        {
+          "history_id": "rh-d99f07bf58c26680e64e",
+          "from_status": "暂不推荐",
+          "to_status": "暂不推荐",
+          "reason": "缺正式深度研究报告；有主库行业观测；AI综合研判建议：暂不推荐；AI发现实质反面证据，规则层不覆盖该否决意见",
+          "triggered_by": "recommendation-engine-v1",
+          "changed_at": "2026-12-06T02:46:19.007674"
+        },
         {
           "history_id": "rh-6462374ca2b76f72d7b7",
           "from_status": null,
