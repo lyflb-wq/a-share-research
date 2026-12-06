@@ -102,6 +102,7 @@ form.add input{width:100%}
     <span class="meta" id="asof">—</span>
     <span class="spacer"></span>
     <select id="dateSel"></select>
+    <button id="publishBtn">发布到线上</button>
     <button id="refreshBtn" class="primary">重新选股</button>
   </div>
   <div class="meta" id="genAt" style="margin-top:5px"></div>
@@ -171,6 +172,7 @@ async function boot(){
     if(STATIC){
       $('#dateSel').style.display='none';
       $('#refreshBtn').style.display='none';
+      $('#publishBtn').style.display='none';
       await loadSnap();
       loadHoldStatic();
       return;
@@ -462,6 +464,25 @@ $('#refreshBtn').onclick = async ()=>{
     }
   }catch(e){ toast('失败：'+e.message); }
   b.disabled=false; b.textContent='重新选股';
+};
+
+$('#publishBtn').onclick = async ()=>{
+  const b=$('#publishBtn'); b.disabled=true; b.textContent='发布中…';
+  try{
+    await api('/api/publish',{method:'POST'});
+    const t0=Date.now();
+    while(Date.now()-t0 < 900000){
+      await new Promise(r=>setTimeout(r,1500));
+      const st = await api('/api/publish/status');
+      if(!st.running){
+        b.disabled=false; b.textContent='发布到线上';
+        if(st.ok){ toast('已发布，约 1 分钟后线上生效'); }
+        else { toast('发布失败，看控制台'); console.warn(st.log); }
+        return;
+      }
+    }
+  }catch(e){ toast('失败：'+e.message); }
+  b.disabled=false; b.textContent='发布到线上';
 };
 
 document.querySelectorAll('.tab').forEach(t=>{
