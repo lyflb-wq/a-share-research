@@ -5,7 +5,7 @@
  const hero=main.querySelector('.hero'),summaryGrid=hero?.nextElementSibling,quality=main.querySelector('#qualityNotice')?.closest('.notice');
  const section=(selector)=>main.querySelector(selector)?.closest('section.section');
  const performance=section('#perf3w'),scan=section('#manualScan'),daily=section('#manualDaily'),manualUpdate=section('#manualUpdate'),environment=section('#marketEnvWorkbench'),opportunity=section('#opportunityWorkbench'),tracking=section('#trackingWorkbench');
- const CAPTIONS={market:'市场环境与全局数据',radar:'动态候选，不设固定名额',opportunities:'四策略独立发现',tracking:'发现→研究→跟踪→更新判断的完整历史',research:'逐只核查证据和风险',ai:'离线任务包，非模型结论',signals:'019 技术观察状态，非 023 实证',strategy:'历史候选未来窗口跟踪',system:'研究系统状态'};
+ const CAPTIONS={market:'市场环境与全局数据',radar:'动态候选，不设固定名额',opportunities:'四策略独立发现',tracking:'发现→研究→跟踪→更新判断的完整历史',research:'逐只核查证据和风险',ai:'离线任务包，非模型结论',signals:'技术观察状态，非历史实证',strategy:'历史候选未来窗口跟踪',system:'研究系统状态'};
  const groups=[
   // 静态“重点候选”快照已移除：它来自 2026-12-01 技术扫描、与正式机会库零重叠，
   // 现价与估值均为历史值，不能代表当前机会。市场总览只保留本地 Live API 数据。
@@ -17,8 +17,8 @@
   {id:'ai',label:'AI研究'},
   // DEV_TASK_033-C: 整页仅展示 2026-12-01 静态扫描快照（无有效状态、无持久化信号、
   // 与研究流程无引用关系），按方案三暂时隐藏入口。面板、渲染函数、底层数据与 API 全部保留。
-  {id:'signals',label:'信号中心',hidden:true,placeholder:true,status:'019 技术观察池已接入；023 历史实证单列',title:'信号生命周期与触发复核',body:'本页展示的是 019 扫描生成的技术观察状态（突破、回撤、修复等）和对应价位，不是 DEV_TASK_023 的历史实证结果，也不是已触发的买入信号。023 的 IC、分位收益、NW t 值与成本敏感性请在 <a data-open-panel="signalEvidence" href="#panel-signalEvidence">历史信号实证</a> 查看。条件触发复核、信号历史、规则版本追踪仍待持久化引擎接入；当前不会生成买入指令，也不会连接券商。'},
-  {id:'strategy',label:'策略表现',nodes:[performance],placeholder:true,status:'历史跟踪已接入；023 为独立历史实证',title:'模拟组合与策略评估',body:'这里的 3/6/12 周是当前机会表的未来窗口跟踪统计，样本为 0 时显示“待积累”，不能据此得出实证结论。DEV_TASK_023 是基于 2023-12 至 2026-12 全库历史截面的独立研究，样本、口径和统计方法均不同，详见 <a data-open-panel="signalEvidence" href="#panel-signalEvidence">历史信号实证</a>。回测与模拟组合尚未接入，后续纳入交易成本、印花税、滑点、涨跌停、停牌、T+1和仓位约束。'},
+  {id:'signals',label:'信号中心',hidden:true,placeholder:true,status:'技术观察已接入；历史实证单列',title:'信号生命周期与触发复核',body:'本页展示的是自动机会发现生成的技术观察状态（突破、回撤、修复等）和对应价位，不是独立历史实证结果，也不是已触发的买入信号。历史信号的有效性系数、分位收益与交易成本敏感性请在 <a data-open-panel="signalEvidence" href="#panel-signalEvidence">历史信号实证</a> 查看。条件触发复核、信号历史、规则版本追踪仍待持久化引擎接入；当前不会生成买入指令，也不会连接券商。'},
+  {id:'strategy',label:'策略表现',nodes:[performance],placeholder:true,status:'历史跟踪已接入；历史实证单列',title:'模拟组合与策略评估',body:'这里的 3/6/12 周是当前机会表的未来窗口跟踪统计，样本为 0 时显示“待积累”，不能据此得出实证结论。独立历史实证是基于 2023-12 至 2026-12 全库历史截面的研究，样本、口径和统计方法均不同，详见 <a data-open-panel="signalEvidence" href="#panel-signalEvidence">历史信号实证</a>。回测与模拟组合尚未接入，后续纳入交易成本、印花税、滑点、涨跌停、停牌、T+1和仓位约束。'},
   {id:'system',label:'系统监控',nodes:[quality,manualUpdate,scan,daily],placeholder:false,status:'本地 Live API；统一更新走隔离副本，更新期间持续可读',title:'数据质量与服务状态',body:'市场环境、机会发现、机会跟踪、个股驱动与研究数据读取本地后端 Live API；3/6/12 周跟踪仍来自静态扫描快照，页面标注更新时间。顶部“立即更新”为全局入口，自动与手动共用同一编排：先在隔离副本采集与研究，校验通过后原子切换数据版本，更新期间本页持续读取上一版有效数据、后端不中断。进度浮层显示真实阶段与失败原因，可安全停止；自动更新在工作日 15:30/20:30 由常驻后端调度，独立技术信号不阻塞核心链路。'}
  ];
  const nav=document.createElement('nav');nav.className='workspace-nav';nav.setAttribute('aria-label','研究工作区');
@@ -92,7 +92,7 @@
   const snapAt=fmtAt(d.updated_at);
   stampNote('panel-market','数据性质：市场环境工作台与全市场涨跌广度均读取本地 Live API；个股机会请到“机会发现”查看正式机会库。');
   stampNote('panel-radar','机会雷达已并入“机会发现”：正式机会来自本地后端四策略扫描，不使用静态快照。');
-  stampNote('panel-strategy','数据性质：3/6/12 周为机会表未来窗口跟踪统计（静态扫描快照 '+snapAt+'），样本为 0 时不是实证结论；DEV_TASK_023 独立历史实证见“历史信号实证”。');
+  stampNote('panel-strategy','数据性质：3/6/12 周为机会表未来窗口跟踪统计（静态扫描快照 '+snapAt+'），样本为 0 时不是实证结论；独立历史实证见“历史信号实证”。');
   stampNote('panel-system','数据性质：历史库覆盖与最新交易日来自本地实时接口；已分析比例、估值覆盖、补查与扫描状态来自候选快照（'+snapAt+'）。');
  };
  document.addEventListener('ashare:data-loaded',e=>applyDashboardData(e.detail||{}));
@@ -381,7 +381,7 @@
     '<h3 style="margin-top:14px">经营状态与数据资格</h3><details><summary>财务指标与限制</summary><pre>'+safe(JSON.stringify({financial_state:f,data_quality:q,versions:d.versions,signal:d.signal_record},null,2))+'</pre></details>'+
     '<h3 style="margin-top:14px">机会状态历史</h3><div class="tablebox"><table><thead><tr><th>时间</th><th>变化</th><th>依据</th><th>来源</th></tr></thead><tbody>'+(hist.map(x=>'<tr><td>'+safe(x.changed_at)+'</td><td>'+safe(x.from_label||x.from_status||'—')+' → '+safe(x.to_label)+'</td><td>'+safe(x.reason)+'</td><td>'+safe(x.source)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">暂无状态变化</td></tr>')+'</tbody></table></div>'+
     '<div class="toolbar" style="margin-top:12px"><select id="oppNewStatus"><option value="researching">深入研究</option><option value="watching">观察等待</option><option value="confirmed">确认</option><option value="invalidated">失效</option><option value="expired">到期</option></select><input id="oppStatusReason" placeholder="状态变更依据"><button id="oppStatusApply">更新状态</button></div><div id="oppStatusHint" class="k"></div>'+
-    '<div class="top" style="margin-top:16px"><b>个股深度验证报告（020）</b><button id="deepGenerate">生成 / 打开深度研究</button></div><div id="deepHint" class="k">报告按机会的数据截止日生成；只使用现有真实数据，缺失项明确标记。</div><div id="deepReport" class="card" style="margin-top:10px"><div class="empty">尚未加载深度研究报告。</div></div>';
+    '<div class="top" style="margin-top:16px"><b>个股深度研究报告</b><button id="deepGenerate">生成 / 打开深度研究</button></div><div id="deepHint" class="k">报告按机会的数据截止日生成；只使用现有真实数据，缺失项明确标记。</div><div id="deepReport" class="card" style="margin-top:10px"><div class="empty">尚未加载深度研究报告。</div></div>';
    document.getElementById('deepGenerate')?.addEventListener('click',()=>openDeepResearch(id));
    document.getElementById('oppStatusApply')?.addEventListener('click',async()=>{
     const hint=document.getElementById('oppStatusHint');
@@ -455,13 +455,13 @@ function trackValue(v){return v===null||v===undefined||v===''?'—':(typeof v===
 function trackPct(v){return v===null||v===undefined?'—':(Number(v)*100).toFixed(1)+'%';}
 function trackListRows(items){
  if(!items||!items.length)return '<tr><td colspan="9" class="empty">当前没有符合筛选条件的机会；不为凑数降低标准。</td></tr>';
- const ADM={eligible_020:'符合 020 准入',pending:'待验证',not_admitted:'不符合准入',excluded:'已排除'};
+ const ADM={eligible_020:'符合深度研究门槛',pending:'等待证据核实',not_admitted:'未达到准入要求',excluded:'已排除'};
  return items.map(x=>{
   const isSub=x.source_type==='026_candidate'||String(x.opportunity_id||'').startsWith('sub-');
-  const src=isSub?((x.source_badge||'026 研究对象')+' · '+(ADM[x.admission]||'准入待确认')):(x.source_type_label||'019 策略机会');
+  const src=isSub?((x.source_badge||'人工研究对象')+' · '+(ADM[x.admission]||'准入待确认')):(x.source_type_label||'自动发现机会');
   const status=isSub&&x.status==='candidate'&&x.admission!=='eligible_020'?'未准入研究对象':(isSub&&x.status==='watching'?'研究对象 · 继续观察':(x.status_label||TRACK_LABEL[x.status]||x.status));
   return '<tr data-trackid="'+safe(x.opportunity_id||'')+'" style="cursor:pointer"><td><b>'+safe(x.stock_name||'—')+'</b><div class="panel-caption">'+safe(x.plain_code||x.code)+(isSub?' · '+safe(x.opportunity_id):'')+'</div></td>'+
-   '<td>'+safe(x.strategy_label||x.strategy||'025 行业发现 / 026 候选验证')+'<div class="panel-caption">'+safe(src)+'</div></td>'+
+   '<td>'+safe(x.strategy_label||x.strategy||'行业发现 / 候选研究')+'<div class="panel-caption">'+safe(src)+'</div></td>'+
    '<td>'+safe(x.discovery_date||'—')+'</td><td>'+safe(status)+'</td><td>'+safe(x.priority_tier||'—')+' / '+safe(x.evidence_completeness||'—')+'</td>'+
    '<td>'+safe(x.latest_conclusion||'尚无报告')+'</td><td>'+safe(x.latest_research_date||'—')+'</td><td>'+safe((x.latest_change||'—').slice(0,70))+'</td>'+
    '<td>'+(x.pending_change_count?'<span class="pill">'+x.pending_change_count+' 项待复核</span>':(x.needs_deep_research?'<span class="panel-caption">待研究</span>':'—'))+'</td></tr>';
@@ -501,7 +501,7 @@ async function loadTrackPending(){
  try{
   const r=await fetch(API_BASE+'/api/tracking/pending?t='+Date.now(),{cache:'no-store'});const d=await r.json().catch(()=>({}));
   const items=d.items||[];
-  host.innerHTML='<table><thead><tr><th>股票</th><th>策略</th><th>原因</th></tr></thead><tbody>'+(items.map(x=>'<tr><td>'+safe(x.stock_name||x.plain_code)+'</td><td>'+safe(x.strategy_label||x.strategy)+'</td><td>'+(x.needs_deep_research?'待生成020深度研究报告':'')+(x.pending_change_count?' '+x.pending_change_count+' 项变化待复核':'')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">暂无待处理事项</td></tr>')+'</tbody></table>';
+  host.innerHTML='<table><thead><tr><th>股票</th><th>策略</th><th>原因</th></tr></thead><tbody>'+(items.map(x=>'<tr><td>'+safe(x.stock_name||x.plain_code)+'</td><td>'+safe(x.strategy_label||x.strategy)+'</td><td>'+(x.needs_deep_research?'待生成深度研究报告':'')+(x.pending_change_count?' '+x.pending_change_count+' 项变化待复核':'')+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">暂无待处理事项</td></tr>')+'</tbody></table>';
  }catch(e){host.innerHTML='<div class="empty">待办读取失败：'+safe(e.message)+'</div>';}
 }
 async function loadTrackArchive(){
@@ -521,7 +521,7 @@ async function openTrackDetail(id){
   if(!r.ok)throw new Error(d.detail||('HTTP '+r.status));
   const b=d.basic_info||{},o=d.original_discovery||{},snap=d.latest_snapshot||{},m=snap.market||{},f=snap.financial||{},ind=snap.industry||{};
   const list=(arr,key)=>'<ul class="panel-caption">'+(arr||[]).map(x=>'<li>'+safe(key?x[key]:x)+'</li>').join('')+'</ul>';
-  const reports=(d.reports||[]).map(x=>'<div class="evidence-row"><div class="evidence-row-head"><b>'+safe(x.conclusion_label)+'</b><span class="panel-caption">'+safe(x.research_date)+' · 截止 '+safe(x.data_cutoff)+'</span></div><div class="evidence-row-detail">'+safe(x.model_version)+' · <button data-reportid="'+safe(x.report_id)+'" class="track-report-btn">查看报告</button></div></div>').join('')||'<div class="panel-caption">尚无020研究报告</div>';
+  const reports=(d.reports||[]).map(x=>'<div class="evidence-row"><div class="evidence-row-head"><b>'+safe(x.conclusion_label)+'</b><span class="panel-caption">'+safe(x.research_date)+' · 截止 '+safe(x.data_cutoff)+'</span></div><div class="evidence-row-detail">'+safe(x.model_version)+' · <button data-reportid="'+safe(x.report_id)+'" class="track-report-btn">查看报告</button></div></div>').join('')||'<div class="panel-caption">尚无深度研究报告</div>';
   const changes=(d.changes||[]).map(x=>'<div class="evidence-row"><div class="evidence-row-head"><b>'+safe(x.change_type)+'</b><span class="panel-caption">'+safe(x.data_date)+'</span></div><div class="evidence-row-detail">'+safe(x.impact)+'</div><div class="evidence-source">'+safe(x.conclusion_note)+'</div></div>').join('')||'<div class="panel-caption">暂无变化提示</div>';
   const hist=(d.status_history||[]).map(x=>'<tr><td>'+safe(x.changed_at)+'</td><td>'+safe(x.from_label||x.from_status||'—')+' → '+safe(x.to_label||x.to_status)+'</td><td>'+safe(x.reason)+'</td><td>'+safe(x.source)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">暂无状态变化</td></tr>';
   const finRows=Object.entries(f.items||{}).map(([k,v])=>'<tr><td>'+safe(k)+'</td><td>'+trackValue(v.value)+' '+safe(v.unit||'')+'</td><td>'+safe(v.period_end)+'</td><td>'+(v.backtest_eligible?'可回测':'不可严格回测')+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">财务数据不足</td></tr>';
@@ -530,9 +530,9 @@ async function openTrackDetail(id){
   const pqHist=(rp.history||[]).map(x=>'<tr><td>'+safe(x.created_at)+'</td><td>'+safe(x.queue_from_label||'—')+' → '+safe(x.queue_label)+'</td><td>'+safe(x.source==='manual'?'人工':'规则')+'</td><td>'+safe(x.change_reason)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">暂无队列调整记录</td></tr>';
   const pqOpts=Object.keys(PQ_LABEL).map(q=>'<option value="'+q+'"'+(q===cur.queue?' selected':'')+'>'+PQ_LABEL[q]+'</option>').join('');
   const isSub=String(id).startsWith('sub-');
-  const identity=isSub?'<div class="panel-caption">非 019 正式机会 · 研究对象 '+safe(id)+(d.status_history?.[0]?.reason?' · '+safe(d.status_history[0].reason):'')+'</div>':'';
+  const identity=isSub?'<div class="panel-caption">非自动发现的正式机会 · 研究对象 '+safe(id)+(d.status_history?.[0]?.reason?' · '+safe(d.status_history[0].reason):'')+'</div>':'';
   const pqBlock='<h3 style="margin-top:14px">研究优先级（独立于机会状态）</h3>'+
-   '<div class="metrics"><div class="metric"><span class="k">当前队列</span><b>'+safe(cur.queue_label||'未分类')+'</b></div><div class="metric"><span class="k">分类来源</span><b>'+safe(cur.source==='manual'?'人工保留':(cur.source==='rule'?'规则分类':'—'))+'</b></div><div class="metric"><span class="k">证据截止</span><b>'+safe(cur.as_of||'—')+'</b></div><div class="metric"><span class="k">020结论</span><b>'+safe(cur.report_conclusion_label||'尚无报告')+'</b></div></div>'+
+   '<div class="metrics"><div class="metric"><span class="k">当前队列</span><b>'+safe(cur.queue_label||'未分类')+'</b></div><div class="metric"><span class="k">分类来源</span><b>'+safe(cur.source==='manual'?'人工保留':(cur.source==='rule'?'规则分类':'—'))+'</b></div><div class="metric"><span class="k">证据截止</span><b>'+safe(cur.as_of||'—')+'</b></div><div class="metric"><span class="k">深度研究结论</span><b>'+safe(cur.report_conclusion_label||'尚无报告')+'</b></div></div>'+
    '<p class="panel-caption">分类理由：'+safe((cur.reasons||[]).join('；')||'—')+'</p>'+
    '<p class="panel-caption">关键证据：'+safe((rev.facts||[]).slice(0,3).map(x=>x.text).join('；')||'—')+'</p>'+
    '<p class="panel-caption">关键缺失：'+safe((rev.gaps||[]).slice(0,3).join('；')||'—')+'</p>'+
@@ -553,7 +553,7 @@ async function openTrackDetail(id){
    try{const rr=await fetch(API_BASE+'/api/deep-validation/report/'+encodeURIComponent(btn.dataset.reportid)+'?t='+Date.now(),{cache:'no-store'});const dd=await rr.json().catch(()=>({}));if(!rr.ok)throw new Error(dd.detail||'HTTP '+rr.status);const tmp=document.createElement('div');tmp.id='deepReport';box.appendChild(tmp);renderDeepReport(dd);}catch(e){box.innerHTML='<div class="empty">报告读取失败：'+safe(e.message)+'</div>';}
   }));
   document.getElementById('trackGenerate')?.addEventListener('click',async()=>{
-   const hint=document.getElementById('trackHint2');if(!hint)return;hint.textContent='正在生成020深度研究报告…';
+   const hint=document.getElementById('trackHint2');if(!hint)return;hint.textContent='正在生成深度研究报告…';
    let secret=sessionStorage.getItem('aShareScanButtonSecret')||'';
    const post=token=>fetch(API_BASE+'/api/deep-validation/generate',{method:'POST',headers:{'Content-Type':'application/json',...(token?{'Authorization':'Bearer '+token}:{})},body:JSON.stringify({opportunity_id:id})});
    try{let rr=await post(secret);if(rr.status===401){secret=prompt('请输入后端授权码');if(!secret)return;sessionStorage.setItem('aShareScanButtonSecret',secret);rr=await post(secret);}const dd=await rr.json().catch(()=>({}));if(!rr.ok)throw new Error(dd.detail||'生成失败');hint.textContent='报告已生成：'+((dd.persistence||{}).status||'已保存');openTrackDetail(id);loadTrackOverview();loadTrackList();loadTrackPending();}catch(e){hint.textContent='生成失败：'+e.message;}
@@ -613,7 +613,7 @@ function renderPriority(items){
  const by={priority:[],watch:[],parked:[]};
  (items||[]).forEach(x=>{if(by[x.queue])by[x.queue].push(x);});
  const heads={
-  priority:'<tr><th>股票</th><th>策略</th><th>进入优先研究原因</th><th>020结论</th><th>关键证据 / 缺失项</th><th>待办</th></tr>',
+  priority:'<tr><th>股票</th><th>策略</th><th>进入优先研究原因</th><th>深度研究结论</th><th>关键证据 / 缺失项</th><th>待办</th></tr>',
   watch:'<tr><th>股票</th><th>策略</th><th>当前已有证据</th><th>还缺关键证据</th><th>升级为优先的条件</th><th>操作</th></tr>',
   parked:'<tr><th>股票</th><th>策略</th><th>暂不研究原因</th><th>历史档案</th><th>机会状态</th><th>操作</th></tr>'
  };
