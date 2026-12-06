@@ -4,12 +4,12 @@
  const sections=[...main.querySelectorAll(':scope > section.section')];
  const hero=main.querySelector('.hero'),summaryGrid=hero?.nextElementSibling,quality=main.querySelector('#qualityNotice')?.closest('.notice');
  const section=(selector)=>main.querySelector(selector)?.closest('section.section');
- const candidate=section('#candidates'),performance=section('#perf3w'),scan=section('#manualScan'),daily=section('#manualDaily'),manualUpdate=section('#manualUpdate'),environment=section('#marketEnvWorkbench'),opportunity=section('#opportunityWorkbench'),tracking=section('#trackingWorkbench');
+ const performance=section('#perf3w'),scan=section('#manualScan'),daily=section('#manualDaily'),manualUpdate=section('#manualUpdate'),environment=section('#marketEnvWorkbench'),opportunity=section('#opportunityWorkbench'),tracking=section('#trackingWorkbench');
  const CAPTIONS={market:'市场环境与全局数据',radar:'动态候选，不设固定名额',opportunities:'四策略独立发现',tracking:'发现→研究→跟踪→更新判断的完整历史',research:'逐只核查证据和风险',ai:'离线任务包，非模型结论',signals:'019 技术观察状态，非 023 实证',strategy:'历史候选未来窗口跟踪',system:'研究系统状态'};
  const groups=[
-  // DEV_TASK_033-C 补充验收：原 radar 面板内的“重点候选”是 033-A A3 保留的本地研究资产，
-  // 与 71 条正式机会零重叠。迁回市场总览复用原 section 与 render()，不恢复静态“动态候选池”入口。
-  {id:'market',label:'市场总览',nodes:[environment,hero,summaryGrid,candidate]},
+  // 静态“重点候选”快照已移除：它来自 2026-12-01 技术扫描、与正式机会库零重叠，
+  // 现价与估值均为历史值，不能代表当前机会。市场总览只保留本地 Live API 数据。
+  {id:'market',label:'市场总览',nodes:[environment,hero,summaryGrid]},
   {id:'radar',label:'机会雷达',nodes:[]},
   {id:'opportunities',label:'机会发现',nodes:[opportunity]},
   {id:'tracking',label:'机会跟踪',nodes:[tracking]},
@@ -90,8 +90,8 @@
   ].map(([k,v])=>'<div class="system-item"><span class="panel-caption">'+k+'</span><b>'+String(v)+'</b></div>').join('');
   const fmtAt=v=>v?new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date(v))+' 北京时间':'时间未知';
   const snapAt=fmtAt(d.updated_at);
-  stampNote('panel-market','数据性质：市场环境工作台读取本地 Live API；“重点候选”与概要候选数量来自静态扫描快照（'+snapAt+'），不是当前有效机会或实时价格。');
-  stampNote('panel-radar','数据性质：重点候选来自静态扫描快照（'+snapAt+'），不是本工作台实时结果。');
+  stampNote('panel-market','数据性质：市场环境工作台与全市场涨跌广度均读取本地 Live API；个股机会请到“机会发现”查看正式机会库。');
+  stampNote('panel-radar','机会雷达已并入“机会发现”：正式机会来自本地后端四策略扫描，不使用静态快照。');
   stampNote('panel-strategy','数据性质：3/6/12 周为机会表未来窗口跟踪统计（静态扫描快照 '+snapAt+'），样本为 0 时不是实证结论；DEV_TASK_023 独立历史实证见“历史信号实证”。');
   stampNote('panel-system','数据性质：历史库覆盖与最新交易日来自本地实时接口；已分析比例、估值覆盖、补查与扫描状态来自候选快照（'+snapAt+'）。');
  };
