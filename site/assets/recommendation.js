@@ -73,6 +73,7 @@
       `<td>${esc(h.to_status)}</td><td>${esc(h.reason)}</td></tr>`).join('');
     const tracking = (d.tracking || []).map(t => `<tr><td>${esc(t.snapshot_date)}</td><td>${esc(t.strategy)}</td>` +
       `<td>${esc((t.payload || {}).as_of || '—')}</td></tr>`).join('');
+    const signal = (dec.payload || {}).historical_signal || {};
     box.innerHTML = '<div class="top"><b>' + esc(dec.stock_name || code) + ' ' + esc(code) + '</b>' +
       `<span class="res-pill ${statusClass(dec.status)}">${esc(dec.status)}</span></div>` +
       `<div class="res-para" style="margin-top:8px"><b>核心投资逻辑：</b>${esc(dec.core_logic)}</div>` +
@@ -82,13 +83,14 @@
       `<div><span class="res-sub">关键反面证据</span><div class="res-para">${listText(dec.contrary_evidence)}</div>` +
       `<span class="res-sub">主要风险</span><div class="res-para">${listText(dec.risks)}</div>` +
       `<span class="res-sub">逻辑失效条件</span><div class="res-para">${listText(dec.invalidation_conditions)}</div></div></div>` +
-      `<div class="res-notice notice" style="margin-top:10px"><b>AI综合研判：</b>${esc(ai.summary || '未完成')} · ` +
+      `<div class="res-notice notice" style="margin-top:10px"><b>AI综合研判：</b>${esc(ai.core_logic || '未完成')} · ` +
       `建议 ${esc(ai.status_suggestion || '—')} · 置信 ${esc(ai.confidence || '—')} · 模型 ${esc((d.ai || {}).model || '—')}</div>` +
       `<div class="res-sub res-sep">AI事实证据</div><div class="res-para">${listText(ai.fact_evidence)}</div>` +
       `<div class="res-sub res-sep">AI推断</div><div class="res-para">${listText(ai.inference)}</div>` +
       `<div class="res-sub res-sep">数据缺口</div><div class="res-para">${listText(ai.data_gaps)}</div>` +
       `<div class="res-sub res-sep">推荐历史版本</div><div class="tablebox"><table class="res-table"><thead><tr><th>时间</th><th>原状态</th><th>新状态</th><th>触发原因</th></tr></thead><tbody>${hist || '<tr><td colspan="4">暂无历史版本</td></tr>'}</tbody></table></div>` +
-      `<div class="res-sub res-sep">机会跟踪关联</div><div class="tablebox"><table class="res-table"><thead><tr><th>快照日</th><th>策略</th><th>数据日</th></tr></thead><tbody>${tracking || '<tr><td colspan="3">暂无跟踪快照</td></tr>'}</tbody></table></div>`;
+      `<div class="res-sub res-sep">机会跟踪关联</div><div class="tablebox"><table class="res-table"><thead><tr><th>快照日</th><th>策略</th><th>数据日</th></tr></thead><tbody>${tracking || '<tr><td colspan="3">暂无跟踪快照</td></tr>'}</tbody></table></div>` +
+      `<div class="res-sub res-sep">历史实证关联</div><div class="res-para">${signal.signal_id ? esc(signal.signal_id + ' · ' + signal.direction + ' · ' + signal.status) : '该决策尚未进入历史实证'}</div>`;
   }
 
   async function loadDetail(code) {
