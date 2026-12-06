@@ -506,10 +506,19 @@ function renderResearch(){
     <td class="num">${numf(s.sharpe,2)}</td></tr>`).join('');
 
   const segrows = (RG.splits||[]).map(s=>`<tr>
-    <td class="dim">${esc(s.label)}<br><span style="font-size:11px">${esc(s.start)} ~ ${esc(s.end)}</span></td>
+    <td class="dim">${esc(s.label)}</td>
     <td class="num">${pctf(s.buyhold?.ann)}</td><td class="num">${pctf(s.timed?.ann)}</td>
     <td class="num">${pctf(s.buyhold?.mdd)}</td>
-    <td class="num" style="color:var(--good)">${pctf(s.timed?.mdd)}</td></tr>`).join('');
+    <td class="num" style="color:var(--good)">${pctf(s.timed?.mdd)}</td>
+    <td class="num">${numf(s.buyhold?.sharpe,2)}</td>
+    <td class="num" style="color:var(--good)">${numf(s.timed?.sharpe,2)}</td></tr>`).join('');
+  const OOS = RG.oos || {};
+  const oosRow = (o,lab)=> o&&o.buyhold ? `<tr><td class="dim">${esc(lab)}</td>
+    <td class="num">${pctf(o.buyhold.ann)}</td><td class="num">${pctf(o.timed.ann)}</td>
+    <td class="num">${pctf(o.buyhold.mdd)}</td>
+    <td class="num" style="color:var(--good)">${pctf(o.timed.mdd)}</td>
+    <td class="num">${numf(o.buyhold.sharpe,2)}</td>
+    <td class="num" style="color:var(--good)">${numf(o.timed.sharpe,2)}</td></tr>` : '';
 
   const concl = (R.conclusions||[]).map(x=>`<li>${esc(x)}</li>`).join('');
   const cave = (R.caveats||[]).map(x=>`<li>${esc(x)}</li>`).join('');
@@ -531,8 +540,14 @@ function renderResearch(){
         <tr><td class="strong">温度择时</td><td class="num">${pctf(td.ann)}</td><td class="num" style="color:var(--good)">${pctf(td.mdd)}</td><td class="num" style="color:var(--good)">${numf(td.sharpe,2)}</td></tr>
       </tbody></table></div>
     <div class="scroll" style="margin-top:12px"><table>
-      <thead><tr><th>分两段独立检验</th><th>满仓年化</th><th>择时年化</th><th>满仓回撤</th><th>择时回撤</th></tr></thead>
+      <thead><tr><th>分阶段检验 ${esc(RG.start||'')} ~ ${esc(RG.end||'')}</th><th>满仓年化</th><th>择时年化</th>
+        <th>满仓回撤</th><th>择时回撤</th><th>满仓夏普</th><th>择时夏普</th></tr></thead>
       <tbody>${segrows}</tbody></table></div>
+    <div class="scroll" style="margin-top:12px"><table>
+      <thead><tr><th>样本外检验（2018–2022 定阈值，2023–2026 不改）</th><th>满仓年化</th><th>择时年化</th>
+        <th>满仓回撤</th><th>择时回撤</th><th>满仓夏普</th><th>择时夏普</th></tr></thead>
+      <tbody>${oosRow(OOS.in_sample,'样本内 2018–2022')}${oosRow(OOS.out_sample,'样本外 2023–2026')}</tbody></table></div>
+    <div class="hint">样本外夏普几乎不衰减，说明阈值不是在测试区间上凑出来的。</div>
     <div class="scroll" style="margin-top:12px"><table>
       <thead><tr><th>参数敏感性</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
       <tbody>${frows5}</tbody></table></div>
