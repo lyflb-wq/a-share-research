@@ -1,10 +1,15 @@
 {
- "generated_at": "2026-12-06T23:43:42",
+ "generated_at": "2026-12-06T23:45:59",
  "period": {
   "start": "2024-06-28",
   "end": "2026-11-06",
   "periods": 30,
   "obs": 54068
+ },
+ "market_dominance": {
+  "corr": 0.906,
+  "r2": 0.821,
+  "n": 30
  },
  "factors": [
   {

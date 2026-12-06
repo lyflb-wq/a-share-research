@@ -126,7 +126,7 @@ form.add input{width:100%}
     <div class="tab on" data-tab="picks">今日推荐</div>
     <div class="tab" data-tab="hold">我的持仓</div>
     <div class="tab" data-tab="factors">因子说明</div>
-    <div class="tab" data-tab="research">验证</div>
+    <div class="tab" data-tab="research">依据</div>
   </nav>
 
   <section class="panel on" id="panel-picks">
@@ -497,11 +497,28 @@ function bar(v, max, posColor, negColor){
 function renderResearch(){
   const R = S.research;
   const box = $('#researchCard');
-  if(!R){ box.innerHTML = '<div class="empty-hero"><div class="big" style="font-size:16px">暂无验证数据</div></div>'; return; }
+  if(!R){ box.innerHTML = '<div class="empty-hero"><div class="big" style="font-size:16px">暂无研究数据</div></div>'; return; }
   const P = R.period || {};
+  const MD = R.market_dominance || {};
+  const r2 = MD.r2!=null ? (MD.r2*100).toFixed(1)+'%' : '—';
 
   const concl = (R.conclusions||[]).map(x=>`<li>${esc(x)}</li>`).join('');
   const cave = (R.caveats||[]).map(x=>`<li>${esc(x)}</li>`).join('');
+
+  const rg = R.regime || {};
+  const full = rg.full || {};
+  const bh = full.buyhold || {}, td = full.timed || {};
+  const segrows = (rg.splits||[]).map(s=>`<tr>
+    <td class="dim">${esc(s.label)}<br><span style="font-size:11px">${esc(s.start)} ~ ${esc(s.end)}</span></td>
+    <td class="num">${pctf(s.buyhold?.ann)}</td><td class="num">${pctf(s.timed?.ann)}</td>
+    <td class="num">${pctf(s.buyhold?.mdd)}</td>
+    <td class="num" style="color:var(--good)">${pctf(s.timed?.mdd)}</td></tr>`).join('');
+  const sensrows = (rg.sensitivity||[]).map(s=>`<tr>
+    <td class="num">${esc(s.band)}</td><td class="num">${pctf(s.ann)}</td>
+    <td class="num">${pctf(s.mdd)}</td><td class="num">${numf(s.sharpe,2)}</td></tr>`).join('');
+  const singlerows = (rg.singles||[]).map(s=>`<tr>
+    <td>${esc(s.label)}</td><td class="num">${pctf(s.ann)}</td>
+    <td class="num">${pctf(s.mdd)}</td><td class="num">${numf(s.sharpe,2)}</td></tr>`).join('');
 
   const fmax = Math.max(...(R.factors||[]).map(f=>Math.abs(f.ic||0)), 0.01);
   const frows = (R.factors||[]).map(f=>`<tr>
@@ -525,62 +542,33 @@ function renderResearch(){
   const crows = (R.cost_sensitivity||[]).map(c=>`<tr>
     <td class="num">${(c.cost*100).toFixed(1)}%</td><td class="num">${pctf(c.ann)}</td></tr>`).join('');
 
-  const rg = R.regime || {};
-  const full = rg.full || {};
-  const bh = full.buyhold || {}, td = full.timed || {};
-  const segrows = (rg.splits||[]).map(s=>`<tr>
-    <td class="dim">${esc(s.label)}<br><span style="font-size:11px">${esc(s.start)} ~ ${esc(s.end)}</span></td>
-    <td class="num">${pctf(s.buyhold?.ann)}</td><td class="num">${pctf(s.timed?.ann)}</td>
-    <td class="num">${pctf(s.buyhold?.mdd)}</td>
-    <td class="num" style="color:var(--good)">${pctf(s.timed?.mdd)}</td></tr>`).join('');
-  const sensrows = (rg.sensitivity||[]).map(s=>`<tr>
-    <td class="num">${esc(s.band)}</td><td class="num">${pctf(s.ann)}</td>
-    <td class="num">${pctf(s.mdd)}</td><td class="num">${numf(s.sharpe,2)}</td></tr>`).join('');
-  const singlerows = (rg.singles||[]).map(s=>`<tr>
-    <td>${esc(s.label)}</td><td class="num">${pctf(s.ann)}</td>
-    <td class="num">${pctf(s.mdd)}</td><td class="num">${numf(s.sharpe,2)}</td></tr>`).join('');
-
   box.innerHTML = `
-    <h2>结论</h2>
-    <ul style="margin:0 0 18px 18px;padding:0;line-height:2;font-size:13.5px">${concl}</ul>
+    <div style="text-align:center;padding:10px 0 18px">
+      <div style="font-size:13px;color:var(--dim)">这套系统的收益波动中，由市场（而非选股）解释的比例</div>
+      <div style="font-size:44px;font-weight:700;color:var(--acc);line-height:1.2;margin-top:4px">${r2}</div>
+      <div class="hint" style="margin-top:4px">策略与等权基准的相关系数 ${numf(MD.corr,3)} · ${MD.n||0} 期月度数据</div>
+    </div>
+    <div class="warnbar" style="background:#1a2333;border-color:#2b5a8c;color:#a8d3ff">
+      所以这套系统是<b>两层</b>结构：市场状态决定<b>总仓位</b>（第一层），因子打分只决定<b>买哪几只</b>（第二层）。
+      下面的数据按这个顺序排列。
+    </div>
 
-    <h2>一、单因子信息系数（IC）· ${P.periods} 期 · ${(P.obs||0).toLocaleString()} 条观测</h2>
+    <h2 style="margin-top:22px">第一层：市场状态 → 总仓位</h2>
     <div class="scroll"><table>
-      <thead><tr><th>因子</th><th>IC 均值</th><th>ICIR</th><th>IC&gt;0 占比</th><th>t 值</th><th></th></tr></thead>
-      <tbody>${frows}</tbody></table></div>
-    <div class="hint">t 值绝对值 ≥ 2 视为统计上显著（绿色）。IC 是因子值与未来 20 日收益的秩相关。</div>
-
-    <h2 style="margin-top:22px">二、综合分五分组年化收益</h2>
-    <div class="scroll"><table>
-      <thead><tr><th>分组</th><th>平均月收益</th><th>年化</th><th>胜率</th></tr></thead>
-      <tbody>${qrows}</tbody></table></div>
-
-    <h2 style="margin-top:22px">三、按分数选股 vs 等权基准（扣 0.3% 双边成本）</h2>
-    <div class="scroll"><table>
-      <thead><tr><th>方案</th><th>策略年化</th><th>基准年化</th><th>超额</th><th>最大回撤</th><th>夏普</th></tr></thead>
-      <tbody>${srows}</tbody></table></div>
-
-    <h2 style="margin-top:22px">四、成本敏感性（选前 30 只）</h2>
-    <div class="scroll"><table>
-      <thead><tr><th>单次成本</th><th>策略年化</th></tr></thead><tbody>${crows}</tbody></table></div>
-    <div class="hint">毛超额约 +2.9%/年，月度换手成本约 3.6%/年 —— 正好抵消。</div>
-
-    <h2 style="margin-top:22px">五、市场状态层验证</h2>
-    <div class="scroll"><table>
-      <thead><tr><th>全样本</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
+      <thead><tr><th>全样本 ${rg.full?.buyhold?.n||''} 个交易日</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
       <tbody>
         <tr><td>一直满仓</td><td class="num">${pctf(bh.ann)}</td><td class="num">${pctf(bh.mdd)}</td><td class="num">${numf(bh.sharpe,2)}</td></tr>
         <tr><td class="strong">温度择时</td><td class="num">${pctf(td.ann)}</td><td class="num" style="color:var(--good)">${pctf(td.mdd)}</td><td class="num" style="color:var(--good)">${numf(td.sharpe,2)}</td></tr>
       </tbody></table></div>
 
     <div class="scroll" style="margin-top:14px"><table>
-      <thead><tr><th>分段</th><th>满仓年化</th><th>择时年化</th><th>满仓回撤</th><th>择时回撤</th></tr></thead>
+      <thead><tr><th>分两段各自检验</th><th>满仓年化</th><th>择时年化</th><th>满仓回撤</th><th>择时回撤</th></tr></thead>
       <tbody>${segrows}</tbody></table></div>
 
     <div class="scroll" style="margin-top:14px"><table>
       <thead><tr><th>参数敏感性</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
       <tbody>${sensrows}</tbody></table></div>
-    <div class="hint">四组阈值结果接近 → 不是拟合出来的。</div>
+    <div class="hint">四组阈值结论一致 → 不是靠某一组凑出来的。</div>
 
     <div class="scroll" style="margin-top:14px"><table>
       <thead><tr><th>单指标对照</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
@@ -588,7 +576,28 @@ function renderResearch(){
     <div class="hint">合成反而不如单用量能/宽度 —— 说明涨停家数与波动在稀释信号。
       但单挑最强者属于样本内选择，故暂不改动。</div>
 
-    <h2 style="margin-top:22px">六、这套结论的边界</h2>
+    <h2 style="margin-top:26px">第二层：因子 → 买哪几只</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>因子</th><th>IC 均值</th><th>ICIR</th><th>IC&gt;0 占比</th><th>t 值</th><th></th></tr></thead>
+      <tbody>${frows}</tbody></table></div>
+    <div class="hint">t 值绝对值 ≥ 2 视为统计上显著（绿色）。IC = 因子值与未来 20 日收益的秩相关。${P.periods} 期 · ${(P.obs||0).toLocaleString()} 条观测。</div>
+
+    <div class="scroll" style="margin-top:14px"><table>
+      <thead><tr><th>综合分五分组</th><th>平均月收益</th><th>年化</th><th>胜率</th></tr></thead>
+      <tbody>${qrows}</tbody></table></div>
+
+    <div class="scroll" style="margin-top:14px"><table>
+      <thead><tr><th>按分数选股 vs 等权基准（扣 0.3% 成本）</th><th>策略年化</th><th>基准年化</th><th>超额</th><th>最大回撤</th><th>夏普</th></tr></thead>
+      <tbody>${srows}</tbody></table></div>
+
+    <div class="scroll" style="margin-top:14px"><table>
+      <thead><tr><th>成本敏感性（选前 30 只）</th><th>策略年化</th></tr></thead><tbody>${crows}</tbody></table></div>
+    <div class="hint">毛超额约 +2.9%/年，月度换手成本约 3.6%/年 —— 正好抵消。</div>
+
+    <h2 style="margin-top:26px">结论</h2>
+    <ul style="margin:0 0 18px 18px;padding:0;line-height:2;font-size:13.5px">${concl}</ul>
+
+    <h2 style="margin-top:18px">这套结论的边界</h2>
     <ul style="margin:0 0 0 18px;padding:0;line-height:2;font-size:12.5px;color:var(--dim)">${cave}</ul>
     <div class="hint">生成于 ${esc(R.generated_at||'')} · 回测区间 ${esc(P.start||'')} ~ ${esc(P.end||'')}</div>`;
 }
