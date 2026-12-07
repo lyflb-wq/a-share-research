@@ -587,6 +587,12 @@ function renderResearch(){
     <td class="num">${pctf(y.strategy)}</td><td class="num">${pctf(y.bench)}</td>
     <td class="num" style="color:${y.excess>=0?'var(--good)':'var(--bad)'}">${pctf(y.excess)}</td>
     <td class="num">${pctf(y.win)}</td></tr>`).join('');
+  const CT = R.construction || {};
+  const ctRows = (CT.rows||[]).map(x=>`<tr>
+    <td class="dim">${esc(x.label)}</td>
+    <td class="num" style="color:${x.excess>=0?'var(--good)':'var(--bad)'}">${pctf(x.excess)}</td>
+    <td class="num">${numf(x.t,2)}</td>
+    <td class="num dim">${pctf(x.turn)}</td></tr>`).join('');
   const HZ = R.horizon || [];
   const hzRows = HZ.map(x=>{
     const lab = x.H<20 ? (x.H+' 日') : (x.H/20).toFixed(1).replace('.0','')+' 月';
@@ -656,6 +662,21 @@ function renderResearch(){
     <div class="hint"><b style="color:var(--warn)">怎么读</b>：超额 +7.0% 但 t=1.24，
       且集中在 2020(+54.6%)、2022(+27.6%)、2026(+21.7%) 三年，2025 年 −26.1%。
       <b>这是有方向性的信号，不是稳定收益。</b></div>
+
+    <h2 style="margin-top:26px">组合构造优化（10 种方案实测）</h2>
+    <div class="hint" style="margin-bottom:10px">
+      信号不变，只改「怎么组组合」。${esc(CT.period||'')}，含 −15% 止损。
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>方案</th><th>超额</th><th>t 值</th><th>换手</th></tr></thead>
+      <tbody>${ctRows}</tbody></table></div>
+    <div class="hint">
+      <b style="color:var(--good)">两个改动有效且合理</b>：单行业最多 1 只（分散更彻底）、
+      换仓缓冲 20%（旧票没掉出前 20% 就不换，换手 179%→169%）。<br>
+      <b style="color:var(--bad)">两个反直觉发现</b>：剔除小市值反而更差（−2.78%，信号就在小盘里）；
+      重叠持仓更差（−3.80%，筹码信号只维持 1 个月，分批持有会拖过有效期）。<br>
+      <b style="color:var(--warn)">诚实提示</b>：t 从 0.88 提到 1.31，仍远低于 2.0，且测了 10 种方案，改善在噪音范围内。
+    </div>
 
     <h2 style="margin-top:26px">换仓频率：两个因子衰减完全不同</h2>
     <div class="hint" style="margin-bottom:10px">
