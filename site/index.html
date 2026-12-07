@@ -573,6 +573,17 @@ function renderResearch(){
     <td class="num">${pctf(y.strategy)}</td><td class="num">${pctf(y.bench)}</td>
     <td class="num" style="color:${y.excess>=0?'var(--good)':'var(--bad)'}">${pctf(y.excess)}</td>
     <td class="num">${pctf(y.win)}</td></tr>`).join('');
+  const HZ = R.horizon || [];
+  const hzRows = HZ.map(x=>{
+    const lab = x.H<20 ? (x.H+' 日') : (x.H/20).toFixed(1).replace('.0','')+' 月';
+    const best = x.excess === Math.max(...HZ.map(y=>y.excess));
+    return `<tr${best?' style="background:#12351f"':''}><td class="num">${lab}</td>
+      <td class="num">${x.n}</td>
+      <td class="num" style="color:${x.excess>=0?'var(--good)':'var(--bad)'}">${pctf(x.excess)}</td>
+      <td class="num">${numf(x.t,2)}</td>
+      <td class="num dim">${pctf(x.cost)}</td>
+      <td class="num">${pctf(x.win)}</td></tr>`;
+  }).join('');
   const brCost = (BR.cost_sensitivity||[]).map(c=>`<tr><td class="num">${(c.cost*100).toFixed(1)}%</td>
     <td class="num">${pctf(c.ann)}</td><td class="num" style="color:${c.excess>=0?'var(--good)':'var(--bad)'}">${pctf(c.excess)}</td>
     <td class="num">${numf(c.t,2)}</td></tr>`).join('');
@@ -631,6 +642,20 @@ function renderResearch(){
     <div class="hint"><b style="color:var(--warn)">怎么读</b>：超额 +7.0% 但 t=1.24，
       且集中在 2020(+54.6%)、2022(+27.6%)、2026(+21.7%) 三年，2025 年 −26.1%。
       <b>这是有方向性的信号，不是稳定收益。</b></div>
+
+    <h2 style="margin-top:26px">持有期选择（21 年，五个周期实测）</h2>
+    <div class="hint" style="margin-bottom:10px">
+      同一套因子，按不同周期换仓。<b>短周期不是「调个参数」，是被交易成本吃光。</b>
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>持有期</th><th>期数</th><th>超额</th><th>t 值</th><th>年成本</th><th>胜率</th></tr></thead>
+      <tbody>${hzRows}</tbody></table></div>
+    <div class="hint">
+      <b style="color:var(--bad)">≤2 周明确亏钱</b>（−5.31%、−1.75%，t 为负），因为年成本 7%~15%；
+      <b style="color:var(--good)">3 个月最优</b>（+2.80%，成本仅 1.2%）。
+      1–2 个月之间的差异都在噪音里（t 全在 ±0.4 内），别过度解读。
+      <b>所以本系统默认按季度换仓。</b>
+    </div>
 
     <h2 style="margin-top:26px">第一层：市场状态 → 总仓位</h2>
     <div class="scroll"><table>
