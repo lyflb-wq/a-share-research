@@ -587,6 +587,12 @@ function renderResearch(){
     <td class="num">${pctf(y.strategy)}</td><td class="num">${pctf(y.bench)}</td>
     <td class="num" style="color:${y.excess>=0?'var(--good)':'var(--bad)'}">${pctf(y.excess)}</td>
     <td class="num">${pctf(y.win)}</td></tr>`).join('');
+  const ST = R.size_tradeoff || {};
+  const stRows = (ST.rows||[]).map(x=>`<tr><td class="dim">${esc(x.period)}</td>
+    ${["n10","n20","n50","n100"].map(k=>{
+      const v=x[k]; if(!v) return '<td class="num">—</td>';
+      return `<td class="num" style="color:${v[0]>=0?'var(--good)':'var(--bad)'}">${pctf(v[0])}<span class="dim" style="font-size:11px"> / t${numf(v[1],1)}</span></td>`;
+    }).join('')}</tr>`).join('');
   const CT = R.construction || {};
   const ctRows = (CT.rows||[]).map(x=>`<tr>
     <td class="dim">${esc(x.label)}</td>
@@ -662,6 +668,21 @@ function renderResearch(){
     <div class="hint"><b style="color:var(--warn)">怎么读</b>：超额 +7.0% 但 t=1.24，
       且集中在 2020(+54.6%)、2022(+27.6%)、2026(+21.7%) 三年，2025 年 −26.1%。
       <b>这是有方向性的信号，不是稳定收益。</b></div>
+
+    <h2 style="margin-top:26px">持有数量的取舍：越集中越赌</h2>
+    <div class="hint" style="margin-bottom:10px">
+      同一信号，只改持有数量。单元格＝超额 / t 值。${esc(ST.note||'')}
+    </div>
+    <div class="scroll"><table>
+      <thead><tr><th>时段</th><th>前 10</th><th>前 20</th><th>前 50</th><th>前 100</th></tr></thead>
+      <tbody>${stRows}</tbody></table></div>
+    <div class="hint">
+      <b style="color:var(--bad)">前 10 只的问题</b>：2013-2017 超额 +23.8%（t=2.1），
+      但 2021-2026 只剩 +2.3%（t=0.5）——个股噪声盖过了信号。<br>
+      <b style="color:var(--good)">前 100 只的优势</b>：全样本 t=3.0，三个时段 t 值分别 2.9 / 0.9 / 1.2，
+      <b>最稳定</b>，代价是超额从 +12.1% 降到 +7.1%。<br>
+      <b>取舍</b>：想搏高收益选 10 只，想稳选 50-100 只。系统当前用 10 只，因为信号强度最高的历史区间（2013-2017）靠集中取胜。
+    </div>
 
     <h2 style="margin-top:26px">组合构造优化（10 种方案实测）</h2>
     <div class="hint" style="margin-bottom:10px">
