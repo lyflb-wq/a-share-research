@@ -128,6 +128,7 @@ form.add input{width:100%}
     <div class="tab on" data-tab="picks">仓位与排除</div>
     <div class="tab" data-tab="hold">我的持仓</div>
     <div class="tab" data-tab="factors">因子说明</div>
+    <div class="tab" data-tab="paper">模拟盘</div>
     <div class="tab" data-tab="research">依据</div>
   </nav>
 
@@ -154,6 +155,10 @@ form.add input{width:100%}
       <h2>买入明细</h2>
       <div id="lotTable"></div>
     </div>
+  </section>
+
+  <section class="panel" id="panel-paper">
+    <div id="paperCard"></div>
   </section>
 
   <section class="panel" id="panel-research">
@@ -206,6 +211,7 @@ async function boot(){
     if(S.dates.length) await loadSnap(S.dates[0]);
     await loadHold();
     await loadResearch();
+    await loadPaper();
   }catch(e){ $('#warn').innerHTML = `<div class="warnbar">加载失败：${esc(e.message)}</div>`; }
 }
 
@@ -227,6 +233,20 @@ async function loadResearch(){
       : await api('/api/research');
     renderResearch();
   }catch(e){ S.research = null; }
+}
+
+async function loadPaper(){
+  try{
+    const base = STATIC ? 'data/' : '/api/';
+    if(STATIC){
+      S.paper = await (await fetch('data/paper.json',{cache:'no-store'})).json().catch(()=>null);
+      S.paperHist = await (await fetch('data/paper_history.json',{cache:'no-store'})).json().catch(()=>null);
+    }else{
+      S.paper = await api('/api/paper').catch(()=>null);
+      S.paperHist = await api('/api/paper_history').catch(()=>null);
+    }
+    renderPaper();
+  }catch(e){ S.paper=null; renderPaper(); }
 }
 
 async function loadHold(){
@@ -644,6 +664,71 @@ function renderResearch(){
     <h2>这套结论的边界</h2>
     <ul style="margin:0 0 0 18px;padding:0;line-height:2;font-size:12.5px;color:var(--dim)">${cave}</ul>
     <div class="hint">生成于 ${esc(R.generated_at||'')}</div>`;
+}
+
+/* ---------- 模拟盘 ---------- */
+function lineChart(series, w=560, h=180){
+  if(!series || series.length<2) return '';
+  const vals = series.flatMap(p=>[p.nav, p.bench]).filter(v=>v!=null);
+  const mn=Math.min(...vals), mx=Math.max(...vals);
+  const pad=(mx-mn)*0.08||1;
+  const x = i => 34 + i*(w-44)/(series.length-1);
+  const y = v => h-24 - ((v-mn+pad)/(mx-mn+2*pad))*(h-40);
+  const path = key => series.map((p,i)=>`${i?'L':'M'}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto">
+    <path d="${path('bench')}" fill="none" stroke="#5a6472" stroke-width="1.6"/>
+    <path d="${path('nav')}" fill="none" stroke="#4da3ff" stroke-width="2"/>
+    <text x="34" y="${h-6}" fill="#5a6472" font-size="10">${esc(series[0].date)}</text>
+    <text x="${w-70}" y="${h-6}" fill="#5a6472" font-size="10">${esc(series[series.length-1].date)}</text>
+  </svg>`;
+}
+
+function renderPaper(){
+  const box = $('#paperCard'); if(!box) return;
+  const live = S.paper, hist = S.paperHist;
+  const cur = (live && live.ok) ? live : null;
+  const hy = (hist && hist.nav) ? hist.nav : [];
+  const hs = hy.length ? hy[hy.length-1] : null;
+  const fmt = v => v==null?'—':(v>=0?'+':'')+(v*100).toFixed(2)+'%';
+
+  box.innerHTML = `
+    <h2>模拟盘</h2>
+    <div class="hint" style="margin-bottom:14px">
+      假装按「买入名单」等权建仓，逐日记录净值，与合格池等权基准对比。
+      <b>从今天起真实前向记录</b>；下面是历史回填，说明这个规则过去长什么样。
+    </div>
+
+    ${cur ? `<div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px">
+      ${[['当前净值','¥'+Math.round(cur.value).toLocaleString(),''],
+         ['累计收益',fmt(cur.ret),'var(--bad)'],
+         ['基准收益',fmt(cur.bench_ret),'var(--dim)'],
+         ['超额',fmt(cur.excess),'var(--good)'],
+         ['已运行',cur.days+' 个交易日','']]
+        .map(([k,v,c])=>`<div class="stat"><div class="k">${k}</div>
+          <div class="v" ${c?`style="color:${c}"`:''}>${v}</div></div>`).join('')}
+    </div>` : ''}
+
+    ${hs ? `<h2 style="margin-top:22px">历史回填（${esc(hist.start)} ~ ${esc(hist.end)}，${hist.periods} 期）</h2>
+    ${lineChart(hy)}
+    <div style="display:flex;gap:20px;font-size:12px;color:var(--dim);margin-top:6px">
+      <span><span style="color:#4da3ff">━</span> 策略 ${fmt(hs.ret)}</span>
+      <span><span style="color:#5a6472">━</span> 基准 ${fmt(hs.bench_ret)}</span>
+    </div>` : ''}
+
+    ${cur && cur.holdings.length ? `<h2 style="margin-top:24px">当前虚拟持仓</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>名称</th><th>代码</th><th>股数</th><th>建仓价</th><th>投入</th></tr></thead>
+      <tbody>${cur.holdings.map(h=>`<tr>
+        <td class="strong">${esc(h.name||'—')}</td><td class="code dim">${esc(h.code)}</td>
+        <td class="num">${(h.shares||0).toFixed(0)}</td>
+        <td class="num">${(h.entry_price||0).toFixed(2)}</td>
+        <td class="num">${Math.round(h.invested||0).toLocaleString()}</td></tr>`).join('')}
+      </tbody></table></div>` : ''}
+
+    <div class="hint" style="margin-top:18px">
+      <b style="color:var(--warn)">注意</b>：信号的有效期是 <b>3 个月到 1 年</b>（1 天 IC 为负，1 季 IC 最高 t=10.82）。
+      所以前 1-2 个月的模拟盘结果基本是噪音，别据此判断对错。
+    </div>`;
 }
 
 /* ---------- 因子说明 ---------- */

@@ -1,0 +1,106 @@
+{
+ "start": "2026-12-07",
+ "cash": 1000000.0,
+ "holdings": [
+  {
+   "code": "sz.002254",
+   "name": "泰和新材",
+   "shares": 11733.57,
+   "entry": "2026-12-07",
+   "entry_price": 8.52,
+   "invested": 99970.0
+  },
+  {
+   "code": "sh.603338",
+   "name": "浙江鼎力",
+   "shares": 1605.94,
+   "entry": "2026-12-07",
+   "entry_price": 62.25,
+   "invested": 99970.0
+  },
+  {
+   "code": "sz.000703",
+   "name": "恒逸石化",
+   "shares": 9113.04,
+   "entry": "2026-12-07",
+   "entry_price": 10.97,
+   "invested": 99970.0
+  },
+  {
+   "code": "sh.600482",
+   "name": "中国动力",
+   "shares": 3627.36,
+   "entry": "2026-12-07",
+   "entry_price": 27.56,
+   "invested": 99970.0
+  },
+  {
+   "code": "sh.601058",
+   "name": "赛轮轮胎",
+   "shares": 8107.87,
+   "entry": "2026-12-07",
+   "entry_price": 12.33,
+   "invested": 99970.0
+  },
+  {
+   "code": "sh.600428",
+   "name": "中远海特",
+   "shares": 8625.54,
+   "entry": "2026-12-07",
+   "entry_price": 11.59,
+   "invested": 99970.0
+  },
+  {
+   "code": "sz.002487",
+   "name": "大金重工",
+   "shares": 4000.4,
+   "entry": "2026-12-07",
+   "entry_price": 24.99,
+   "invested": 99970.0
+  },
+  {
+   "code": "sz.002832",
+   "name": "比音勒芬",
+   "shares": 3319.06,
+   "entry": "2026-12-07",
+   "entry_price": 30.12,
+   "invested": 99970.0
+  },
+  {
+   "code": "sz.002158",
+   "name": "汉钟精机",
+   "shares": 5145.14,
+   "entry": "2026-12-07",
+   "entry_price": 19.43,
+   "invested": 99970.0
+  },
+  {
+   "code": "sh.603369",
+   "name": "今世缘",
+   "shares": 2783.9,
+   "entry": "2026-12-07",
+   "entry_price": 35.91,
+   "invested": 99970.0
+  }
+ ],
+ "nav": [
+  {
+   "date": "2026-12-07",
+   "value": 999699.92,
+   "bench": 988638.98,
+   "ret": -0.0003,
+   "bench_ret": -0.01136,
+   "n": 10
+  }
+ ],
+ "trades": [
+  {
+   "date": "2026-12-07",
+   "action": "调仓",
+   "n": 10,
+   "value": 999700.0
+  }
+ ],
+ "value": 999699.9198999999,
+ "bench": 988638.98316961
+}
