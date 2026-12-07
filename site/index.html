@@ -77,6 +77,8 @@ main{max-width:1280px;margin:0 auto;padding:16px 26px 64px}
 .bd.不关注,.bd.不在池{background:#1e2430;color:var(--dim);border:1px solid var(--line)}
 .bd.可买池{background:#12351f;color:var(--buy);border:1px solid #1f6b3a}
 .bd.排除{background:#3a1616;color:var(--sell);border:1px solid #7a2a2a}
+.bd.止损卖出{background:#4a1010;color:#ff8a8a;border:1px solid #a03030;font-weight:700}
+.bd.换仓提示{background:#3a2f10;color:var(--warn);border:1px solid #7a6a2a}
 
 .fbar{display:grid;grid-template-columns:88px 1fr 52px;gap:10px;align-items:center;
   margin:6px 0;font-size:12px}
@@ -138,6 +140,7 @@ form.add input{width:100%}
   </section>
 
   <section class="panel" id="panel-hold">
+    <div id="sellRules"></div>
     <div class="card">
       <h2>录入买入（同一只票可以分多次记）</h2>
       <form class="add" id="addForm">
@@ -223,7 +226,7 @@ async function loadSnap(date){
   $('#asof').textContent = '数据截止 ' + s.as_of;
   $('#genAt').textContent = `生成于 ${s.generated_at} · 全市场扫描 ${s.pool_size} 只`;
   $('#warn').innerHTML = s.warning ? `<div class="warnbar">⚠ ${esc(s.warning)}</div>` : '';
-  renderStats(); renderRegime(); renderPicks(); renderFactors(); renderHold();
+  renderStats(); renderRegime(); renderPicks(); renderFactors(); renderHold(); renderSellRules();
 }
 
 async function loadResearch(){
@@ -407,16 +410,21 @@ function exSet(){
   if(!S._ex) S._ex = new Set((S.snap?.excluded_codes)||[]);
   return S._ex;
 }
-function verdictFor(code, held){
+const STOP_LOSS = -0.15;   // 回测最优：触发 -15%，按现实 -20% 成交估算，t=1.50
+function verdictFor(code, held, pnlPct){
   const ex = exSet().has(code);
-  if(held) return ex ? '建议卖出' : '继续持有';
+  if(held){
+    if(pnlPct != null && pnlPct <= STOP_LOSS) return '止损卖出';
+    return ex ? '建议卖出' : '继续持有';
+  }
   return ex ? '排除' : '可买池';
 }
-function holdNote(code){
-  const ex = exSet().has(code);
-  return ex
-    ? '该股落在投机度最差的 20% 里（高换手 / 高波动 / 有涨停 / 近期大涨），按纪律卖出。'
-    : '投机度在合格范围内，没有落在排除名单，可以继续持有。';
+function holdNote(code, pnlPct){
+  if(pnlPct != null && pnlPct <= STOP_LOSS)
+    return `已亏损 ${(pnlPct*100).toFixed(1)}%，触发 −15% 止损线。回测显示止损能把超额从 +7.4% 提到 +8.6%（t 1.30→1.50），按纪律卖出。`;
+  if(exSet().has(code))
+    return '该股落在投机度最差的 20% 里（高换手 / 高波动 / 有涨停 / 近期大涨），按纪律卖出。';
+  return '投机度在合格范围内，未触发止损，可以继续持有。';
 }
 
 function holdRows(){
@@ -436,10 +444,11 @@ function holdRows(){
     const invested = x.cost;
     const mv = price!=null ? price*x.shares : null;
     const pnl = mv!=null ? mv-invested : null;
+    const pnlPct = (pnl!=null&&invested>0)? pnl/invested : null;
     const info = poolInfo(x.code);
-    const vNow = verdictFor(x.code, true);
-    return {...x, price, invested, mv, pnl,
-      pnl_pct: (pnl!=null&&invested)? pnl/invested : null,
+    const vNow = verdictFor(x.code, true, pnlPct);
+    return {...x, price, invested, mv, pnl, pnlPct,
+      pnl_pct: pnlPct,
       avg: x.shares? invested/x.shares : null,
       info, verdict: vNow,
       score: info? info.s : null, rank: info? info.r : null};
@@ -479,7 +488,7 @@ function renderHold(){
         ${''}
       </div>
       <div style="background:#12151c;border-radius:8px;padding:10px 12px;font-size:12.5px;line-height:1.9">
-        <div><span class="dim">结论：</span>${esc(holdNote(x.code))}</div>
+        <div><span class="dim">结论：</span>${esc(holdNote(x.code, x.pnlPct))}</div>
         ${x.info?.n?`<div><span class="dim">系统记录：</span>${esc(x.info.n)}</div>`:''}
         ${isSell?`<div style="color:var(--trim);margin-top:4px">↑ 按纪律需要处理，别拖</div>`:''}
       </div>
@@ -664,6 +673,33 @@ function renderResearch(){
     <h2>这套结论的边界</h2>
     <ul style="margin:0 0 0 18px;padding:0;line-height:2;font-size:12.5px;color:var(--dim)">${cave}</ul>
     <div class="hint">生成于 ${esc(R.generated_at||'')}</div>`;
+}
+
+/* ---------- 卖出规则说明 ---------- */
+function renderSellRules(){
+  const box = $('#sellRules'); if(!box) return;
+  box.innerHTML = `
+    <h2>卖出规则（三条，按优先级）</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>优先级</th><th>触发条件</th><th>动作</th><th>回测依据</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1</td><td>个股亏损 ≤ <b>−15%</b></td>
+            <td><span class="bd 止损卖出">止损卖出</span></td>
+            <td class="dim">超额 +7.4%→+8.6%，t 1.30→1.50（按 −20% 实际成交估算）</td></tr>
+        <tr><td class="num">2</td><td>落入投机度最差 20%</td>
+            <td><span class="bd 排除">建议卖出</span></td>
+            <td class="dim">该档年化 −12.8%，t=−5.0</td></tr>
+        <tr><td class="num">3</td><td>市场温度 &lt; −0.5</td>
+            <td><span class="bd 可买池">仓位归零</span></td>
+            <td class="dim">21 年：满仓 −74.9% → 控仓 −39.1%，夏普 0.48→0.70</td></tr>
+      </tbody></table></div>
+    <div class="hint" style="margin-top:10px">
+      <b>为什么不设止盈</b>：信号有效期是 3 个月到 1 年（1 季 IC 峰值 t=10.82），
+      提前止盈会砍掉正在兑现的收益。让规则 1 和 2 决定何时离场。
+    </div>
+    <div class="hint">
+      <b>为什么不设最短持有期</b>：止损和退出名单已经控制了换手，额外加限制反而会拖延该走的仓位。
+    </div>`;
 }
 
 /* ---------- 模拟盘 ---------- */
