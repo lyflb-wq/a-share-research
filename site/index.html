@@ -390,6 +390,14 @@ function renderPicks(){
       回测（2018–2026，101 期）：年化 <b style="color:var(--good)">+7.93%</b>，基准 +0.93%，超额 <b>+7.00%</b>，
       但 t 值 <b>1.24</b>，<b style="color:var(--warn)">统计上不能排除运气</b>。详见「依据」页。
     </div>
+    ${alloc>0 && alloc<2000 ? `<div style="margin-bottom:12px;padding:14px;background:#3a1a1a;border:1px solid #7a2a2a;border-radius:8px">
+      <div style="font-weight:700;color:#ff8a8a;margin-bottom:6px">⚠ 当前资金下不建议买个股</div>
+      <div style="font-size:13px;line-height:1.7">
+        可投 ${Math.round((cap||0)*posPct).toLocaleString()} 元 ÷ ${picks.length} 只 = 每只 ${Math.round(alloc).toLocaleString()} 元。<br>
+        A股佣金最低 5 元，单只 ${Math.round(alloc).toLocaleString()} 元时佣金率高达
+        <b>${(5/alloc*100).toFixed(2)}%</b>，一年交易成本约 <b>${( (5/alloc*2+0.0005)*1.7/2*12*100 ).toFixed(1)}%</b>，会吃掉全部超额。<br>
+        <b>建议</b>：① 开「免五」账户（佣金最低 0.1 元），成本降到 1%/年；或 ② 当前仓位下直接买宽基 ETF。
+      </div></div>` : ''}
     <div class="hint" style="margin-bottom:12px;padding:10px 12px;background:#12151c;border-radius:8px">
       <b>怎么买</b>：总资金 ${(cap||0).toLocaleString()} × 仓位 ${Math.round(posPct*100)}% ÷ ${picks.length} 只
       = 每只约 <b>${Math.round(alloc).toLocaleString()}</b> 元。<br>
