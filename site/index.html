@@ -324,20 +324,15 @@ function renderPicks(){
 
   const riskColor = r => r==='高'?'var(--sell)':(r==='中'?'var(--warn)':'var(--good)');
   const pickRows = picks.map((p,i)=>{
-    const sc = p.spec==null?'—':p.spec.toFixed(2);
-    const ai = p.ai_risk ? `<span style="color:${riskColor(p.ai_risk)};font-weight:600">${esc(p.ai_risk)}</span>`
-                         : '<span class="dim">—</span>';
-    const verdict = p.ai_verdict==='剔除'
-      ? `<span class="bd 排除" title="${esc(p.ai_reason||'')}">剔除</span>`
-      : (p.ai_verdict ? `<span class="bd 可买池" title="${esc(p.ai_reason||'')}">保留</span>` : '');
+    const ai = p.ai_risk
+      ? `<span style="color:${p.ai_risk==='高'?'var(--sell)':(p.ai_risk==='中'?'var(--warn)':'var(--good)')};font-weight:600">${esc(p.ai_risk)}</span>`
+      : '<span class="dim">—</span>';
     return `<tr><td class="num dim">${i+1}</td>
-      <td class="code">${esc(p.code)}</td>
       <td class="strong">${esc(p.name||'—')}</td>
+      <td class="code dim">${esc(p.code)}</td>
       <td class="dim">${esc(p.industry||'—')}</td>
-      <td class="num">${sc}</td>
-      <td class="num dim">${p.amt20!=null?(p.amt20/1e8).toFixed(1)+' 亿':'—'}</td>
-      <td class="num">${ai}</td>
-      <td>${verdict}</td></tr>`;
+      <td class="dim" style="font-size:12.5px">${esc(p.reason||'—')}</td>
+      <td class="num">${ai}</td></tr>`;
   }).join('');
 
   const exRows = ex.map((x,i)=>{
@@ -356,17 +351,16 @@ function renderPicks(){
   box.innerHTML = `
     <h2>今日买入名单（${picks.length} 只）</h2>
     <div class="hint" style="margin-bottom:12px">
-      从「可买池」里取投机度<b>中间带（40–80 分位）</b>、按行业分散、按成交额挑流动性好的。
-      长样本（101 期）：中间带年化 <b style="color:var(--good)">+6%</b>，最投机那档 <b style="color:var(--bad)">−13%</b>。
-      但超额 t 值只有 <b>1.11</b>，<b style="color:var(--warn)">不能算证明，只能算倾向</b>。
+      规则：排除最投机 20% → 取投机度<b>中间带</b> → 按<b>股东户数减少（筹码集中）</b>排序 → 取前 10 → AI 剔除财务硬伤。<br>
+      回测（2018–2026，101 期）：年化 <b style="color:var(--good)">+7.93%</b>，基准 +0.93%，超额 <b>+7.00%</b>，
+      但 t 值 <b>1.24</b>，<b style="color:var(--warn)">统计上不能排除运气</b>。详见「依据」页。
     </div>
     <div class="hint" style="margin-bottom:12px;padding:10px 12px;background:#12151c;border-radius:8px">
       <b>AI 审查</b>：让模型读财报字段之间的矛盾（如「低 PE 是否来自一次性收益」「利润与现金流是否背离」）。
       它<b>不预测涨跌</b>——LLM 训练数据含未来结果，做了回测也是作弊。
       所以这一列只能当<b>风险提示</b>，悬停可看理由。</div>
     ${picks.length ? `<div class="scroll"><table>
-      <thead><tr><th>#</th><th>代码</th><th>名称</th><th>行业</th><th>投机度</th><th>20日均额</th>
-        <th>AI 风险</th><th>AI 结论</th></tr></thead>
+      <thead><tr><th>#</th><th>名称</th><th>代码</th><th>行业</th><th>买入理由</th><th>AI 风险</th></tr></thead>
       <tbody>${pickRows}</tbody></table></div>`
       : '<div class="empty-hero"><div class="big" style="font-size:16px">今日无买入标的</div></div>'}
 
@@ -536,7 +530,15 @@ function renderResearch(){
       <td class="num" style="color:${s.excess>=0?'var(--good)':'var(--bad)'}">${pctf(s.excess)}</td>
       <td class="num">${pctf(s.mdd)}</td></tr>`).join('')}</tbody></table></div>`;
 
-  const LG = R.long || {}, SH = R.short || {}, RG = R.regime || {};
+  const LG = R.long || {}, SH = R.short || {}, RG = R.regime || {}, BR = R.buyrule || {};
+  const bro = BR.overall || {};
+  const brRows = (BR.yearly||[]).map(y=>`<tr><td class="num">${y.year}</td><td class="num">${y.n}</td>
+    <td class="num">${pctf(y.strategy)}</td><td class="num">${pctf(y.bench)}</td>
+    <td class="num" style="color:${y.excess>=0?'var(--good)':'var(--bad)'}">${pctf(y.excess)}</td>
+    <td class="num">${pctf(y.win)}</td></tr>`).join('');
+  const brCost = (BR.cost_sensitivity||[]).map(c=>`<tr><td class="num">${(c.cost*100).toFixed(1)}%</td>
+    <td class="num">${pctf(c.ann)}</td><td class="num" style="color:${c.excess>=0?'var(--good)':'var(--bad)'}">${pctf(c.excess)}</td>
+    <td class="num">${numf(c.t,2)}</td></tr>`).join('');
   const bh = (RG.full||{}).buyhold || {}, td = (RG.full||{}).timed || {};
 
   const qrows = (LG.quintiles||[]).map(q=>`<tr><td>${esc(q.bucket)}</td>
@@ -573,7 +575,27 @@ function renderResearch(){
       <div class="hint" style="margin-top:4px">与等权基准相关系数 ${numf(MD.corr,3)} · ${MD.n||0} 期</div>
     </div>
 
-    <h2>第一层：市场状态 → 总仓位</h2>
+    <h2>买入规则回测（现行规则的精确路径）</h2>
+    <div class="hint">${esc(BR.name||'')} · ${esc(BR.period?.start||'')} ~ ${esc(BR.period?.end||'')} · ${BR.period?.periods||0} 期</div>
+    <div class="scroll" style="margin-top:10px"><table>
+      <thead><tr><th>指标</th><th>数值</th></tr></thead><tbody>
+        <tr><td>策略年化</td><td class="num" style="color:var(--good)">${pctf(bro.strategy)}</td></tr>
+        <tr><td>基准年化（等权）</td><td class="num">${pctf(bro.bench)}</td></tr>
+        <tr><td>超额</td><td class="num" style="color:${bro.excess>=0?'var(--good)':'var(--bad)'}">${pctf(bro.excess)}</td></tr>
+        <tr><td>t 值</td><td class="num" style="color:${Math.abs(bro.t||0)>=2?'var(--good)':'var(--warn)'}">${numf(bro.t,2)}</td></tr>
+        <tr><td>跑赢月份占比</td><td class="num">${pctf(bro.win)}</td></tr>
+      </tbody></table></div>
+    <div class="scroll" style="margin-top:12px"><table>
+      <thead><tr><th>年份</th><th>期数</th><th>策略</th><th>基准</th><th>超额</th><th>跑赢月</th></tr></thead>
+      <tbody>${brRows}</tbody></table></div>
+    <div class="scroll" style="margin-top:12px"><table>
+      <thead><tr><th>成本敏感性（每月）</th><th>策略年化</th><th>超额</th><th>t 值</th></tr></thead>
+      <tbody>${brCost}</tbody></table></div>
+    <div class="hint"><b style="color:var(--warn)">怎么读</b>：超额 +7.0% 但 t=1.24，
+      且集中在 2020(+54.6%)、2022(+27.6%)、2026(+21.7%) 三年，2025 年 −26.1%。
+      <b>这是有方向性的信号，不是稳定收益。</b></div>
+
+    <h2 style="margin-top:26px">第一层：市场状态 → 总仓位</h2>
     <div class="scroll"><table>
       <thead><tr><th>全样本 ${bh.n||''} 个交易日</th><th>年化</th><th>最大回撤</th><th>夏普</th></tr></thead>
       <tbody>
