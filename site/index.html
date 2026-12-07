@@ -171,7 +171,7 @@ form.add input{width:100%}
   <section class="panel" id="panel-factors">
     <div class="card">
       <h2>这 10 个因子分别是什么</h2>
-      <table id="factorTable"></table>
+      <table id="factorTable"></table><div id="factorNote"></div>
     </div>
   </section>
 </main>
@@ -346,6 +346,9 @@ function renderPicks(){
   const box = $('#pickCard');
 
   const riskColor = r => r==='高'?'var(--sell)':(r==='中'?'var(--warn)':'var(--good)');
+  const cap = (s.capital||0);
+  const posPct = (s.regime && s.regime.position)!=null ? s.regime.position : 0;
+  const alloc = picks.length ? (cap*posPct/picks.length) : 0;
   const pickRows = picks.map((p,i)=>{
     const ai = p.ai_risk
       ? `<span style="color:${p.ai_risk==='高'?'var(--sell)':(p.ai_risk==='中'?'var(--warn)':'var(--good)')};font-weight:600">${esc(p.ai_risk)}</span>`
@@ -355,6 +358,8 @@ function renderPicks(){
       <td class="code dim">${esc(p.code)}</td>
       <td class="dim">${esc(p.industry||'—')}</td>
       <td class="dim" style="font-size:12.5px">${esc(p.reason||'—')}</td>
+      <td class="num">${alloc?Math.round(alloc).toLocaleString():'—'}</td>
+      <td class="num dim">${(()=>{const px=priceOf(p.code);return px?(px*0.85).toFixed(2):'—';})()}</td>
       <td class="num">${ai}</td></tr>`;
   }).join('');
 
@@ -379,11 +384,18 @@ function renderPicks(){
       但 t 值 <b>1.24</b>，<b style="color:var(--warn)">统计上不能排除运气</b>。详见「依据」页。
     </div>
     <div class="hint" style="margin-bottom:12px;padding:10px 12px;background:#12151c;border-radius:8px">
+      <b>怎么买</b>：总资金 ${(cap||0).toLocaleString()} × 仓位 ${Math.round(posPct*100)}% ÷ ${picks.length} 只
+      = 每只约 <b>${Math.round(alloc).toLocaleString()}</b> 元。<br>
+      <b>什么时候换</b>：下次换仓日 <b>${esc(s.next_rebalance||'—')}</b>；
+      中途只有跌破止损价或落入排除名单才动。
+    </div>
+    <div class="hint" style="margin-bottom:12px;padding:10px 12px;background:#12151c;border-radius:8px">
       <b>AI 审查</b>：让模型读财报字段之间的矛盾（如「低 PE 是否来自一次性收益」「利润与现金流是否背离」）。
       它<b>不预测涨跌</b>——LLM 训练数据含未来结果，做了回测也是作弊。
       所以这一列只能当<b>风险提示</b>，悬停可看理由。</div>
     ${picks.length ? `<div class="scroll"><table>
-      <thead><tr><th>#</th><th>名称</th><th>代码</th><th>行业</th><th>买入理由</th><th>AI 风险</th></tr></thead>
+      <thead><tr><th>#</th><th>名称</th><th>代码</th><th>行业</th><th>买入理由</th>
+        <th>建议金额</th><th>止损价</th><th>AI 风险</th></tr></thead>
       <tbody>${pickRows}</tbody></table></div>`
       : '<div class="empty-hero"><div class="big" style="font-size:16px">今日无买入标的</div></div>'}
 
@@ -643,9 +655,12 @@ function renderResearch(){
       且集中在 2020(+54.6%)、2022(+27.6%)、2026(+21.7%) 三年，2025 年 −26.1%。
       <b>这是有方向性的信号，不是稳定收益。</b></div>
 
-    <h2 style="margin-top:26px">持有期选择（21 年，五个周期实测）</h2>
+    <h2 style="margin-top:26px">换仓频率：两个因子衰减完全不同</h2>
     <div class="hint" style="margin-bottom:10px">
-      同一套因子，按不同周期换仓。<b>短周期不是「调个参数」，是被交易成本吃光。</b>
+      下表用<b>投机度</b>排序测的（短周期被成本吃光，3 个月最优）。
+      但买入名单实际用的是<b>筹码集中度</b>排序，它的信号只维持 <b>1 个月</b>：
+      每 1 月 +7.00%(t=1.24)、每 2 月 −4.53%、每 3 月 −2.25%、每 6 月 −9.09%。
+      <b>所以生产环境按月度换仓。</b>
     </div>
     <div class="scroll"><table>
       <thead><tr><th>持有期</th><th>期数</th><th>超额</th><th>t 值</th><th>年成本</th><th>胜率</th></tr></thead>
@@ -802,12 +817,54 @@ function renderPaper(){
 
 /* ---------- 因子说明 ---------- */
 function renderFactors(){
-  const fs = S.snap?.factors||[];
-  $('#factorTable').innerHTML = `<thead><tr><th>因子</th><th>维度</th><th>含义</th><th>权重</th></tr></thead>
-    <tbody>${fs.map(f=>`<tr><td class="strong">${esc(f.label)}</td>
-      <td class="dim">${esc(f.group)}</td>
-      <td class="dim" style="white-space:normal">${esc(f.desc)}</td>
-      <td class="num">${f.weight==null?'—':f.weight.toFixed(1)}</td></tr>`).join('')}</tbody>`;
+  /* 只讲真正在用的因子。旧的 ep/bp/roe/增速 已全部验证无效，不再展示。 */
+  const ROWS = [
+    ["波动率（60日）","量价","股价日常波动的剧烈程度","越平稳越好","−5.35",
+     "高波动股通常伴随炒作与情绪，后续回撤大"],
+    ["换手率（20日）","量价","平均每天有多少筹码换手","越低越好","−6.17",
+     "换手高=短线资金进出频繁，往往已在情绪高点"],
+    ["最大单日涨幅（20日）","量价","近 20 日单日最大涨幅","越小越好","−7.66",
+     "出现过涨停的票，短期透支严重，后续跑输"],
+    ["20 日反转","量价","近 20 日累计涨跌","跌过头的反而好","−7.37",
+     "短期超跌后均值回归，追涨则相反"],
+    ["股东户数变化","筹码","季度股东人数增减比例","户数减少=筹码集中=好","+3.86",
+     "散户离场、筹码向大户集中，通常领先于上涨"],
+    ["融资余额变化（20日）","资金","两融杠杆资金的进出","余额下降=杠杆退潮=好","−4.55",
+     "杠杆资金涌入往往是散户追高，后续表现差"],
+    ["应计利润","财务","(扣非净利润 − 经营现金流) / 总资产","越低越好","−3.67",
+     "应计高说明利润没变成现金，质量差"],
+  ];
+  const tBody = ROWS.map(r=>`<tr>
+    <td class="strong">${esc(r[0])}</td>
+    <td class="dim">${esc(r[1])}</td>
+    <td class="dim" style="white-space:normal">${esc(r[2])}</td>
+    <td style="white-space:normal">${esc(r[3])}</td>
+    <td class="num" style="color:${Math.abs(parseFloat(r[4]))>=2?'var(--good)':'var(--warn)'}">${esc(r[4])}</td>
+  </tr>`).join('');
+
+  $('#factorTable').innerHTML = `<thead><tr><th>因子</th><th>维度</th><th>含义</th><th>方向</th><th>t 值</th></tr></thead>
+    <tbody>${tBody}</tbody>`;
+
+  const box = $('#factorNote');
+  if(box) box.innerHTML = `
+    <div class="hint" style="margin-top:14px">
+      t 值绝对值 ≥ 2 才算统计显著。这 7 个因子在 21 年长样本里都过了线
+      （数据：2005-2026，257 个调仓日，3159 只股票含退市）。
+    </div>
+    <h2 style="margin-top:22px">已被验证无效、不再使用的因子</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>因子</th><th>t 值</th><th>结论</th></tr></thead><tbody>
+        <tr><td>ROE</td><td class="num">+0.79</td><td class="dim">21年、100%覆盖、扣非口径仍不显著，弃用</td></tr>
+        <tr><td>净利润增速</td><td class="num">−0.29</td><td class="dim">无效</td></tr>
+        <tr><td>营收增速</td><td class="num">+0.18</td><td class="dim">无效</td></tr>
+        <tr><td>销售毛利率</td><td class="num">—</td><td class="dim">免费数据只有 8% 覆盖，无法使用</td></tr>
+        <tr><td>60 日动量</td><td class="num">−2.53</td><td class="dim">与 20 日反转重复，不单用</td></tr>
+      </tbody></table></div>
+    <div class="hint">
+      <b>为什么不用「优选因子」直接排序</b>：实测 7 种合成方式，
+      把因子全部加总反而更差（+0.79%，t≈0）。现行做法是「先筛掉最投机的 20%，
+      再取中间带，最后按筹码集中排序」，在 101 期里是最优的（+7.00%，t=1.24）。
+    </div>`;
 }
 
 /* ---------- 事件 ---------- */
