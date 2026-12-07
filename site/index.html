@@ -215,6 +215,8 @@ async function boot(){
     await loadHold();
     await loadResearch();
     await loadPaper();
+    try{ S.aiCard = STATIC ? await (await fetch('data/ai_scorecard.json',{cache:'no-store'})).json()
+                          : await api('/api/ai_scorecard'); }catch(e){ S.aiCard=null; }
   }catch(e){ $('#warn').innerHTML = `<div class="warnbar">加载失败：${esc(e.message)}</div>`; }
 }
 
@@ -845,6 +847,7 @@ function renderFactors(){
   $('#factorTable').innerHTML = `<thead><tr><th>因子</th><th>维度</th><th>含义</th><th>方向</th><th>t 值</th></tr></thead>
     <tbody>${tBody}</tbody>`;
 
+  renderAiCard();
   const box = $('#factorNote');
   if(box) box.innerHTML = `
     <div class="hint" style="margin-top:14px">
@@ -860,11 +863,28 @@ function renderFactors(){
         <tr><td>销售毛利率</td><td class="num">—</td><td class="dim">免费数据只有 8% 覆盖，无法使用</td></tr>
         <tr><td>60 日动量</td><td class="num">−2.53</td><td class="dim">与 20 日反转重复，不单用</td></tr>
       </tbody></table></div>
+    <h2 style="margin-top:22px">AI 审查记分卡</h2>
+    <div id="aiCard" class="hint">加载中…</div>
     <div class="hint">
       <b>为什么不用「优选因子」直接排序</b>：实测 7 种合成方式，
       把因子全部加总反而更差（+0.79%，t≈0）。现行做法是「先筛掉最投机的 20%，
       再取中间带，最后按筹码集中排序」，在 101 期里是最优的（+7.00%，t=1.24）。
     </div>`;
+}
+
+/* ---------- AI 记分卡 ---------- */
+function renderAiCard(){
+  const box=$('#aiCard'); if(!box) return;
+  const d=S.aiCard;
+  if(!d){ box.textContent='暂无记录'; return; }
+  const g=d.groups||[];
+  if(!d.n_matured){
+    box.innerHTML = `已记录 <b>${d.n_reviews||0}</b> 条审查结论，但都还没到 ${20} 个交易日，
+      暂无成绩。<b>这是唯一能验证 AI 是否有用的方法</b>——因为它不能回测（训练数据含未来结果）。`;
+    return;
+  }
+  box.innerHTML = `已到期 <b>${d.n_matured}</b> 条 / 共 ${d.n_reviews} 条` +
+    g.map(x=>`<br>· ${esc(x.verdict)}：${x.n} 只，平均 <b style="color:${x.avg<0?'var(--bad)':'var(--good)'}">${(x.avg*100).toFixed(2)}%</b>`).join('');
 }
 
 /* ---------- 事件 ---------- */
