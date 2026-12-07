@@ -403,6 +403,14 @@ function renderPicks(){
 /* ---------- 持仓 ---------- */
 function poolInfo(code){ return (S.snap?.pool_meta||{})[code] || null; }
 
+/* 取最新收盘价：来自快照的 prices（主板全量） */
+function priceOf(code){
+  const m = S.snap && S.snap.prices;
+  if(!m) return null;
+  const v = m[code];
+  return (v==null || isNaN(v)) ? null : Number(v);
+}
+
 /* 持仓判断：只问一件事——它是否落在投机度排除名单里。
    快照不带服务器算好的判断，这里用 excluded_codes 现算，
    这样刚录入的持仓立刻就有结论。 */
