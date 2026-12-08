@@ -132,6 +132,7 @@ form.add input{width:100%}
     <div class="tab" data-tab="factors">因子说明</div>
     <div class="tab" data-tab="paper">模拟盘</div>
     <div class="tab" data-tab="research">依据</div>
+    <div class="tab" data-tab="pipeline">自动研究</div>
   </nav>
 
   <section class="panel on" id="panel-picks">
@@ -166,6 +167,32 @@ form.add input{width:100%}
 
   <section class="panel" id="panel-research">
     <div class="card" id="researchCard"></div>
+  </section>
+
+  <section class="panel" id="panel-pipeline">
+    <div class="card" id="pipeSummary"></div>
+    <div class="card" id="pipeRuns"></div>
+    <div class="card" id="pipeOpp"></div>
+    <div class="card" id="pipeResults"></div>
+    <div class="card" id="pipeExposure"></div>
+    <div class="card" id="pipeCycle"></div>
+    <div class="card" id="pipeGrowth"></div>
+    <div class="card" id="pipeRevision"></div>
+    <div class="card" id="pipeFixes"></div>
+    <div class="card" id="pipeDiscover"></div>
+    <div class="card" id="pipeForecast"></div>
+    <div class="card" id="pipeV29"></div>
+    <div class="card" id="pipeA28"></div>
+    <div class="card" id="pipeScore"></div>
+    <div class="card" id="pipeTrack"></div>
+    <div class="card" id="pipeThemes"></div>
+    <div class="card" id="pipeQueue"></div>
+    <div class="card" id="pipeEvidence"></div>
+    <div class="card" id="pipePriority"></div>
+    <div class="card" id="pipeCompare"></div>
+    <div class="card" id="pipeDecide"></div>
+    <div class="card" id="pipePortfolio"></div>
+    <div class="card" id="pipeHistory"></div>
   </section>
 
   <section class="panel" id="panel-factors">
@@ -205,6 +232,7 @@ async function boot(){
       ul.style.display = '';
       await loadSnap();
       loadHoldStatic();
+      await loadPipeline();
       return;
     }
     const d = await api('/api/dates');
@@ -215,6 +243,7 @@ async function boot(){
     await loadHold();
     await loadResearch();
     await loadPaper();
+    await loadPipeline();
     try{ S.aiCard = STATIC ? await (await fetch('data/ai_scorecard.json',{cache:'no-store'})).json()
                           : await api('/api/ai_scorecard'); }catch(e){ S.aiCard=null; }
   }catch(e){ $('#warn').innerHTML = `<div class="warnbar">加载失败：${esc(e.message)}</div>`; }
@@ -238,6 +267,595 @@ async function loadResearch(){
       : await api('/api/research');
     renderResearch();
   }catch(e){ S.research = null; }
+}
+
+
+async function loadPipeline(){
+  try{
+    S.pipe = STATIC
+      ? await (await fetch('data/pipeline.json',{cache:'no-store'})).json()
+      : await api('/api/pipeline');
+  }catch(e){ S.pipe = null; }
+  renderPipeline();
+}
+
+function renderPipeline(){
+  const d = S.pipe;
+  if(!d){
+    $('#pipeSummary').innerHTML = '<h2>自动研究流水线</h2><div class="hint">暂无数据。请运行 <code>python -m src.pipeline.run all</code></div>';
+    return;
+  }
+  const sm = d.summary||{}, ai = d.ai||{};
+  const card=(k,v,sub,c)=>`<div class="stat"><div class="k">${k}</div>
+    <div class="v" ${c?`style="color:${c}"`:''}>${v}</div><div class="s">${sub||''}</div></div>`;
+  $('#pipeSummary').innerHTML = `<h2>流水线状态 · ${esc(d.generated_at)}</h2>
+    <section class="stats" style="margin-bottom:10px">
+      ${card('产业机会', sm.opportunities??'—', `已验证 ${sm.opp_verified??0}`, 'var(--buy)')}
+      ${card('映射公司', sm.companies??'—', `优先 ${sm.priority??0} · 观察 ${sm.watch??0}`)}
+      ${card('研究队列', sm.queue_done??0, `待处理 ${sm.queue_pending??0}`)}
+      ${card('研究结论', sm.results??0, '本地规则引擎')}
+      ${card('AI 调用', ai.total_calls??0, (ai.config&&ai.config.enabled)?'已启用':'未启用（0 成本）', 'var(--dim)')}
+      ${card('Token', ai.tokens??0, '累计消耗', 'var(--dim)')}
+    </section>
+    <div class="hint">${esc(d.note||'')}</div>`;
+
+  const runs = d.runs||[];
+  $('#pipeRuns').innerHTML = `<h2>各层运行记录</h2>
+    <table><thead><tr><th>层</th><th>状态</th><th>耗时</th><th>变化</th><th>说明</th><th>时间</th></tr></thead><tbody>
+    ${runs.map(r=>`<tr><td>${esc(r.layer)}</td><td>${esc(r.status)}</td>
+      <td>${fmt(r.seconds,1)}s</td><td>${r.changed??0}</td>
+      <td class="dim">${esc(r.note||'')}</td><td class="dim">${esc(r.ts)}</td></tr>`).join('')}
+    </tbody></table>`;
+
+  const opps = (d.opportunities||[]).filter(o=>o.level==='industry');
+  $('#pipeOpp').innerHTML = `<h2>产业机会（一级行业）</h2>
+    <table><thead><tr><th>行业</th><th>状态</th><th>类型</th><th>营收</th><th>毛利率变化</th><th>利润</th><th>家数</th></tr></thead><tbody>
+    ${opps.map(o=>{const m=o.metrics||{};return `<tr><td>${esc(o.name)}</td>
+      <td>${esc(o.status)}</td><td class="dim">${esc(o.type)}</td>
+      <td>${fmt(m.rev_yoy,1)}%</td><td>${fmt(m.gm_chg,1)}pp</td>
+      <td>${fmt(m.np_yoy,1)}%</td><td>${o.n??'—'}</td></tr>`;}).join('')}
+    </tbody></table>
+    <div class="hint">共 ${(d.opportunities||[]).length} 个机会（含 ${(d.opportunities||[]).filter(o=>o.level==='sub').length} 个三级细分）</div>`;
+
+  const res = (d.results||[]).slice(0,40);
+  $('#pipeResults').innerHTML = `<h2>研究结论（前 ${res.length} 条）</h2>
+    <table><thead><tr><th>代码</th><th>名称</th><th>行业</th><th>结论</th><th>置信度</th><th>核心事实</th></tr></thead><tbody>
+    ${res.map(r=>`<tr><td class="dim">${esc(r.code)}</td><td>${esc(r.name||'—')}</td>
+      <td>${esc(r.industry||'—')}</td>
+      <td><b>${esc(r.verdict)}</b></td><td class="dim">${esc(r.confidence||'')}</td>
+      <td class="dim">${esc((r.body&&r.body.facts||[]).slice(0,2).join(' / '))}</td></tr>`).join('')}
+    </tbody></table>`;
+
+  renderExposure(d);
+  renderCycle(d);
+  renderGrowth(d);
+  renderRevision(d);
+  renderFixes(d);
+  renderDiscover(d);
+  renderForecast(d);
+  renderV29(d);
+  renderA28(d);
+  renderScore(d);
+  renderTrack(d);
+  renderThemes(d);
+  renderQueue(d);
+  renderEvidence(d);
+  renderEvidenceGaps(d);
+  renderPriority(d);
+  renderCompare(d);
+  renderDecide(d);
+  renderPortfolio(d);
+  renderHistory(d);
+}
+
+function renderExposure(d){
+  const ex = d.exposure||[];
+  if(!ex.length){
+    $('#pipeExposure').innerHTML = '<h2>业务受益验证</h2><div class="hint">暂无已核验公司（需外部披露的分业务数据）</div>';
+    return;
+  }
+  const cnt = ex.reduce((a,x)=>{const v=x.judgement.verdict;a[v]=(a[v]||0)+1;return a;},{});
+  $('#pipeExposure').innerHTML = `<h2>业务受益验证（已核验 ${ex.length} 家，报告期 2026H1）</h2>
+    <div class="hint">正式推荐 ${cnt['正式推荐研究']||0} · 重点观察 ${cnt['重点观察']||0} · 暂不推荐 ${cnt['暂不推荐']||0} · 排除 ${cnt['排除']||0}。
+    分业务占比来自公司定期报告，未核验公司一律未知。</div>
+    <table><thead><tr><th>代码</th><th>名称</th><th>行业</th><th>相关业务</th>
+      <th>占营收</th><th>业务增速</th><th>传导类型</th><th>PE分位</th><th>判断</th><th>证据</th></tr></thead><tbody>
+    ${ex.map(x=>{const t=x.transmission||{},v=x.valuation||{},j=x.judgement||{};
+      return `<tr><td class="dim">${esc(x.code)}</td><td>${esc(x.name)}</td>
+      <td class="dim">${esc(x.industry)}</td><td>${esc(x.related||'—')}</td>
+      <td>${x.exposure_pct!=null?x.exposure_pct.toFixed(1)+'%':'<span class="dim">未知</span>'}</td>
+      <td>${t.seg_yoy!=null?(t.seg_yoy>0?'+':'')+t.seg_yoy.toFixed(1)+'%':'—'}</td>
+      <td class="dim">${esc(t.kind||'—')}</td>
+      <td>${v.pct!=null?(v.pct*100).toFixed(0)+'%':'—'}</td>
+      <td><b>${esc(j.verdict||'—')}</b></td><td class="dim">${esc(j.evidence_grade||'')}</td></tr>`;
+    }).join('')}
+    </tbody></table>
+    <div class="hint">传导分类：量价齐升＝收入与毛利率同向；价格/成本驱动＝收入未增但毛利率升；量价双弱＝均走弱。
+    来源与披露日期见 data/business_exposure.json。</div>`;
+}
+
+
+function renderCycle(d){
+  const cyc = (d.scenarios||{}).cycle||[];
+  if(!cyc.length){ $('#pipeCycle').innerHTML='<h2>周期盈利正常化</h2><div class="hint">暂无</div>'; return; }
+  const rows = cyc.map(c=>{
+    const np = c.normalized_pe||{};
+    const cell = k => np[k] ? `${np[k]['利润(亿)']}亿 / PE ${np[k]['正常化PE']??'—'}` : '—';
+    return `<tr><td>${esc(c.company)}</td><td>${esc(c.commodity)}</td>
+      <td class="dim" style="max-width:260px">${esc(c.position||'—')}</td>
+      <td>${cell('悲观')}</td><td>${cell('基准')}</td><td>${cell('乐观')}</td></tr>`;
+  }).join('');
+  const drv = cyc.filter(c=>c.driver).map(c=>`<div class="hint">· ${esc(c.commodity)}：${esc(c.driver)}（${esc(c.source)}）</div>`).join('');
+  $('#pipeCycle').innerHTML = `<h2>周期盈利正常化</h2>
+    <table><thead><tr><th>公司</th><th>品种</th><th>周期位置</th>
+      <th>悲观(-15%)</th><th>基准</th><th>乐观(+15%)</th></tr></thead><tbody>${rows}</tbody></table>
+    ${drv}
+    <div class="hint">正常化 PE = 当前市值 / 情景利润。当前 PE 低是因为利润在周期高位——低 PE 不是安全边际。</div>`;
+}
+
+function renderGrowth(d){
+  const g = (d.scenarios||{}).growth||[];
+  if(!g.length){ $('#pipeGrowth').innerHTML='<h2>成长预测与市场预期</h2><div class="hint">暂无</div>'; return; }
+  $('#pipeGrowth').innerHTML = `<h2>成长预测与市场隐含增速</h2>
+    <table><thead><tr><th>公司</th><th>产业</th><th>相关业务占比</th><th>业务增速(基准)</th>
+      <th>贡献(推断)</th><th>隐含增速</th><th>判断</th></tr></thead><tbody>
+    ${g.map(x=>`<tr><td>${esc(x.name)}</td><td class="dim">${esc(x.industry)}</td>
+      <td>${x.exposure_pct.toFixed(1)}%</td><td>${(x.seg_growth['基准']*100).toFixed(0)}%</td>
+      <td>${(x.company_growth_infer*100).toFixed(1)}%</td>
+      <td>${(x.expectation.implied_g*100).toFixed(1)}%</td>
+      <td><b>${esc(x.expectation.label)}</b></td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">隐含增速 = 由当前 PE 以要求回报 10% 反解的永续增速（Gordon），<b>不是机构一致预期</b>。
+    贡献 = 相关业务占比×业务增速，仅计入该业务，忽略其余业务，为保守下界。</div>`;
+}
+
+function renderRevision(d){
+  const r = (d.revisions||{}).revisions||[];
+  if(!r.length){ $('#pipeRevision').innerHTML='<h2>结论修正记录</h2><div class="hint">暂无</div>'; return; }
+  $('#pipeRevision').innerHTML = `<h2>结论修正记录（复核 ${r.length} 家，修正 ${(d.revisions.summary||{}).changed||0} 家）</h2>
+    <table><thead><tr><th>公司</th><th>原结论</th><th>修正后</th><th>依据</th></tr></thead><tbody>
+    ${r.map(x=>`<tr><td>${esc(x.name)}</td>
+      <td class="dim">${esc(x.original_verdict)}</td>
+      <td><b style="color:${x.changed?'var(--warn)':'var(--dim)'}">${esc(x.revised_verdict)}</b></td>
+      <td class="dim" style="max-width:520px">${esc((x.reasons||[]).join(' '))}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">2.1 原结论保留在 exposure_verified.json，本表仅记录修正与依据。</div>`;
+}
+
+
+function renderFixes(d){
+  const fx = (d.fixes||{}).fixes||[];
+  if(!fx.length){ $('#pipeFixes').innerHTML='<h2>2.3 口径修正</h2><div class="hint">暂无</div>'; return; }
+  $('#pipeFixes').innerHTML = `<h2>2.3 口径与事实修正（${fx.length} 项）</h2>
+    <table><thead><tr><th>#</th><th>事项</th><th>原口径</th><th>修正后</th><th>影响</th></tr></thead><tbody>
+    ${fx.map(f=>`<tr><td class="dim">${esc(f.id)}</td><td><b>${esc(f.topic)}</b></td>
+      <td class="dim" style="max-width:260px">${esc(f.before)}</td>
+      <td style="max-width:300px">${esc(f.after)}</td>
+      <td class="dim" style="max-width:260px">${esc(f.impact)}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">原始结论保留在 2.1/2.2 文件中，未被覆盖。</div>`;
+}
+
+function renderDiscover(d){
+  const dc = d.discovery||{};
+  const top = dc.top||[];
+  if(!top.length){ $('#pipeDiscover').innerHTML='<h2>全市场自主发现</h2><div class="hint">暂无</div>'; return; }
+  $('#pipeDiscover').innerHTML = `<h2>全市场自主机会发现（扫描 ${dc.scanned||'—'} 家，新候选 ${dc.candidates||0} 家）</h2>
+    <div class="hint">信号：S1需求加速 S2毛利拐点 S3主动去库 S4现金转化 S5产能先行 S6应收改善。
+    信号只说明「经营异常变化」，产业归属仍需外部核验。</div>
+    <table><thead><tr><th>代码</th><th>名称</th><th>行业</th><th>命中</th><th>营收</th><th>毛利变化</th><th>库存</th><th>信号</th></tr></thead><tbody>
+    ${top.slice(0,15).map(r=>`<tr><td class="dim">${esc(r.code)}</td><td>${esc(r.name)}</td>
+      <td class="dim">${esc(r.industry)}</td><td><b>${r.hits}</b></td>
+      <td>${r.rev_yoy!=null?(r.rev_yoy>0?'+':'')+r.rev_yoy.toFixed(1)+'%':'—'}</td>
+      <td>${r.gm_chg!=null?(r.gm_chg>0?'+':'')+r.gm_chg.toFixed(1)+'pp':'—'}</td>
+      <td>${r.inv_yoy!=null?(r.inv_yoy>0?'+':'')+r.inv_yoy.toFixed(1)+'%':'—'}</td>
+      <td class="dim">${esc((r.signals||[]).join(','))}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+function renderForecast(d){
+  const fc = d.forecasts||[], lg = (d.ledger||{}).entries||[];
+  if(!fc.length){ $('#pipeForecast').innerHTML='<h2>盈利预测与跟踪</h2><div class="hint">暂无</div>'; return; }
+  $('#pipeForecast').innerHTML = `<h2>可验证盈利预测（${fc.length} 份）</h2>
+    <table><thead><tr><th>ID</th><th>公司</th><th>占比</th><th>k系数</th>
+      <th>基准营收</th><th>基准毛利率</th><th>基准情景净利变动</th><th>验证时点</th></tr></thead><tbody>
+    ${fc.map(f=>{const b=f.baseline||{},base=(f.scenarios||{})['基准']||{};
+      return `<tr><td class="dim">${esc(f.id)}</td><td>${esc(f.name)}</td>
+      <td>${f.exposure_pct}%</td><td>${f.k_factor??'—'}</td>
+      <td>${b.revenue_yi??'—'} 亿</td><td>${b.gm??'—'}%</td>
+      <td>${base['净利变动(亿)']!=null?(base['净利变动(亿)']>0?'+':'')+base['净利变动(亿)']+' 亿':'—'}</td>
+      <td class="dim">${esc(f.verify_by)}</td></tr>`;}).join('')}
+    </tbody></table>
+    <h2 style="margin-top:18px">前瞻跟踪账本（${lg.length} 条）</h2>
+    <table><thead><tr><th>公司</th><th>A 产业</th><th>B 公司经营</th><th>C 投资判断</th><th>状态</th></tr></thead><tbody>
+    ${lg.map(e=>`<tr><td>${esc(e.name)}</td>
+      <td class="dim" style="max-width:200px">${esc((e.A_industry||{}).claim||'')}</td>
+      <td class="dim" style="max-width:200px">${esc((e.B_company||{}).claim||'')}</td>
+      <td class="dim">${esc((e.C_investment||{}).claim||'')}</td>
+      <td><b>${esc(e.status)}</b></td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">预测写入后不可修改；到验证时点后追加实际值，保留原预测。
+    三层分离：产业预测正确 ≠ 公司盈利正确 ≠ 股价表现一致。</div>`;
+}
+
+
+
+
+
+
+
+function renderV29(d){
+  const v = d.validation29||{};
+  if(!v.strict){ $('#pipeV29').innerHTML='<h2>2.9 持续验证</h2><div class="hint">暂无</div>'; return; }
+  const S=v.strict, L=v.loose, LV=v.live, TH=v.themes, F=v.fundamental, Q=v.quality;
+  const pct=x=>x==null?'—':(x*100).toFixed(2)+'%';
+  const grp = g => Object.entries(g||{}).map(([k,x])=>
+    `<tr><td>${esc(k)}</td><td>${x.n}</td><td>${pct(x.avg_ret)}</td>
+     <td style="color:${x.avg_excess>=0?'var(--bad)':'var(--good)'}">${pct(x.avg_excess)}</td></tr>`).join('');
+  let h = `<h2>2.9 研究结论时间验证</h2>
+    <div class="hint">实时版：结论形成 ${esc(LV.conclusion_date)}，数据至 ${esc(LV.data_through)} → <b>${LV.elapsed_trading_days} 个交易日</b>，3/6/12 周均无法计算。</div>
+    <div class="hint" style="color:var(--warn)">为获得真实样本，另做两版事后检验（不修改原始结论日期）：</div>
+    <table><thead><tr><th>版本</th><th>区间</th><th>基准</th><th>结论</th><th>样本</th><th>平均收益</th><th>平均超额</th></tr></thead><tbody>
+      <tr><td colspan="7" class="dim">严格版（无前视）· ${esc(S.decision_date)} → ${esc(String(S.end_date).slice(0,10))} · ${S.trading_days} 交易日 · 基准 ${pct(S.benchmark['全区间'])}</td></tr>
+      ${grp(S.groups)}
+      <tr><td colspan="7" class="dim">宽松版（含前视，仅参考）· ${esc(L.decision_date)} · ${L.trading_days} 交易日 · 基准 ${pct(L.benchmark['全区间'])}</td></tr>
+      ${grp(L.groups)}
+    </tbody></table>
+    <div class="hint" style="color:var(--warn)">严格版四类结论排序正确（单调递减），但正式推荐仍跑输基准 1.21%；宽松版排序反转，正式推荐跑输 13.49%。</div>`;
+
+  h += `<h2 style="margin-top:18px">产业主题连续记录</h2>
+    <table><thead><tr><th>主题</th><th>阶段</th><th>证据记录（日期/内容/属性）</th><th>下次观察</th></tr></thead><tbody>
+    ${(TH.themes||[]).map(t=>`<tr><td>${esc(t.id)} ${esc(t.name)}</td><td><b>${esc(t.stage)}</b></td>
+      <td class="dim" style="max-width:420px">${(t['记录']||[]).map(r=>`${esc(r.date)} ${esc(r.evidence)}[${esc(r.level)}]`).join('<br>')}</td>
+      <td class="dim">${esc(t['下一次观察'])}</td></tr>`).join('')}
+    </tbody></table>`;
+
+  const fs={}; (F.rows||[]).forEach(r=>fs[r['基本面状态']]=(fs[r['基本面状态']]||0)+1);
+  h += `<h2 style="margin-top:18px">基本面状态 与 投资价值结论（分离）</h2>
+    <div class="hint">基本面：${Object.entries(fs).map(([k,v])=>k+' '+v).join(' · ')}｜${esc(F.rule||'')}</div>
+    <table><thead><tr><th>公司</th><th>基本面状态</th><th>投资价值结论</th><th>PE分位</th></tr></thead><tbody>
+    ${(F.rows||[]).slice(0,10).map(r=>`<tr><td>${esc(r.name)}</td>
+      <td><b>${esc(r['基本面状态'])}</b></td><td>${esc(r['投资价值结论'])}</td>
+      <td>${r['投资价值依据']['PE分位']!=null?(r['投资价值依据']['PE分位']*100).toFixed(0)+'%':'—'}</td></tr>`).join('')}
+    </tbody></table>`;
+
+  h += `<h2 style="margin-top:18px">研究偏差归因（${(Q['偏差案例']||[]).length} 例）</h2>
+    <table><thead><tr><th>案例</th><th>类型</th><th>原判断</th><th>修正后</th><th>原因</th><th>规则</th></tr></thead><tbody>
+    ${(Q['偏差案例']||[]).map(x=>`<tr><td>${esc(x.case)}</td><td class="dim">${esc(x.type)}</td>
+      <td class="dim">${esc(x.before)}</td><td>${esc(x.after)}</td>
+      <td class="dim">${esc(x.cause)}</td><td class="dim">${esc(x.fix)}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">${esc(Q['样本说明']||'')}</div>`;
+  $('#pipeV29').innerHTML = h;
+}
+
+function renderA28(d){
+  const a = d.analysis28||{};
+  if(!a.fix_cmbs){ $('#pipeA28').innerHTML='<h2>2.8 产业验证与盈利归因</h2><div class="hint">暂无</div>'; return; }
+  const fx=a.fix_cmbs, ch=a.chain_attr||{}, vf=a.verify||{}, dl=a.dual||{}, tk=a.track3||{}, q=a.quality||{};
+  let h = `<h2>2.8 定点修正：${esc(fx.name)}</h2>
+    <table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody>
+    ${Object.entries(fx.verification||{}).map(([k,v])=>`<tr><td class="dim">${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}
+    ${Object.entries(fx.corrected||{}).map(([k,v])=>`<tr><td class="dim">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">${esc(fx.impact||'')}｜证据等级 ${esc(fx.evidence_level||'')}</div>`;
+
+  h += `<h2 style="margin-top:18px">产业机会交叉验证</h2>
+    <table><thead><tr><th>主题</th><th>阶段判断</th><th>支持证据</th><th>反向证据</th></tr></thead><tbody>
+    ${Object.entries(vf).map(([k,v])=>`<tr><td>${esc(k)} ${esc(v.theme)}</td>
+      <td><b>${esc(v.stage)}</b></td>
+      <td class="dim" style="max-width:260px">${esc((v['支持证据']||[]).slice(0,2).join('；'))}</td>
+      <td class="dim" style="max-width:240px">${esc((v['反向证据']||[]).slice(0,2).join('；'))}</td></tr>`).join('')}
+    </tbody></table>`;
+
+  h += `<h2 style="margin-top:18px">四层盈利贡献归因（PCB链）</h2>
+    <table><thead><tr><th>公司</th><th>分部</th><th>收入(亿)</th><th>毛利额(亿)</th>
+      <th>营业利润</th><th>净利润</th></tr></thead><tbody>
+    ${(ch.rows||[]).map(r=>`<tr><td>${esc(r['公司'])}</td><td class="dim">${esc(r['分部'])}</td>
+      <td>${r['收入贡献']['分部收入(亿)']}</td><td><b>${r['毛利贡献']['分部毛利额(亿)']}</b></td>
+      <td class="dim">未知</td><td class="dim">未知</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">${esc(ch.rule||'')}</div>`;
+
+  h += `<h2 style="margin-top:18px">双层结论（基本面 / 投资价值）</h2>
+    <table><thead><tr><th>公司</th><th>基本面</th><th>业务占比</th><th>估值状态</th>
+      <th>PE</th><th>PE分位</th><th>投资价值</th></tr></thead><tbody>
+    ${(dl.rows||[]).slice(0,12).map(r=>`<tr><td>${esc(r.name)}</td>
+      <td><b>${esc(r['基本面结论']['结论'])}</b></td>
+      <td>${r['基本面结论']['业务占比']!=null?r['基本面结论']['业务占比']+'%':'—'}</td>
+      <td class="dim">${esc(r['投资价值结论']['估值状态'])}</td>
+      <td>${r['投资价值结论']['PE']??'—'}</td>
+      <td>${r['投资价值结论']['PE分位']!=null?(r['投资价值结论']['PE分位']*100).toFixed(0)+'%':'—'}</td>
+      <td class="dim">${esc(r['投资价值结论']['结论'])}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">${esc(dl.rule||'')}</div>`;
+
+  h += `<h2 style="margin-top:18px">3/6/12 周跟踪（数据 ${esc(tk.data_as_of||'')}）</h2>
+    <div class="hint">${esc(tk.note||'')}</div>
+    <table><thead><tr><th>公司</th><th>现价</th><th>3周</th><th>6周</th><th>12周</th></tr></thead><tbody>
+    ${(tk.rows||[]).slice(0,10).map(r=>`<tr><td>${esc(r.name)}</td><td>${r.price}</td>
+      ${[3,6,12].map(w=>{const x=(r.windows||{})[w+'周']||{};
+        return `<td>${x.ret!=null?(x.ret*100).toFixed(1)+'%':'—'}</td>`;}).join('')}</tr>`).join('')}
+    </tbody></table>
+    <div class="hint">研究质量反馈：${esc((q['结论']||''))}</div>`;
+  $('#pipeA28').innerHTML = h;
+}
+
+function renderScore(d){
+  const s = d.scorecard27||{};
+  if(!s.generated_at){ $('#pipeScore').innerHTML='<h2>研究成绩单</h2><div class="hint">暂无</div>'; return; }
+  const rows = Object.entries(s).filter(([k])=> /^\d_/.test(k));
+  const old = s.old_benchmark||{};
+  $('#pipeScore').innerHTML = `<h2>研究成绩单（2.7）</h2>
+    <div class="hint" style="color:var(--warn)">${esc(s.summary||'')}</div>
+    <table><thead><tr><th>维度</th><th>状态 / 数据</th></tr></thead><tbody>
+    ${rows.map(([k,v])=>`<tr><td>${esc(k.replace(/^\d_/,''))}</td>
+      <td class="dim" style="max-width:520px">${esc(typeof v==='object'?JSON.stringify(v).slice(0,220):String(v))}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">唯一可评价的历史业绩（2.0 回测，未变）：策略年化 ${(old['策略年化']*100).toFixed(2)}% ·
+      基准 ${(old['基准年化']*100).toFixed(2)}% · 超额 ${(old['超额']*100).toFixed(2)}% ·
+      回撤 ${(old['最大回撤']*100).toFixed(1)}% · 利用率 ${(old['资金利用率']*100).toFixed(0)}%</div>`;
+}
+
+function renderTrack(d){
+  const t = (d.tracking27||{}).items||[];
+  const c = (d.conclusions27||{}).items||[];
+  const f = (d.fixes27||{}).fixes||[];
+  if(!t.length){ $('#pipeTrack').innerHTML='<h2>预测跟踪与结论管理</h2><div class="hint">暂无</div>'; return; }
+  $('#pipeTrack').innerHTML = `<h2>预测跟踪（${t.length} 份，三层分离）</h2>
+    <table><thead><tr><th>公司</th><th>形成日</th><th>A 产业</th><th>B 公司经营</th>
+      <th>C 投资（股价）</th><th>验证日</th><th>状态</th></tr></thead><tbody>
+    ${t.map(x=>`<tr><td>${esc(x.name)}</td><td class="dim">${esc(x.created_at)}</td>
+      <td class="dim">${esc(x.A_industry.status)}</td>
+      <td class="dim">${esc(x.B_company.status)}<br><span style="font-size:11px">缺：${esc(x.B_company.missing||'')}</span></td>
+      <td class="dim">${x.C_investment.ret_since!=null?(x.C_investment.ret_since*100).toFixed(2)+'%':'待行情'}</td>
+      <td class="dim">${esc(x.verify_by)}</td>
+      <td><b>${esc(x.overall)}</b></td></tr>`).join('')}
+    </tbody></table>
+    <h2 style="margin-top:18px">投资结论动态管理（${c.length} 条）</h2>
+    <div class="hint">${esc((d.conclusions27||{}).rule||'')}</div>
+    <table><thead><tr><th>公司</th><th>原结论</th><th>当前</th><th>建议</th><th>依据</th><th>下一触发</th></tr></thead><tbody>
+    ${c.slice(0,12).map(x=>`<tr><td>${esc(x.name)}</td>
+      <td class="dim">${esc(x.original_verdict)}</td><td>${esc(x.current_verdict)}</td>
+      <td><b>${esc(x.suggestion)}</b></td>
+      <td class="dim" style="max-width:280px">${esc((x.reasons||[])[0]||'')}</td>
+      <td class="dim">${esc(x.next_trigger)}</td></tr>`).join('')}
+    </tbody></table>
+    <h2 style="margin-top:18px">2.7 口径修正（${f.length} 项）</h2>
+    <table><thead><tr><th>#</th><th>事项</th><th>修正后</th></tr></thead><tbody>
+    ${f.map(x=>`<tr><td class="dim">${esc(x.id)}</td><td><b>${esc(x.topic)}</b></td>
+      <td class="dim" style="max-width:520px">${esc(x.after)}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+function renderThemes(d){
+  const th = (d.themes||{}).themes||[];
+  if(!th.length){ $('#pipeThemes').innerHTML='<h2>产业主题网络</h2><div class="hint">暂无</div>'; return; }
+  let html = `<h2>产业主题网络（${th.length} 个主题，链上扩展 ${d.themes.total_expansion||0} 家）</h2>
+    <div class="hint">主题按「产品—产业链环节」组织，不按行业分类。毛利弹性梯队验证「越上游弹性越大」。</div>`;
+  for(const t of th){
+    html += `<div style="margin:14px 0 6px"><b>${esc(t.id)} ${esc(t.name)}</b>
+      <span class="dim">· ${esc(t.stage)}</span></div>
+      <div class="dim" style="font-size:12px">上游：${esc(t.upstream)}｜中游：${esc(t.midstream)}｜下游：${esc(t.downstream)}</div>
+      <div class="dim" style="font-size:12px">供需：${esc(t.supply_demand)}</div>
+      <table style="margin-top:6px"><thead><tr><th>产业链环节</th><th>公司</th><th>业务占比</th>
+        <th>毛利率</th><th>毛利率变化</th><th>营收增速</th><th>受益</th></tr></thead><tbody>
+      ${(t.companies||[]).map(c=>`<tr><td class="dim">${esc(c.link)}</td><td>${esc(c.name)}</td>
+        <td>${c.exposure}%</td><td>${c.gm!=null?c.gm+'%':'—'}</td>
+        <td>${c.gm_chg!=null?(c.gm_chg>0?'+':'')+c.gm_chg+'pp':'—'}</td>
+        <td>${c.rev_yoy!=null?(c.rev_yoy>0?'+':'')+c.rev_yoy+'%':'—'}</td>
+        <td class="dim">${esc(c.grade)}</td></tr>`).join('')}
+      </tbody></table>`;
+    if((t.margin_ladder||[]).length){
+      html += `<div class="hint">毛利弹性梯队：${(t.margin_ladder||[]).map(x=>esc(x.link.split('·').pop())+' '+(x.gm_chg>0?'+':'')+x.gm_chg+'pp').join(' &gt; ')}</div>`;
+    }
+    html += `<div class="hint">链上扩展 ${t.expansion_count} 家：${(t.expansion||[]).slice(0,6).map(x=>esc(x.name)).join('、')}${t.expansion_count>6?' …':''}</div>
+      <div class="hint">风险：${esc((t.risks||[]).slice(0,2).join('；'))}</div>`;
+  }
+  $('#pipeThemes').innerHTML = html;
+}
+
+function renderQueue(d){
+  const wq = d.workqueue||{}; const tasks = wq.tasks||[];
+  const rev = (d.reverse||{}).candidates||[];
+  const m = d.metrics26||{};
+  if(!tasks.length){ $('#pipeQueue').innerHTML='<h2>研究资源分配</h2><div class="hint">暂无</div>'; return; }
+  const funnel = m.funnel||{};
+  $('#pipeQueue').innerHTML = `<h2>研究资源动态分配</h2>
+    <section class="stats" style="margin-bottom:10px">
+      ${Object.entries(funnel).slice(0,4).map(([k,v])=>`<div class="stat"><div class="k">${esc(k)}</div><div class="v">${v??'—'}</div></div>`).join('')}
+    </section>
+    <div class="hint">分配：${Object.entries(wq.distribution||{}).map(([k,v])=>k+' '+v).join(' · ')}</div>
+    <table><thead><tr><th>公司</th><th>主题</th><th>行动</th><th>理由</th><th>分数</th><th>覆盖</th></tr></thead><tbody>
+    ${tasks.slice(0,15).map(t=>`<tr><td>${esc(t.name)}</td>
+      <td class="dim">${esc((t.theme||'—').slice(0,12))}</td>
+      <td><b>${esc(t.action)}</b></td>
+      <td class="dim" style="max-width:300px">${esc((t.reasons||[])[0]||'')}</td>
+      <td>${t.score??'—'}</td>
+      <td>${t.core_coverage!=null?(t.core_coverage*100).toFixed(0)+'%':'—'}</td></tr>`).join('')}
+    </tbody></table>
+    <h2 style="margin-top:18px">公司→产业反向发现（${d.reverse.count||0} 条，均为假设）</h2>
+    <table><thead><tr><th>公司</th><th>行业</th><th>营收</th><th>毛利变化</th><th>库存</th><th>假设</th></tr></thead><tbody>
+    ${rev.slice(0,8).map(c=>`<tr><td>${esc(c.name)}</td><td class="dim">${esc(c.industry)}</td>
+      <td>${c.rev_yoy>0?'+':''}${c.rev_yoy}%</td>
+      <td>${c.gm_chg>0?'+':''}${c.gm_chg}pp</td>
+      <td>${c.inv_yoy>0?'+':''}${c.inv_yoy}%</td>
+      <td class="dim" style="max-width:260px">${esc(c.hypothesis)}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">反向发现是「可能的新产业主题」假设，需核验产品与同环节公司，未确认前不作为机会。</div>`;
+}
+
+function renderEvidence(d){
+  const ev = (d.evidence||{}).companies||{};
+  const gaps = (d.evidence_gaps||{}).tasks||[];
+  const codes = Object.keys(ev);
+  if(!codes.length){ $('#pipeEvidence').innerHTML='<h2>业务证据库</h2><div class="hint">暂无</div>'; return; }
+  const avgCore = ((d.evidence_gaps||{}).avg_core_coverage||0)*100;
+  const avgDeep = ((d.evidence_gaps||{}).avg_deep_coverage||0)*100;
+  $('#pipeEvidence').innerHTML = `<h2>业务证据库（${codes.length} 家）</h2>
+    <section class="stats" style="margin-bottom:10px">
+      <div class="stat"><div class="k">核心覆盖</div><div class="v">${avgCore.toFixed(0)}%</div>
+        <div class="s">收入/毛利/增速/产业对应</div></div>
+      <div class="stat"><div class="k">深度覆盖</div><div class="v">${avgDeep.toFixed(0)}%</div>
+        <div class="s">存货/订单/客户/产能</div></div>
+      <div class="stat"><div class="k">待补证</div><div class="v">${gaps.length}</div>
+        <div class="s">家仍有缺口</div></div>
+    </section>
+    <table><thead><tr><th>公司</th><th>行业</th><th>业务占比</th><th>受益等级</th>
+      <th>核心覆盖</th><th>深度覆盖</th><th>版本</th><th>缺失字段</th></tr></thead><tbody>
+    ${codes.map(c=>{const x=ev[c];
+      const ver=(x.history||[]).slice(-1)[0];
+      return `<tr><td>${esc(x.name)}</td><td class="dim">${esc(x.industry||'')}</td>
+      <td>${x.exposure_pct!=null?x.exposure_pct+'%':'<span class="dim">未知</span>'}</td>
+      <td class="dim">${esc(x.grade||'—')}</td>
+      <td>${((x.core_coverage||0)*100).toFixed(0)}%</td>
+      <td>${((x.deep_coverage||0)*100).toFixed(0)}%</td>
+      <td class="dim">${esc((ver||{}).version||'—')}</td>
+      <td class="dim" style="max-width:200px">${esc((x.missing||[]).slice(0,3).join(','))}</td></tr>`;
+    }).join('')}
+    </tbody></table>
+    <div class="hint">证据带版本，新证据追加不覆盖旧证据。核心覆盖 = 收入结构/分业务毛利率/业务增速/产业对应四项。</div>`;
+}
+
+function renderEvidenceGaps(d){
+  const gaps = (d.evidence_gaps||{}).tasks||[];
+  if(!gaps.length) return;
+  const rows = gaps.slice(0,10);
+  $('#pipeEvidence').innerHTML += `<h2 style="margin-top:18px">补证任务（按研究价值排序，前 ${rows.length}）</h2>
+    <table><thead><tr><th>公司</th><th>行业</th><th>核心覆盖</th><th>缺失字段</th><th>缺口值</th><th>优先级分</th><th>下一步</th></tr></thead><tbody>
+    ${rows.map(t=>`<tr><td>${esc(t.name)}</td><td class="dim">${esc(t.industry||'')}</td>
+      <td>${((t.current_coverage||0)*100).toFixed(0)}%</td>
+      <td class="dim">${esc((t.missing||[]).slice(0,3).join(','))}</td>
+      <td>${t.gap_value}</td><td>${t.priority_score??'—'}</td>
+      <td class="dim">${esc(t.next_action||'')}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">缺口价值按字段计权：分业务收入 30 > 分业务毛利率 25 > 业务增速 20 > 产业对应 15。</div>`;
+}
+
+function renderPriority(d){
+  const pr = d.priority||{}; const rows = pr.rows||[];
+  if(!rows.length){ $('#pipePriority').innerHTML='<h2>候选研究优先级</h2><div class="hint">暂无</div>'; return; }
+  const tiers = pr.tier_count||{};
+  const order = ['优先研究','可研究(次级)','需补关键证据','暂缺研究价值','业务错配/排除'];
+  const rank = t => order.indexOf(t);
+  const sorted = rows.slice().sort((a,b)=> rank(a.tier)-rank(b.tier) || (b.score||0)-(a.score||0));
+  $('#pipePriority').innerHTML = `<h2>候选研究优先级（${rows.length} 家）</h2>
+    <div class="hint">权重：${Object.entries(pr.weights||{}).map(([k,v])=>k+' '+v).join(' · ')}。
+    ${esc(pr.coverage_note||'')}</div>
+    <div class="hint">分层：${order.map(t=>t+' '+(tiers[t]||0)).join(' · ')}</div>
+    <table><thead><tr><th>层级</th><th>代码</th><th>名称</th><th>行业</th><th>分数</th>
+      <th>覆盖率</th><th>业务占比</th><th>来源</th><th>缺失项</th></tr></thead><tbody>
+    ${sorted.slice(0,20).map(r=>`<tr><td>${esc(r.tier)}</td><td class="dim">${esc(r.code)}</td>
+      <td>${esc(r.name)}</td><td class="dim">${esc(r.industry)}</td>
+      <td><b>${r.score??'—'}</b></td><td>${r.coverage!=null?(r.coverage*100).toFixed(0)+'%':'—'}</td>
+      <td>${r.exposure_pct!=null?r.exposure_pct+'%':'<span class="dim">未知</span>'}</td>
+      <td class="dim">${esc(r.source)}</td>
+      <td class="dim" style="max-width:180px">${esc((r.missing||[]).slice(0,3).join(','))}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">覆盖率 &lt;70% 一律降级为「需补关键证据」，不因分数高而进入优先队列。</div>`;
+}
+
+function renderCompare(d){
+  const c = d.compare||{}; const same = c.same_industry||[];
+  const cross = c.cross_industry||{};
+  if(!same.length){ $('#pipeCompare').innerHTML='<h2>横向比较</h2><div class="hint">暂无</div>'; return; }
+  let html = '<h2>同产业横向比较</h2>';
+  for(const g of same){
+    html += `<div style="margin:12px 0 6px"><b>${esc(g.chain)}</b></div>
+      <table><thead><tr><th>公司</th><th>业务占比</th><th>受益等级</th><th>传导</th>
+        <th>PE</th><th>PE分位</th><th>优先级</th></tr></thead><tbody>
+      ${(g.cards||[]).map(x=>`<tr><td>${esc(x.name)}</td>
+        <td>${x['2_业务关联'].exposure_pct!=null?x['2_业务关联'].exposure_pct+'%':'未知'}</td>
+        <td class="dim">${esc(x['2_业务关联'].grade||'—')}</td>
+        <td class="dim">${esc(x['4_经营与驱动'].transmission||'—')}</td>
+        <td>${x['7_估值与定价'].pe??'—'}</td>
+        <td>${x['7_估值与定价'].pe_pct!=null?(x['7_估值与定价'].pe_pct*100).toFixed(0)+'%':'—'}</td>
+        <td>${x['11_证据完整度'].score??'—'}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="hint">${esc(g.verdict)}</div>`;
+  }
+  html += '<h2 style="margin-top:18px">跨产业机会比较</h2>';
+  html += `<table><thead><tr><th>公司</th><th>产业</th><th>PE</th><th>PE分位</th><th>预期差</th><th>估值适用性</th></tr></thead><tbody>
+    ${(cross.cards||[]).map(x=>`<tr><td>${esc(x.name)}</td>
+      <td class="dim">${esc((x['1_产业与阶段'].opportunity||'').slice(0,18))}</td>
+      <td>${x['7_估值与定价'].pe??'—'}</td>
+      <td>${x['7_估值与定价'].pe_pct!=null?(x['7_估值与定价'].pe_pct*100).toFixed(0)+'%':'—'}</td>
+      <td>${esc((x['8_预期差']||{}).label||'—')}</td>
+      <td class="dim" style="max-width:260px">${esc((cross.valuation_caveat||{})[x.code]||'')}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">${esc(cross.warning||'')}</div>`;
+  $('#pipeCompare').innerHTML = html;
+}
+
+function renderDecide(d){
+  const it = ((d.compare||{}).decisions||{}).items||[];
+  const cond = ((d.compare||{}).conditions||{}).items||[];
+  if(!it.length){ $('#pipeDecide').innerHTML='<h2>投资决策</h2><div class="hint">暂无</div>'; return; }
+  const order = ['正式推荐研究','重点观察','暂不推荐','排除'];
+  const rank = t => order.indexOf(t);
+  const sorted = it.slice().sort((a,b)=> rank(a.verdict)-rank(b.verdict));
+  $('#pipeDecide').innerHTML = `<h2>四类投资结论（${it.length} 条）</h2>
+    <div class="hint">研究结论 ≠ 买入。买入需通过独立决策规则。</div>
+    <table><thead><tr><th>公司</th><th>结论</th><th>核心判断</th><th>反向证据</th><th>失效条件</th><th>验证时点</th></tr></thead><tbody>
+    ${sorted.map(x=>`<tr><td>${esc(x.name)}</td>
+      <td><b>${esc(x.verdict)}</b></td>
+      <td class="dim" style="max-width:220px">${esc(x['核心判断'])}</td>
+      <td class="dim" style="max-width:240px">${esc((x['主要反向证据']||[])[0]||'')}</td>
+      <td class="dim" style="max-width:160px">${esc((x['逻辑失效条件']||[]).slice(0,2).join('；'))}</td>
+      <td class="dim">${esc(x['验证时点'])}</td></tr>`).join('')}
+    </tbody></table>
+    <h2 style="margin-top:18px">独立观察条件（${cond.length} 条，与生产组合隔离）</h2>
+    <table><thead><tr><th>公司</th><th>验证时点</th><th>升级条件</th><th>降级条件</th></tr></thead><tbody>
+    ${cond.map(x=>`<tr><td>${esc(x.name)}</td><td class="dim">${esc(x.verify_by)}</td>
+      <td class="dim" style="max-width:240px">${esc((x['升级条件']||[]).join('；'))}</td>
+      <td class="dim" style="max-width:240px">${esc((x['降级条件']||[]).join('；'))}</td></tr>`).join('')}
+    </tbody></table>
+    <div class="hint">观察条件仅用于研究跟踪，不进入生产模拟组合，不自动买卖。</div>`;
+}
+
+function renderPortfolio(d){
+  const p = d.portfolio||{};
+  const pos = d.positions||[], nav = d.nav||[], tr = d.trades||[];
+  const card=(k,v,sub,c)=>`<div class="stat"><div class="k">${k}</div>
+    <div class="v" ${c?`style="color:${c}"`:''}>${v}</div><div class="s">${sub||''}</div></div>`;
+  $('#pipePortfolio').innerHTML = `<h2>模拟组合（机会驱动）</h2>
+    <section class="stats" style="margin-bottom:10px">
+      ${card('净值', p.nav!=null?p.nav.toLocaleString():'—', p.last||'', (p.ret||0)>=0?'var(--bad)':'var(--good)')}
+      ${card('收益率', p.ret!=null?(p.ret*100).toFixed(2)+'%':'—', '自 '+esc(p.first||'—'))}
+      ${card('最大回撤', p.mdd!=null?(p.mdd*100).toFixed(2)+'%':'—', '')}
+      ${card('持仓', p.positions??0, '目标 10 只')}
+      ${card('买入/卖出', (p.buys??0)+'/'+(p.sells??0), '累计交易')}
+      ${card('跟踪天数', p.days??0, '')}
+    </section>
+    <table><thead><tr><th>代码</th><th>名称</th><th>行业</th><th>股数</th><th>成本</th><th>建仓日</th></tr></thead><tbody>
+    ${pos.map(x=>`<tr><td class="dim">${esc(x.code)}</td><td>${esc(x.name||'—')}</td>
+      <td>${esc(x.industry||'—')}</td><td>${x.shares}</td><td>${fmt(x.cost,2)}</td>
+      <td class="dim">${esc(x.entry_date)}</td></tr>`).join('') || '<tr><td colspan="6" class="dim">暂无持仓</td></tr>'}
+    </tbody></table>
+    <div class="hint">买入需同时满足：研究结论=正式投资研究 + 投资条件（营收/毛利率/利润/估值/拥挤度）。研究推荐 ≠ 买入。</div>`;
+}
+
+function renderHistory(d){
+  const h = (d.history||{}).stats||{}, b = d.bench||{}, nav = (d.history||{}).nav||[];
+  if(!h.start){ $('#pipeHistory').innerHTML='<h2>历史验证</h2><div class="hint">尚未运行</div>'; return; }
+  const card=(k,v,sub,c)=>`<div class="stat"><div class="k">${k}</div>
+    <div class="v" ${c?`style="color:${c}"`:''}>${v}</div><div class="s">${sub||''}</div></div>`;
+  const pct=x=>x==null?'—':(x*100).toFixed(2)+'%';
+  $('#pipeHistory').innerHTML = `<h2>历史验证（${esc(h.start)} ~ ${esc(h.end)}，含成本）</h2>
+    <section class="stats" style="margin-bottom:10px">
+      ${card('累计收益', pct(h.cum_ret), '本金 20 万')}
+      ${card('年化', pct(h.ann), '')}
+      ${card('最大回撤', pct(h.mdd), '')}
+      ${card('胜率', pct(h.win_rate), h.trades+' 笔')}
+      ${card('盈亏比', h.profit_factor!=null?h.profit_factor.toFixed(2):'—', '')}
+      ${card('平均持有', h.avg_hold_days!=null?h.avg_hold_days.toFixed(0)+'天':'—', '')}
+    </section>
+    <table><thead><tr><th>对比</th><th>年化</th><th>最大回撤</th></tr></thead><tbody>
+      <tr><td>策略（含成本）</td><td>${pct(h.ann)}</td><td>${pct(h.mdd)}</td></tr>
+      <tr><td>全市场等权（无成本）</td><td>${pct(b.bench_ann)}</td><td>${pct(b.bench_mdd)}</td></tr>
+      <tr><td><b>超额</b></td><td><b>${pct(b.excess)}</b></td><td>—</td></tr>
+    </tbody></table>
+    <div class="hint">窗口 ${esc((b.window||[]).join(' ~ '))} · 分年度：${esc(Object.entries(h.by_year||{}).map(([k,v])=>k+':'+(v*100).toFixed(1)+'%').join('  '))}</div>`;
 }
 
 async function loadPaper(){
