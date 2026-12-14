@@ -85,6 +85,19 @@ def safe_num(value: Any) -> float | None:
         return None
 
 
+def fetch_tickers(client: HiThinkClient) -> list[dict[str, Any]]:
+    rows: list[dict[str, Any]] = []
+    offset = 0
+    while True:
+        data = client.get("/api/meta/tickers/list", {"asset_type": "a-share", "limit": 1000, "offset": offset})
+        batch = data.get("item") or []
+        rows.extend(batch)
+        if len(batch) < 1000:
+            break
+        offset += len(batch)
+    return rows
+
+
 def fetch_market(client: HiThinkClient) -> tuple[list[dict[str, Any]], int | None]:
     rows: list[dict[str, Any]] = []
     offset, total = 0, None
@@ -278,8 +291,19 @@ def latest_report_period(today: date | None = None) -> str:
 
 def build(args: argparse.Namespace) -> dict[str, Any]:
     client = HiThinkClient(os.environ.get("HITHINK_FINANCE_API_KEY", ""), args.pause)
+    tickers = fetch_tickers(client)
+    ticker_map = {str(x.get("thscode")): x for x in tickers if x.get("thscode")}
     market, market_ts = fetch_market(client)
-    mainboard = [x for x in market if is_mainboard(x.get("thscode"))]
+    quotes = {str(x.get("thscode")): x for x in market if x.get("thscode")}
+    mainboard = []
+    for code, item in ticker_map.items():
+        if not is_mainboard(code):
+            continue
+        if item.get("end_date") and str(item["end_date"]) < date.today().isoformat():
+            continue
+        quote = quotes.get(code)
+        if quote:
+            mainboard.append({**quote, "name": item.get("name") or ""})
     symbols = [str(x["thscode"]) for x in mainboard if x.get("thscode")]
     valuations = fetch_valuations(client, symbols)
     aux = fetch_auxiliary(client)
@@ -294,7 +318,9 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     for quote in mainboard:
         code = str(quote.get("thscode"))
         ticker = str(quote.get("ticker") or code.split(".")[0])
-        name = (valuations.get(code) or {}).get("name") or ""
+        name = quote.get("name") or (valuations.get(code) or {}).get("name") or ""
+        if not name:
+            continue
         if "ST" in name.upper() or "退" in name:
             continue
         if (safe_num(quote.get("turnover")) or 0) < args.min_turnover:
@@ -336,7 +362,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     pct = [safe_num(x.get("price_change_ratio_pct")) for x in market]
     valid_pct = [x for x in pct if x is not None]
     summary = {
-        "market_symbols": len(market), "mainboard_symbols": len(mainboard),
+        "market_symbols": len(market), "mainboard_symbols": len([x for x in tickers if is_mainboard(x.get("thscode"))]),
         "eligible_candidates": len(candidates),
         "up_count": sum(x > 0 for x in valid_pct), "down_count": sum(x < 0 for x in valid_pct),
         "flat_count": sum(x == 0 for x in valid_pct),
@@ -361,7 +387,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
             "limit_up": (aux.get("limit_up") or {}).get("item", []),
         },
         "data_gaps": errors,
-        "sources": ["同花顺行情快照", "同花顺估值快照", "同花顺财务指标", "同花顺龙虎榜/热榜/异动/涨停池",
+        "sources": ["同花顺 A 股代码表（股票名称、上市状态）", "同花顺行情快照", "同花顺估值快照", "同花顺财务指标", "同花顺龙虎榜/热榜/异动/涨停池",
                     "本地 DuckDB 日线（如可用；技术指标明确标注历史日期）"],
     }
 
