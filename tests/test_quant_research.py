@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.quant_research import GaussianHMM, FEATURES, fit_garch11, walk_forward_hmm
+from src.quant_research import (GaussianHMM, FEATURES, add_garch_realized_labels, fit_garch11, walk_forward_garch, walk_forward_hmm)
 
 
 def test_hmm_filtered_probabilities_are_normalized_and_causal():
@@ -46,3 +46,19 @@ def test_garch_forecast_has_positive_risk_and_stationary_persistence():
     assert 0 < result["persistence"] < 1
     assert result["forecasts"]["5"]["annualized_volatility_pct"] > 0
     assert result["forecasts"]["20"]["cumulative_volatility_pct"] > 0
+
+
+
+def test_walk_forward_garch_uses_prior_data_and_labels_are_separate():
+    rng = np.random.default_rng(31)
+    returns = rng.normal(0.0002, 0.01, 380)
+    dates = pd.date_range("2022-01-03", periods=len(returns), freq="B")
+    forecasts = walk_forward_garch(returns, dates, train_window=320,
+                                   refit_every=20, min_train=300)
+    assert len(forecasts) == 80
+    assert forecasts["is_out_of_sample"].all()
+    assert (pd.to_datetime(forecasts["training_end"]) < pd.to_datetime(forecasts["trade_date"])).all()
+    assert (forecasts["forecast_5d_cumulative_volatility_pct"] > 0).all()
+    labeled = add_garch_realized_labels(forecasts, returns, dates)
+    assert "evaluation_realized_5d_volatility_pct" in labeled
+    assert labeled["evaluation_realized_5d_volatility_pct"].notna().any()
