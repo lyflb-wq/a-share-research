@@ -88,3 +88,10 @@ def test_snapshot_loader_returns_none_for_missing_hypothesis(tmp_path):
     path = tmp_path / "evidence.jsonl"
     append_snapshot(path, EvidenceLedger("H-001", 0.5))
     assert load_latest_snapshot(path, "H-002") is None
+
+def test_conflicting_directions_in_same_group_are_rejected():
+    ledger = EvidenceLedger("H-001", 0.5)
+    ledger = ledger.add(evidence("E-1", group="same_event", direction="supports"))
+    ledger = ledger.add(evidence("E-2", group="same_event", direction="opposes"))
+    with pytest.raises(ValueError, match="conflicting directions"):
+        ledger.calculate()
