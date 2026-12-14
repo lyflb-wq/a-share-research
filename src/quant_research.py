@@ -164,10 +164,10 @@ def load_market_features(db_path: Path, start_date: str | None = None) -> pd.Dat
             missing = required - columns
             if missing:
                 raise QuantDataError(f"daily_bars missing columns: {sorted(missing)}")
-            where = "WHERE trade_date >= CAST(? AS DATE)" if start_date else ""
+            where = "WHERE CAST(trade_date AS DATE) >= CAST(? AS DATE)" if start_date else ""
             params = [start_date] if start_date else []
             bars = con.execute(
-                f"SELECT code, trade_date, close, amount FROM daily_bars {where} ORDER BY trade_date, code",
+                f"SELECT code, CAST(trade_date AS DATE) AS trade_date, close, amount FROM daily_bars {where} ORDER BY CAST(trade_date AS DATE), code",
                 params,
             ).df()
         finally:
