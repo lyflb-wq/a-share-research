@@ -139,10 +139,15 @@ class GaussianHMM:
         if x.ndim != 2 or x.shape[1] != self.means.shape[1] or not np.isfinite(x).all():
             raise ValueError("prediction features do not match fitted HMM")
         result = np.empty((len(x), self.n_states))
+        has_prior = prior is not None
         probability = self.initial.copy() if prior is None else np.asarray(prior, dtype=float).copy()
         probability /= probability.sum()
         for i, row in enumerate(x):
-            probability = probability @ self.transition
+            # The initial distribution already describes the first training
+            # observation. A supplied posterior is from the prior date and
+            # must transition before observing the next date.
+            if has_prior or i > 0:
+                probability = probability @ self.transition
             log_likelihood = self._emission(row[None, :], self.means, self.variances)[0]
             log_probability = np.log(np.maximum(probability, 1e-300)) + log_likelihood
             log_probability -= self._logsumexp(log_probability, axis=0)
