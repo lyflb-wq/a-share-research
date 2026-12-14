@@ -185,7 +185,15 @@ def load_market_features(db_path: Path, start_date: str | None = None) -> pd.Dat
     bars["amount"] = pd.to_numeric(bars["amount"], errors="coerce")
     bars = bars.dropna(subset=["trade_date", "ticker", "close"])
     bars = bars[bars["close"] > 0].sort_values(["ticker", "trade_date"])
+    bars["previous_stock_date"] = bars.groupby("ticker", sort=False)["trade_date"].shift(1)
     bars["return"] = bars.groupby("ticker", sort=False)["close"].pct_change()
+    market_dates = sorted(bars["trade_date"].dropna().unique())
+    previous_market_date = {market_dates[i]: market_dates[i - 1] for i in range(1, len(market_dates))}
+    bars["expected_previous_date"] = bars["trade_date"].map(previous_market_date)
+    # Exclude resumed stocks whose last observation predates the immediately
+    # previous market session; otherwise a multi-day gap is misclassified as
+    # a one-day return and distorts breadth and equal-weight market returns.
+    bars = bars[bars["previous_stock_date"] == bars["expected_previous_date"]]
     bars = bars.replace([np.inf, -np.inf], np.nan).dropna(subset=["return"])
     if bars.empty:
         raise QuantDataError("No valid main-board daily returns after cleaning")
