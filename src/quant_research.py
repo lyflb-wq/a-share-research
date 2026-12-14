@@ -233,8 +233,11 @@ def walk_forward_hmm(features: pd.DataFrame, n_states: int = 3,
         train = (train_raw - mean) / scale
         model = GaussianHMM.fit(train, n_states=n_states)
         end = min(len(x), cursor + refit_every)
+        # Carry the filtered posterior at the training cutoff into the next block.
+        # This preserves the HMM state continuity without consulting future rows.
+        prior = model.filtered_probabilities(train)[-1]
         block = (x[cursor:end] - mean) / scale
-        probabilities = model.filtered_probabilities(block)
+        probabilities = model.filtered_probabilities(block, prior=prior)
         for offset, probs in enumerate(probabilities):
             row = {
                 "trade_date": dates[cursor + offset].date().isoformat(),
