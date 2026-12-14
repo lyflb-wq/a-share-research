@@ -88,11 +88,18 @@ class EvidenceLedger:
         """
         eligible = [item for item in self.evidence
                     if item.kind in ("fact", "inference") and item.direction != "neutral"]
-        by_group: dict[str, Evidence] = {}
+        grouped: dict[str, list[Evidence]] = {}
         for item in eligible:
-            current = by_group.get(item.independence_group)
-            if current is None or math.log(item.likelihood_ratio) > math.log(current.likelihood_ratio):
-                by_group[item.independence_group] = item
+            grouped.setdefault(item.independence_group, []).append(item)
+        by_group: dict[str, Evidence] = {}
+        for group, items in grouped.items():
+            directions = {item.direction for item in items}
+            if len(directions) > 1:
+                raise ValueError(
+                    f"conflicting directions in independence_group {group!r}; "
+                    "split genuinely independent evidence or resolve the event before updating"
+                )
+            by_group[group] = max(items, key=lambda item: math.log(item.likelihood_ratio))
 
         prior_log_odds = math.log(self.prior_probability / (1.0 - self.prior_probability))
         contributions = []
