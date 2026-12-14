@@ -263,6 +263,19 @@ def score_stock(row: dict[str, Any], peer_values: dict[str, list[float]]) -> dic
     return row
 
 
+def latest_report_period(today: date | None = None) -> str:
+    today = today or date.today()
+    if today.month >= 11:
+        return f"{today.year}-3"
+    if today.month >= 8:
+        return f"{today.year}-2"
+    if today.month >= 5:
+        return f"{today.year}-1"
+    if today.month >= 3:
+        return f"{today.year - 1}-4"
+    return f"{today.year - 1}-3"
+
+
 def build(args: argparse.Namespace) -> dict[str, Any]:
     client = HiThinkClient(os.environ.get("HITHINK_FINANCE_API_KEY", ""), args.pause)
     market, market_ts = fetch_market(client)
@@ -311,7 +324,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     for row in candidates:
         score_stock(row, peer_values)
     preliminary = sorted(candidates, key=lambda x: (x.get("score") or 0, x["turnover_yuan"] or 0), reverse=True)
-    report = args.report or f"{date.today().year}-{3 if date.today().month >= 11 else 2 if date.today().month >= 8 else 1}"
+    report = args.report or latest_report_period()
     symbols_for_financials = [x["thscode"] for x in preliminary[:args.financial_limit]]
     financials = fetch_financials(client, symbols_for_financials, report, args.financial_limit)
     for row in candidates:
@@ -327,7 +340,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "eligible_candidates": len(candidates),
         "up_count": sum(x > 0 for x in valid_pct), "down_count": sum(x < 0 for x in valid_pct),
         "flat_count": sum(x == 0 for x in valid_pct),
-        "mainboard_turnover_yuan": round(sum(x["turnover_yuan"] or 0 for x in candidates), 2),
+        "mainboard_turnover_yuan": round(sum(safe_num(x.get("turnover")) or 0 for x in mainboard), 2),
         "financial_covered": sum(bool(x["financial"].get("indicators")) for x in candidates),
         "technical_covered": sum(bool(x["technical"]) for x in candidates),
         "重点观察": sum(x["decision"] == "重点观察" for x in candidates),
