@@ -246,10 +246,16 @@ def walk_forward_hmm(features: pd.DataFrame, n_states: int = 3,
                 "training_start": dates[train_start].date().isoformat(),
                 "training_end": dates[cursor - 1].date().isoformat(),
                 "is_out_of_sample": True,
+                "signal_available": "after_market_close",
+                "earliest_execution_date": dates[cursor + offset + 1].date().isoformat() if cursor + offset + 1 < len(dates) else None,
                 "model_states": n_states,
                 "model_converged": model.converged,
                 "model_iterations": model.iterations,
+                "training_log_likelihood": float(model.log_likelihood),
             }
+            if offset == 0:
+                row["transition_matrix"] = model.transition.tolist()
+                row["state_feature_means_standardized"] = model.means.tolist()
             for j, value in enumerate(probs):
                 row[f"state_{j}_probability"] = float(value)
             output.append(row)
@@ -394,14 +400,33 @@ def add_garch_realized_labels(predictions: pd.DataFrame, returns: np.ndarray,
 
 
 def summarize_regimes(features: pd.DataFrame, predictions: pd.DataFrame) -> list[dict[str, Any]]:
-    merged = features.copy()
-    pred = predictions.set_index(pd.to_datetime(predictions["trade_date"])) if not predictions.empty else None
-    if pred is None:
+    """Describe states and evaluate returns strictly after each after-close signal."""
+    if predictions.empty:
         return []
-    pred.index.name = "trade_date"
-    common = merged.join(pred[["dominant_state"]], how="inner")
+    market = features.copy()
+    market.index = pd.to_datetime(market.index)
+    pred = predictions.set_index(pd.to_datetime(predictions["trade_date"]))
+    common = market.join(pred[["dominant_state"]], how="inner")
+    returns = market["equal_weight_return"].to_numpy(dtype=float)
+    date_positions = {pd.Timestamp(d): i for i, d in enumerate(market.index)}
+    positions = np.array([date_positions[d] for d in common.index], dtype=int)
+    forward_5, forward_20, vol_5, vol_20 = [], [], [], []
+    for position in positions:
+        r5 = returns[position + 1:position + 6]
+        r20 = returns[position + 1:position + 21]
+        forward_5.append(float(np.prod(1 + r5) - 1) if len(r5) == 5 else np.nan)
+        forward_20.append(float(np.prod(1 + r20) - 1) if len(r20) == 20 else np.nan)
+        vol_5.append(float(np.std(r5, ddof=1) * math.sqrt(5)) if len(r5) == 5 else np.nan)
+        vol_20.append(float(np.std(r20, ddof=1) * math.sqrt(20)) if len(r20) == 20 else np.nan)
+    common = common.copy()
+    common["forward_5d_return"] = forward_5
+    common["forward_20d_return"] = forward_20
+    common["forward_5d_volatility"] = vol_5
+    common["forward_20d_volatility"] = vol_20
     summaries = []
     for state, group in common.groupby("dominant_state"):
+        f5 = group["forward_5d_return"].dropna()
+        f20 = group["forward_20d_return"].dropna()
         summaries.append({
             "state": int(state),
             "observations": int(len(group)),
@@ -410,6 +435,14 @@ def summarize_regimes(features: pd.DataFrame, predictions: pd.DataFrame) -> list
             "mean_advance_ratio_pct": float(group["advance_ratio"].mean() * 100),
             "mean_breadth_balance_pct": float(group["breadth_balance"].mean() * 100),
             "mean_symbols": float(group["symbols"].mean()),
+            "forward_5d_samples": int(len(f5)),
+            "mean_forward_5d_return_pct": float(f5.mean() * 100) if len(f5) else None,
+            "positive_forward_5d_rate_pct": float((f5 > 0).mean() * 100) if len(f5) else None,
+            "mean_forward_5d_realized_volatility_pct": float(group["forward_5d_volatility"].mean() * 100) if group["forward_5d_volatility"].notna().any() else None,
+            "forward_20d_samples": int(len(f20)),
+            "mean_forward_20d_return_pct": float(f20.mean() * 100) if len(f20) else None,
+            "positive_forward_20d_rate_pct": float((f20 > 0).mean() * 100) if len(f20) else None,
+            "mean_forward_20d_realized_volatility_pct": float(group["forward_20d_volatility"].mean() * 100) if group["forward_20d_volatility"].notna().any() else None,
         })
     return summaries
 
@@ -457,7 +490,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "This first implementation is a research prototype, not a trading signal.",
             "HMM state labels are statistical clusters, not predefined bull/bear labels.",
             "GARCH estimates market-level volatility only; stock-level risk budgets are not implemented yet.",
+            "HMM probabilities are available only after the close and must not be used to simulate same-day execution.",
             "HMM walk-forward refits use prior data only; full-history GARCH is a diagnostic and is not a historical trading signal.",
+            "State-conditioned forward returns are evaluation labels; they are not model inputs or same-day returns."
             "Strategy value still requires a separate point-in-time, cost-aware comparison against the existing baseline.",
         ],
     }
