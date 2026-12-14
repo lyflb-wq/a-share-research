@@ -493,6 +493,17 @@ def summarize_regimes(features: pd.DataFrame, predictions: pd.DataFrame) -> list
     return summaries
 
 
+def dataframe_records_json_safe(frame: pd.DataFrame) -> list[dict[str, Any]]:
+    """Convert pandas records to strict JSON values (NaN/NaT -> null)."""
+    cleaned = frame.astype(object).where(pd.notna(frame), None)
+    records = cleaned.to_dict(orient="records")
+    for row in records:
+        for key, value in row.items():
+            if isinstance(value, np.generic):
+                row[key] = value.item()
+    return records
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     features = load_market_features(Path(args.db_path).expanduser(), args.start_date)
     state_counts = (2, 3, 4) if not args.single_state else (args.states,)
@@ -537,7 +548,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "refit_every": args.refit_every,
             "probability_type": "walk-forward filtered probability",
             "future_data_used_for_prediction": False,
-            "predictions": predictions.to_dict(orient="records"),
+            "predictions": dataframe_records_json_safe(predictions),
             "regime_summaries": regimes,
             "state_count_comparison": hmm_comparison,
         },
@@ -545,7 +556,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "model": "Gaussian GARCH(1,1)",
             "fit_window": "full available feature history; research diagnostic only",
             **garch,
-            "walk_forward_predictions": garch_predictions.to_dict(orient="records"),
+            "walk_forward_predictions": dataframe_records_json_safe(garch_predictions),
             "walk_forward_evaluation": garch_evaluation,
             "walk_forward_probability_type": "one-step-ahead conditional variance; forward realized volatility fields are evaluation labels only",
         },
