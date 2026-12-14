@@ -276,8 +276,10 @@ def fit_garch11(returns: np.ndarray, forecast_days: tuple[int, ...] = (5, 20)) -
         h = variance
         total = 0.0
         for value in y:
-            h = max(omega + alpha * (value * value) + beta * h, 1e-10)
+            # Likelihood of today's return uses variance conditional on prior data.
+            h = max(h, 1e-10)
             total += 0.5 * (math.log(2 * math.pi) + math.log(h) + value * value / h)
+            h = max(omega + alpha * (value * value) + beta * h, 1e-10)
         return total
 
     result = minimize(
@@ -291,6 +293,7 @@ def fit_garch11(returns: np.ndarray, forecast_days: tuple[int, ...] = (5, 20)) -
     if not result.success or not np.isfinite(result.fun):
         raise RuntimeError(f"GARCH optimizer did not converge: {result.message}")
     omega, alpha, beta = map(float, result.x)
+    # After consuming the final observation, h is the next-session variance forecast.
     h = variance
     for value in y:
         h = omega + alpha * value * value + beta * h
@@ -340,11 +343,12 @@ def walk_forward_garch(returns: np.ndarray, dates: pd.Index, train_window: int =
         train = values[start:cursor]
         fitted = fit_garch11(train)
         omega, alpha, beta = fitted["omega"], fitted["alpha"], fitted["beta"]
+        # fit_garch11 returns h_(T+1), already conditioned on the final
+        # training return. Do not apply that return a second time.
         previous_variance = fitted["last_conditional_variance_pct2"]
-        previous_return = float(train[-1] * 100.0)
         end = min(len(values), cursor + refit_every)
         for idx in range(cursor, end):
-            one_step_variance = max(omega + alpha * previous_return ** 2 + beta * previous_variance, 1e-10)
+            one_step_variance = max(previous_variance, 1e-10)
             horizon_variances = []
             expected_variance = one_step_variance
             for horizon in range(1, 21):
@@ -364,9 +368,9 @@ def walk_forward_garch(returns: np.ndarray, dates: pd.Index, train_window: int =
                 "is_out_of_sample": True,
                 "alpha": alpha, "beta": beta, "persistence": alpha + beta,
             })
-            # The actual return at idx is only used to form the next day's forecast.
-            previous_return = float(values[idx] * 100.0)
-            previous_variance = one_step_variance
+            # Today's observed return updates tomorrow's conditional variance.
+            observed_return_pct = float(values[idx] * 100.0)
+            previous_variance = max(omega + alpha * observed_return_pct ** 2 + beta * one_step_variance, 1e-10)
         cursor = end
     return pd.DataFrame(output)
 
