@@ -9,6 +9,7 @@
 | 数据 | 接口/来源 | 用途 |
 |---|---|---|
 | 全市场行情快照 | `/api/a-share/prices/snapshot` | 市场宽度、成交额、价格 |
+| 行业指数目录与行情 | `/api/a-share-index/catalog/ths-index-list`、`/api/a-share-index/prices/snapshot` | 行业强弱排序 |
 | 主板估值 | `/api/a-share/valuations/snapshot` | PE/PB/PS/PCF 横截面 |
 | 财务指标 | `/api/a-share/financials/indicators` | 成长、盈利、偿债、营运、现金流 |
 | 龙虎榜 | `/api/a-share/special-data/dragon-tiger-list` | 公开机构/游资参与记录 |
