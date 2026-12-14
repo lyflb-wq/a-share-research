@@ -111,7 +111,7 @@ form.add input{width:100%}
 <body>
 <header>
   <div class="hrow">
-    <h1>主板选股</h1>
+    <h1>主板选股</h1><a id="hithinkScreenerLink" href="hithink-screener.html" style="color:#8fc7ff;text-decoration:none;font-size:13px">智能选股工作台 ↗</a>
     <span class="meta" id="asof">—</span>
     <span class="spacer"></span>
     <select id="dateSel"></select>
@@ -208,6 +208,8 @@ form.add input{width:100%}
 <script>window.__DSH_STATIC__=true;</script>
 <script>const $ = s => document.querySelector(s);
 const STATIC = !!window.__DSH_STATIC__;          // true = GitHub Pages 静态版
+const screenerLink = document.querySelector('#hithinkScreenerLink');
+if(screenerLink && !STATIC) screenerLink.href = '/assets/hithink-screener.html';
 const LS_KEY = 'ashare_holdings_v1';
 let S = { snap:null, dates:[], hold:{lots:[],agg:[],names:{}} };
 
