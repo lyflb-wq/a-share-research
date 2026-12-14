@@ -21,3 +21,7 @@ jobs:
       - run: python -m pytest -q
       - name: Validate dashboard JavaScript syntax
         run: node --check site/dashboard-v2.js
+      - name: Validate HiThink dashboard inline JavaScript
+        run: |
+          node -e "const fs=require('fs');const html=fs.readFileSync('site/hithink-screener.html','utf8');const scripts=[...html.matchAll(/<script>([\\s\\S]*?)<\\/script>/g)].map(x=>x[1]);fs.writeFileSync('/tmp/hithink-dashboard.js',scripts.join('\\n'));"
+          node --check /tmp/hithink-dashboard.js
