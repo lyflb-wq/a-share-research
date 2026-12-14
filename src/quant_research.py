@@ -319,6 +319,76 @@ def fit_garch11(returns: np.ndarray, forecast_days: tuple[int, ...] = (5, 20)) -
     }
 
 
+def walk_forward_garch(returns: np.ndarray, dates: pd.Index, train_window: int = 756,
+                       refit_every: int = 21, min_train: int = 300) -> pd.DataFrame:
+    """One-step-ahead GARCH forecasts using only returns known before each date.
+
+    Parameters are re-estimated every refit_every observations. Within each
+    block, the conditional variance is updated using the newly observed prior
+    return before forecasting the next session.
+    """
+    values = np.asarray(returns, dtype=float)
+    date_values = pd.to_datetime(dates)
+    if len(values) != len(date_values):
+        raise ValueError("returns and dates must have equal length")
+    if len(values) <= min_train:
+        raise ValueError("not enough observations for walk-forward GARCH")
+    output: list[dict[str, Any]] = []
+    cursor = min_train
+    while cursor < len(values):
+        start = max(0, cursor - train_window)
+        train = values[start:cursor]
+        fitted = fit_garch11(train)
+        omega, alpha, beta = fitted["omega"], fitted["alpha"], fitted["beta"]
+        previous_variance = fitted["last_conditional_variance_pct2"]
+        previous_return = float(train[-1] * 100.0)
+        end = min(len(values), cursor + refit_every)
+        for idx in range(cursor, end):
+            one_step_variance = max(omega + alpha * previous_return ** 2 + beta * previous_variance, 1e-10)
+            horizon_variances = []
+            expected_variance = one_step_variance
+            for horizon in range(1, 21):
+                if horizon > 1:
+                    expected_variance = omega + (alpha + beta) * expected_variance
+                horizon_variances.append(expected_variance)
+            forecast_5d = math.sqrt(sum(horizon_variances[:5]))
+            forecast_20d = math.sqrt(sum(horizon_variances[:20]))
+            output.append({
+                "trade_date": date_values[idx].date().isoformat(),
+                "forecast_origin": date_values[idx - 1].date().isoformat(),
+                "forecast_annualized_volatility_pct": math.sqrt(one_step_variance) * math.sqrt(252),
+                "forecast_5d_cumulative_volatility_pct": forecast_5d,
+                "forecast_20d_cumulative_volatility_pct": forecast_20d,
+                "training_start": date_values[start].date().isoformat(),
+                "training_end": date_values[cursor - 1].date().isoformat(),
+                "is_out_of_sample": True,
+                "alpha": alpha, "beta": beta, "persistence": alpha + beta,
+            })
+            # The actual return at idx is only used to form the next day's forecast.
+            previous_return = float(values[idx] * 100.0)
+            previous_variance = one_step_variance
+        cursor = end
+    return pd.DataFrame(output)
+
+
+def add_garch_realized_labels(predictions: pd.DataFrame, returns: np.ndarray,
+                              dates: pd.Index) -> pd.DataFrame:
+    """Attach forward realized-volatility labels for evaluation, never for signals."""
+    result = predictions.copy()
+    values = np.asarray(returns, dtype=float)
+    date_to_index = {pd.Timestamp(d).date().isoformat(): i for i, d in enumerate(pd.to_datetime(dates))}
+    labels_5, labels_20 = [], []
+    for trade_date in result["trade_date"]:
+        idx = date_to_index[trade_date]
+        next5 = values[idx:min(len(values), idx + 5)]
+        next20 = values[idx:min(len(values), idx + 20)]
+        labels_5.append(float(np.std(next5, ddof=1) * math.sqrt(len(next5)) * 100) if len(next5) >= 5 else None)
+        labels_20.append(float(np.std(next20, ddof=1) * math.sqrt(len(next20)) * 100) if len(next20) >= 20 else None)
+    result["evaluation_realized_5d_volatility_pct"] = labels_5
+    result["evaluation_realized_20d_volatility_pct"] = labels_20
+    return result
+
+
 def summarize_regimes(features: pd.DataFrame, predictions: pd.DataFrame) -> list[dict[str, Any]]:
     merged = features.copy()
     pred = predictions.set_index(pd.to_datetime(predictions["trade_date"])) if not predictions.empty else None
@@ -343,7 +413,10 @@ def summarize_regimes(features: pd.DataFrame, predictions: pd.DataFrame) -> list
 def run(args: argparse.Namespace) -> dict[str, Any]:
     features = load_market_features(Path(args.db_path).expanduser(), args.start_date)
     predictions = walk_forward_hmm(features, args.states, args.train_window, args.refit_every, args.min_train)
-    garch = fit_garch11(features["equal_weight_return"].to_numpy())
+    market_returns = features["equal_weight_return"].to_numpy()
+    garch = fit_garch11(market_returns)
+    garch_predictions = walk_forward_garch(market_returns, features.index, args.train_window, args.refit_every, args.min_train)
+    garch_predictions = add_garch_realized_labels(garch_predictions, market_returns, features.index)
     regimes = summarize_regimes(features, predictions)
     result = {
         "schema_version": 1,
@@ -373,6 +446,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "model": "Gaussian GARCH(1,1)",
             "fit_window": "full available feature history; research diagnostic only",
             **garch,
+            "walk_forward_predictions": garch_predictions.to_dict(orient="records"),
+            "walk_forward_probability_type": "one-step-ahead conditional variance; forward realized volatility fields are evaluation labels only",
         },
         "limitations": [
             "This first implementation is a research prototype, not a trading signal.",
