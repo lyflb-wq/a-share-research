@@ -389,14 +389,16 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "flat_count": sum(x == 0 for x in valid_pct),
         "mainboard_turnover_yuan": round(sum(safe_num(x.get("turnover")) or 0 for x in mainboard), 2),
         "financial_covered": sum(any(v is not None for v in (x["financial"].get("indicators") or {}).values()) for x in candidates),
-        "industry_indexes": industry_data.get("total_indexes", 0),\n        "industry_quotes": industry_data.get("count", 0),
+        "industry_indexes": industry_data.get("total_indexes", 0),
+        "industry_quotes": industry_data.get("count", 0),
         "financial_errors": sum(bool(x["financial"].get("error")) for x in candidates),
         "technical_covered": sum(bool(x["technical"]) for x in candidates),
         "重点观察": sum(x["decision"] == "重点观察" for x in candidates),
         "观察": sum(x["decision"] == "观察" for x in candidates),
     }
     errors = {k: v["_error"] for k, v in aux.items() if isinstance(v, dict) and v.get("_error")}
-    if industry_data.get("_error"):\n        errors["industries"] = industry_data["_error"]
+    if industry_data.get("_error"):
+        errors["industries"] = industry_data["_error"]
     return {
         "schema_version": 1, "generated_at": datetime.now(timezone.utc).isoformat(),
         "market_timestamp_ms": market_ts, "financial_report": report,
@@ -404,6 +406,8 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "method": "启发式横截面评分；按有数据的维度动态归一权重；不是收益概率或买卖建议。",
         "summary": summary, "stocks": candidates,
         "market_events": {
+            "industry_leaders": industry_data.get("leaders", []),
+            "industry_laggards": industry_data.get("laggards", []),
             "hot": (aux.get("hot") or {}).get("item", []),
             "skyrocket": (aux.get("skyrocket") or {}).get("item", []),
             "dragon_tiger": (dt_data.get("stock_items") or []),
