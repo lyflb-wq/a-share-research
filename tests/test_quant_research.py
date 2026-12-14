@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.quant_research import (GaussianHMM, FEATURES, add_garch_realized_labels, fit_garch11, walk_forward_garch, walk_forward_hmm)
+from src.quant_research import (GaussianHMM, FEATURES, add_garch_realized_labels, evaluate_garch_forecasts, fit_garch11, walk_forward_garch, walk_forward_hmm)
 
 
 def test_hmm_filtered_probabilities_are_normalized_and_causal():
@@ -61,4 +61,8 @@ def test_walk_forward_garch_uses_prior_data_and_labels_are_separate():
     assert (forecasts["forecast_5d_cumulative_volatility_pct"] > 0).all()
     labeled = add_garch_realized_labels(forecasts, returns, dates)
     assert "evaluation_realized_5d_volatility_pct" in labeled
+    assert "baseline_5d_volatility_forecast_pct" in labeled
     assert labeled["evaluation_realized_5d_volatility_pct"].notna().any()
+    metrics = evaluate_garch_forecasts(labeled)
+    assert metrics["5d"]["garch"]["samples"] > 0
+    assert metrics["5d"]["trailing_20d_baseline"]["samples"] > 0
