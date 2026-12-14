@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from src.quant_research import (GaussianHMM, FEATURES, add_garch_realized_labels, evaluate_garch_forecasts, fit_garch11, walk_forward_garch, walk_forward_hmm)
+from src.quant_research import (GaussianHMM, FEATURES, add_garch_realized_labels, dataframe_records_json_safe, evaluate_garch_forecasts, fit_garch11, walk_forward_garch, walk_forward_hmm)
 
 
 def test_hmm_filtered_probabilities_are_normalized_and_causal():
@@ -66,3 +66,10 @@ def test_walk_forward_garch_uses_prior_data_and_labels_are_separate():
     metrics = evaluate_garch_forecasts(labeled)
     assert metrics["5d"]["garch"]["samples"] > 0
     assert metrics["5d"]["trailing_20d_baseline"]["samples"] > 0
+
+
+
+def test_json_safe_records_convert_nan_to_null():
+    frame = pd.DataFrame({"valid": [1.25], "missing": [np.nan]})
+    records = dataframe_records_json_safe(frame)
+    assert records == [{"valid": 1.25, "missing": None}]
