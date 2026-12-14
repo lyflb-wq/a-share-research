@@ -124,6 +124,22 @@ def fetch_valuations(client: HiThinkClient, symbols: list[str]) -> dict[str, dic
     return result
 
 
+def fetch_industries(client: HiThinkClient) -> dict[str, Any]:
+    catalog = client.get("/api/a-share-index/catalog/ths-index-list", {"tag": "industry"})
+    indexes = catalog.get("item") or []
+    rows: list[dict[str, Any]] = []
+    codes = [str(x["thscode"]) for x in indexes if x.get("thscode")]
+    for start in range(0, len(codes), 100):
+        data = client.get("/api/a-share-index/prices/snapshot", {"thscodes": ",".join(codes[start:start + 100])})
+        rows.extend(data.get("item") or [])
+    names = {str(x.get("thscode")): x.get("name") for x in indexes}
+    for row in rows:
+        row["name"] = row.get("name") or names.get(str(row.get("thscode")), "")
+    rows = [x for x in rows if safe_num(x.get("price_change_ratio_pct")) is not None]
+    rows.sort(key=lambda x: safe_num(x.get("price_change_ratio_pct")) or 0, reverse=True)
+    return {"count": len(rows), "leaders": rows[:15], "laggards": list(reversed(rows[-15:])), "total_indexes": len(indexes)}
+
+
 def fetch_auxiliary(client: HiThinkClient) -> dict[str, Any]:
     endpoints = {
         "hot": ("/api/a-share/special-data/hot-stock-list", {"period": "day", "limit": 100}),
@@ -308,6 +324,10 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     symbols = [str(x["thscode"]) for x in mainboard if x.get("thscode")]
     valuations = fetch_valuations(client, symbols)
     aux = fetch_auxiliary(client)
+    try:
+        industry_data = fetch_industries(client)
+    except Exception as exc:
+        industry_data = {"_error": str(exc), "leaders": [], "laggards": [], "count": 0}
     technical = local_technical(Path(args.db_path).expanduser())
     hot = {str(x.get("thscode")): x for x in (aux.get("hot") or {}).get("item", []) if isinstance(x, dict)}
     dt_data = aux.get("dragon_tiger") or {}
@@ -368,13 +388,13 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "up_count": sum(x > 0 for x in valid_pct), "down_count": sum(x < 0 for x in valid_pct),
         "flat_count": sum(x == 0 for x in valid_pct),
         "mainboard_turnover_yuan": round(sum(safe_num(x.get("turnover")) or 0 for x in mainboard), 2),
-        "financial_covered": sum(any(v is not None for v in (x["financial"].get("indicators") or {}).values()) for x in candidates),
+        "financial_covered": sum(any(v is not None for v in (x["financial"].get("indicators") or {}).values()) for x in candidates),\n        "industry_indexes": industry_data.get("total_indexes", 0),\n        "industry_quotes": industry_data.get("count", 0),
         "financial_errors": sum(bool(x["financial"].get("error")) for x in candidates),
         "technical_covered": sum(bool(x["technical"]) for x in candidates),
         "重点观察": sum(x["decision"] == "重点观察" for x in candidates),
         "观察": sum(x["decision"] == "观察" for x in candidates),
     }
-    errors = {k: v["_error"] for k, v in aux.items() if isinstance(v, dict) and v.get("_error")}
+    errors = {k: v["_error"] for k, v in aux.items() if isinstance(v, dict) and v.get("_error")}\n    if industry_data.get("_error"):\n        errors["industries"] = industry_data["_error"]
     return {
         "schema_version": 1, "generated_at": datetime.now(timezone.utc).isoformat(),
         "market_timestamp_ms": market_ts, "financial_report": report,
@@ -389,7 +409,7 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
             "limit_up": (aux.get("limit_up") or {}).get("item", []),
         },
         "data_gaps": errors,
-        "sources": ["同花顺 A 股代码表（股票名称、上市状态）", "同花顺行情快照", "同花顺估值快照", "同花顺财务指标", "同花顺龙虎榜/热榜/异动/涨停池",
+        "sources": ["同花顺 A 股代码表（股票名称、上市状态）", "同花顺行业指数目录与行情快照", "同花顺行情快照", "同花顺估值快照", "同花顺财务指标", "同花顺龙虎榜/热榜/异动/涨停池",
                     "本地 DuckDB 日线（如可用；技术指标明确标注历史日期）"],
     }
 
