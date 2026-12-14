@@ -215,7 +215,7 @@ def load_market_features(db_path: Path, start_date: str | None = None) -> pd.Dat
     return daily
 
 
-def _standardize(train: np.ndarray, values: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _standardize(train: np.ndarray, values: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     mean = train.mean(axis=0)
     scale = train.std(axis=0, ddof=1)
     scale = np.where(scale < 1e-8, 1.0, scale)
@@ -318,8 +318,9 @@ def fit_garch11(returns: np.ndarray, forecast_days: tuple[int, ...] = (5, 20)) -
         current = h
         path = []
         unconditional = omega / max(1e-9, 1 - alpha - beta)
-        for _ in range(horizon):
-            current = omega + (alpha + beta) * current
+        for step in range(horizon):
+            if step > 0:
+                current = omega + (alpha + beta) * current
             path.append(current)
         forecasts[str(horizon)] = {
             "annualized_volatility_pct": float(math.sqrt(np.mean(path)) * math.sqrt(252)),
@@ -523,7 +524,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "feature_rows": int(len(features)),
             "feature_names": list(FEATURES),
             "universe": "沪深主板代码前缀；基于本地 daily_bars 可用数据",
-            "price_basis": "daily_bars close; verify the local warehouse adjustment convention before interpreting returns",
+            "price_basis": "project daily_bars front-adjusted close series (adjustflag=2); do not mix with unadjusted valuation_daily prices",
         },
         "hmm": {
             "states": args.states,
@@ -549,7 +550,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "GARCH estimates market-level volatility only; stock-level risk budgets are not implemented yet.",
             "HMM probabilities are available only after the close and must not be used to simulate same-day execution.",
             "HMM walk-forward refits use prior data only; full-history GARCH is a diagnostic and is not a historical trading signal.",
-            "State-conditioned forward returns are evaluation labels; they are not model inputs or same-day returns."
+            "State-conditioned forward returns are evaluation labels; they are not model inputs or same-day returns.",
             "Strategy value still requires a separate point-in-time, cost-aware comparison against the existing baseline.",
         ],
     }
