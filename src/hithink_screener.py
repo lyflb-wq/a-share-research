@@ -232,7 +232,8 @@ def score_stock(row: dict[str, Any], peer_values: dict[str, list[float]]) -> dic
     if cash is not None: quality_parts.append(max(0, min(100, cash * 70)))
     if debt is not None: quality_parts.append(max(0, min(100, 100 - debt)))
     if margin is not None: quality_parts.append(max(0, min(100, margin)))
-    scores["financial_quality"] = statistics.mean(quality_parts) if quality_parts else None
+    scores["financial_quality"] = statistics.mean(quality_parts) if len(quality_parts) >= 3 else None
+    row["financial_indicator_coverage_pct"] = round(len(quality_parts) / 6 * 100)
 
     # Relative valuation within the screened main-board universe; negative PE is not treated as cheap.
     pe, pb = safe_num(v.get("pe_ttm")), safe_num(v.get("pb_mrq"))
@@ -266,7 +267,7 @@ def score_stock(row: dict[str, Any], peer_values: dict[str, list[float]]) -> dic
     row["score"] = score
     row["score_coverage_pct"] = coverage
     row["decision"] = "重点观察" if score is not None and score >= 70 and coverage >= 65 else (
-        "观察" if score is not None and score >= 50 else "暂不进入候选池")
+        "观察" if score is not None and score >= 50 and coverage >= 50 else "暂不进入候选池")
     row["research_notes"] = []
     if rev is not None: row["research_notes"].append(f"营收同比 {rev:.1f}%")
     if profit is not None: row["research_notes"].append(f"净利润同比 {profit:.1f}%")
@@ -362,12 +363,13 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
     pct = [safe_num(x.get("price_change_ratio_pct")) for x in market]
     valid_pct = [x for x in pct if x is not None]
     summary = {
-        "market_symbols": len(market), "mainboard_symbols": len([x for x in tickers if is_mainboard(x.get("thscode"))]),
+        "market_symbols": len(market), "mainboard_symbols": len(mainboard),
         "eligible_candidates": len(candidates),
         "up_count": sum(x > 0 for x in valid_pct), "down_count": sum(x < 0 for x in valid_pct),
         "flat_count": sum(x == 0 for x in valid_pct),
         "mainboard_turnover_yuan": round(sum(safe_num(x.get("turnover")) or 0 for x in mainboard), 2),
-        "financial_covered": sum(bool(x["financial"].get("indicators")) for x in candidates),
+        "financial_covered": sum(any(v is not None for v in (x["financial"].get("indicators") or {}).values()) for x in candidates),
+        "financial_errors": sum(bool(x["financial"].get("error")) for x in candidates),
         "technical_covered": sum(bool(x["technical"]) for x in candidates),
         "重点观察": sum(x["decision"] == "重点观察" for x in candidates),
         "观察": sum(x["decision"] == "观察" for x in candidates),
