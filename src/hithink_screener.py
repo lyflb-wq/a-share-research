@@ -388,13 +388,15 @@ def build(args: argparse.Namespace) -> dict[str, Any]:
         "up_count": sum(x > 0 for x in valid_pct), "down_count": sum(x < 0 for x in valid_pct),
         "flat_count": sum(x == 0 for x in valid_pct),
         "mainboard_turnover_yuan": round(sum(safe_num(x.get("turnover")) or 0 for x in mainboard), 2),
-        "financial_covered": sum(any(v is not None for v in (x["financial"].get("indicators") or {}).values()) for x in candidates),\n        "industry_indexes": industry_data.get("total_indexes", 0),\n        "industry_quotes": industry_data.get("count", 0),
+        "financial_covered": sum(any(v is not None for v in (x["financial"].get("indicators") or {}).values()) for x in candidates),
+        "industry_indexes": industry_data.get("total_indexes", 0),\n        "industry_quotes": industry_data.get("count", 0),
         "financial_errors": sum(bool(x["financial"].get("error")) for x in candidates),
         "technical_covered": sum(bool(x["technical"]) for x in candidates),
         "重点观察": sum(x["decision"] == "重点观察" for x in candidates),
         "观察": sum(x["decision"] == "观察" for x in candidates),
     }
-    errors = {k: v["_error"] for k, v in aux.items() if isinstance(v, dict) and v.get("_error")}\n    if industry_data.get("_error"):\n        errors["industries"] = industry_data["_error"]
+    errors = {k: v["_error"] for k, v in aux.items() if isinstance(v, dict) and v.get("_error")}
+    if industry_data.get("_error"):\n        errors["industries"] = industry_data["_error"]
     return {
         "schema_version": 1, "generated_at": datetime.now(timezone.utc).isoformat(),
         "market_timestamp_ms": market_ts, "financial_report": report,
