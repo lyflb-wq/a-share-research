@@ -395,16 +395,48 @@ def add_garch_realized_labels(predictions: pd.DataFrame, returns: np.ndarray,
     result = predictions.copy()
     values = np.asarray(returns, dtype=float)
     date_to_index = {pd.Timestamp(d).date().isoformat(): i for i, d in enumerate(pd.to_datetime(dates))}
-    labels_5, labels_20 = [], []
+    labels_5, labels_20, baseline_5, baseline_20 = [], [], [], []
     for trade_date in result["trade_date"]:
         idx = date_to_index[trade_date]
         next5 = values[idx:min(len(values), idx + 5)]
         next20 = values[idx:min(len(values), idx + 20)]
+        prior20 = values[max(0, idx - 20):idx]
         labels_5.append(float(np.std(next5, ddof=1) * math.sqrt(len(next5)) * 100) if len(next5) >= 5 else None)
         labels_20.append(float(np.std(next20, ddof=1) * math.sqrt(len(next20)) * 100) if len(next20) >= 20 else None)
+        hist_vol = float(np.std(prior20, ddof=1) * 100) if len(prior20) >= 20 else None
+        baseline_5.append(hist_vol * math.sqrt(5) if hist_vol is not None else None)
+        baseline_20.append(hist_vol * math.sqrt(20) if hist_vol is not None else None)
     result["evaluation_realized_5d_volatility_pct"] = labels_5
     result["evaluation_realized_20d_volatility_pct"] = labels_20
+    result["baseline_5d_volatility_forecast_pct"] = baseline_5
+    result["baseline_20d_volatility_forecast_pct"] = baseline_20
     return result
+
+
+def evaluate_garch_forecasts(predictions: pd.DataFrame) -> dict[str, Any]:
+    """Compare GARCH forecasts with a trailing-20-session volatility baseline."""
+    metrics: dict[str, Any] = {}
+    for horizon in (5, 20):
+        actual = pd.to_numeric(predictions[f"evaluation_realized_{horizon}d_volatility_pct"], errors="coerce")
+        model = pd.to_numeric(predictions[f"forecast_{horizon}d_cumulative_volatility_pct"], errors="coerce")
+        baseline = pd.to_numeric(predictions[f"baseline_{horizon}d_volatility_forecast_pct"], errors="coerce")
+        valid_model = actual.notna() & model.notna()
+        valid_base = actual.notna() & baseline.notna()
+        def score(a: pd.Series, p: pd.Series, mask: pd.Series) -> dict[str, Any]:
+            if not mask.any():
+                return {"samples": 0, "mae": None, "rmse": None, "bias": None}
+            error = p[mask] - a[mask]
+            return {
+                "samples": int(mask.sum()),
+                "mae": float(error.abs().mean()),
+                "rmse": float(np.sqrt((error ** 2).mean())),
+                "bias": float(error.mean()),
+            }
+        metrics[f"{horizon}d"] = {
+            "garch": score(actual, model, valid_model),
+            "trailing_20d_baseline": score(actual, baseline, valid_base),
+        }
+    return metrics
 
 
 def summarize_regimes(features: pd.DataFrame, predictions: pd.DataFrame) -> list[dict[str, Any]]:
@@ -457,12 +489,27 @@ def summarize_regimes(features: pd.DataFrame, predictions: pd.DataFrame) -> list
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
     features = load_market_features(Path(args.db_path).expanduser(), args.start_date)
-    predictions = walk_forward_hmm(features, args.states, args.train_window, args.refit_every, args.min_train)
+    state_counts = (2, 3, 4) if not args.single_state else (args.states,)
+    hmm_runs = {
+        str(count): walk_forward_hmm(features, count, args.train_window, args.refit_every, args.min_train)
+        for count in state_counts
+    }
+    predictions = hmm_runs[str(args.states)]
+    hmm_comparison = {
+        count: {
+            "prediction_rows": int(len(frame)),
+            "converged_rate_pct": float(frame["model_converged"].mean() * 100) if len(frame) else None,
+            "mean_training_log_likelihood": float(frame["training_log_likelihood"].mean()) if len(frame) else None,
+            "regime_summaries": summarize_regimes(features, frame),
+        }
+        for count, frame in hmm_runs.items()
+    }
     market_returns = features["equal_weight_return"].to_numpy()
     garch = fit_garch11(market_returns)
     garch_predictions = walk_forward_garch(market_returns, features.index, args.train_window, args.refit_every, args.min_train)
     garch_predictions = add_garch_realized_labels(garch_predictions, market_returns, features.index)
     regimes = summarize_regimes(features, predictions)
+    garch_evaluation = evaluate_garch_forecasts(garch_predictions)
     result = {
         "schema_version": 1,
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -486,12 +533,14 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "future_data_used_for_prediction": False,
             "predictions": predictions.to_dict(orient="records"),
             "regime_summaries": regimes,
+            "state_count_comparison": hmm_comparison,
         },
         "garch": {
             "model": "Gaussian GARCH(1,1)",
             "fit_window": "full available feature history; research diagnostic only",
             **garch,
             "walk_forward_predictions": garch_predictions.to_dict(orient="records"),
+            "walk_forward_evaluation": garch_evaluation,
             "walk_forward_probability_type": "one-step-ahead conditional variance; forward realized volatility fields are evaluation labels only",
         },
         "limitations": [
@@ -519,6 +568,7 @@ def main() -> int:
     parser.add_argument("--train-window", type=int, default=756)
     parser.add_argument("--refit-every", type=int, default=21)
     parser.add_argument("--min-train", type=int, default=300)
+    parser.add_argument("--single-state", action="store_true", help="only fit --states instead of comparing 2/3/4 states")
     args = parser.parse_args()
     result = run(args)
     print(json.dumps({
@@ -527,6 +577,8 @@ def main() -> int:
         "prediction_rows": len(result["hmm"]["predictions"]),
         "regimes": result["hmm"]["regime_summaries"],
         "garch": result["garch"]["forecasts"],
+        "garch_walk_forward_evaluation": result["garch"]["walk_forward_evaluation"],
+        "hmm_state_counts": list(result["hmm"]["state_count_comparison"]),
         "research_only": True,
     }, ensure_ascii=False, indent=2))
     return 0
