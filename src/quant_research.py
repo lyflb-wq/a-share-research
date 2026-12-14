@@ -1,0 +1,411 @@
+#!/usr/bin/env python3
+"""Independent, research-only quant layer for A-share market regimes and risk.
+
+The module reads the existing DuckDB daily_bars table. It never changes the
+production scanner, candidate scores, simulated portfolio, or trading rules.
+Historical predictions are walk-forward filtered probabilities only.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from dataclasses import asdict, dataclass
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_DB = Path.home() / "ashare-data" / "history_db" / "ashare.duckdb"
+DEFAULT_OUTPUT = ROOT / "reports" / "quant_research" / "market_regimes.json"
+MAINBOARD_PREFIXES = ("600", "601", "603", "605", "000", "001", "002", "003")
+FEATURES = ("equal_weight_return", "volatility_20d", "advance_ratio",
+            "breadth_balance", "log_turnover_change")
+
+
+class QuantDataError(RuntimeError):
+    """Raised when source data is missing or unsuitable for model research."""
+
+
+@dataclass
+class GaussianHMM:
+    """Small diagonal-Gaussian HMM with deterministic EM and filtering."""
+    n_states: int
+    means: np.ndarray
+    variances: np.ndarray
+    transition: np.ndarray
+    initial: np.ndarray
+    log_likelihood: float = float("-inf")
+    converged: bool = False
+    iterations: int = 0
+
+    @staticmethod
+    def _logsumexp(values: np.ndarray, axis: int | None = None) -> np.ndarray:
+        maximum = np.max(values, axis=axis, keepdims=True)
+        safe = np.where(np.isfinite(maximum), maximum, 0.0)
+        result = safe + np.log(np.sum(np.exp(values - safe), axis=axis, keepdims=True) + 1e-300)
+        if axis is not None:
+            result = np.squeeze(result, axis=axis)
+        return result
+
+    @classmethod
+    def _emission(cls, x: np.ndarray, means: np.ndarray, variances: np.ndarray) -> np.ndarray:
+        v = np.maximum(variances, 1e-5)
+        delta = x[:, None, :] - means[None, :, :]
+        return -0.5 * (np.sum(np.log(2 * np.pi * v)[None, :, :] + delta * delta / v[None, :, :], axis=2))
+
+    @classmethod
+    def _forward_backward(cls, log_emission: np.ndarray, transition: np.ndarray,
+                          initial: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
+        t_count, k = log_emission.shape
+        log_a = np.log(np.maximum(transition, 1e-12))
+        log_pi = np.log(np.maximum(initial, 1e-12))
+        alpha = np.empty((t_count, k))
+        alpha[0] = log_pi + log_emission[0]
+        for t in range(1, t_count):
+            alpha[t] = log_emission[t] + cls._logsumexp(alpha[t-1][:, None] + log_a, axis=0)
+        ll = float(cls._logsumexp(alpha[-1], axis=0))
+        beta = np.zeros((t_count, k))
+        for t in range(t_count - 2, -1, -1):
+            beta[t] = cls._logsumexp(log_a + log_emission[t+1][None, :] + beta[t+1][None, :], axis=1)
+        gamma_log = alpha + beta
+        gamma_log -= cls._logsumexp(gamma_log, axis=1)[:, None]
+        gamma = np.exp(gamma_log)
+        xi_sum = np.zeros((k, k))
+        for t in range(t_count - 1):
+            log_xi = alpha[t][:, None] + log_a + log_emission[t+1][None, :] + beta[t+1][None, :]
+            log_xi -= cls._logsumexp(log_xi.reshape(-1), axis=0)
+            xi_sum += np.exp(log_xi)
+        return gamma, xi_sum, ll
+
+    @classmethod
+    def fit(cls, values: np.ndarray, n_states: int, max_iter: int = 100,
+            tolerance: float = 1e-4, seed: int = 17) -> "GaussianHMM":
+        x = np.asarray(values, dtype=float)
+        if x.ndim != 2 or len(x) < max(60, n_states * 15) or not np.isfinite(x).all():
+            raise ValueError("HMM requires at least max(60, states*15) finite feature rows")
+        if n_states < 2 or n_states > 4:
+            raise ValueError("n_states must be 2, 3, or 4")
+        rng = np.random.default_rng(seed)
+        k, d = n_states, x.shape[1]
+        # Deterministic quantile initialization on the volatility feature.
+        order = np.argsort(x[:, min(1, d - 1)])
+        labels = np.empty(len(x), dtype=int)
+        labels[order] = np.minimum(k - 1, np.arange(len(x)) * k // len(x))
+        means = np.vstack([x[labels == j].mean(axis=0) for j in range(k)])
+        global_var = np.maximum(np.var(x, axis=0), 1e-3)
+        variances = np.vstack([np.maximum(x[labels == j].var(axis=0), global_var * 0.15)
+                               for j in range(k)])
+        transition = np.full((k, k), 0.05 / max(1, k - 1))
+        np.fill_diagonal(transition, 0.95)
+        transition /= transition.sum(axis=1, keepdims=True)
+        initial = np.full(k, 1 / k)
+        previous = -np.inf
+        model = cls(k, means, variances, transition, initial)
+        for iteration in range(1, max_iter + 1):
+            emission = cls._emission(x, means, variances)
+            gamma, xi_sum, ll = cls._forward_backward(emission, transition, initial)
+            weights = gamma.sum(axis=0) + 1e-12
+            means = (gamma.T @ x) / weights[:, None]
+            for j in range(k):
+                delta = x - means[j]
+                variances[j] = np.maximum((gamma[:, j, None] * delta * delta).sum(axis=0) / weights[j], 1e-4)
+            transition = xi_sum + 1e-3
+            transition /= transition.sum(axis=1, keepdims=True)
+            initial = np.maximum(gamma[0], 1e-8)
+            initial /= initial.sum()
+            model = cls(k, means, variances, transition, initial, ll, False, iteration)
+            if np.isfinite(previous) and abs(ll - previous) <= tolerance * (1 + abs(previous)):
+                model.converged = True
+                break
+            previous = ll
+        # Canonicalize state indices by volatility feature for stable interpretation.
+        vol_idx = min(1, d - 1)
+        permutation = np.argsort(model.means[:, vol_idx])
+        inverse = np.argsort(permutation)
+        model.means = model.means[permutation]
+        model.variances = model.variances[permutation]
+        model.transition = model.transition[np.ix_(permutation, permutation)]
+        model.initial = model.initial[permutation]
+        model.initial /= model.initial.sum()
+        return model
+
+    def filtered_probabilities(self, values: np.ndarray,
+                               prior: np.ndarray | None = None) -> np.ndarray:
+        x = np.asarray(values, dtype=float)
+        if x.ndim != 2 or x.shape[1] != self.means.shape[1] or not np.isfinite(x).all():
+            raise ValueError("prediction features do not match fitted HMM")
+        result = np.empty((len(x), self.n_states))
+        probability = self.initial.copy() if prior is None else np.asarray(prior, dtype=float).copy()
+        probability /= probability.sum()
+        for i, row in enumerate(x):
+            probability = probability @ self.transition
+            log_likelihood = self._emission(row[None, :], self.means, self.variances)[0]
+            log_probability = np.log(np.maximum(probability, 1e-300)) + log_likelihood
+            log_probability -= self._logsumexp(log_probability, axis=0)
+            probability = np.exp(log_probability)
+            result[i] = probability
+        return result
+
+
+def load_market_features(db_path: Path, start_date: str | None = None) -> pd.DataFrame:
+    """Build market-level daily features from main-board daily_bars only."""
+    if not db_path.exists():
+        raise QuantDataError(f"DuckDB not found: {db_path}")
+    try:
+        import duckdb
+        con = duckdb.connect(str(db_path), read_only=True)
+        try:
+            columns = {row[0] for row in con.execute("DESCRIBE daily_bars").fetchall()}
+            required = {"code", "trade_date", "close", "amount"}
+            missing = required - columns
+            if missing:
+                raise QuantDataError(f"daily_bars missing columns: {sorted(missing)}")
+            where = "WHERE trade_date >= CAST(? AS DATE)" if start_date else ""
+            params = [start_date] if start_date else []
+            bars = con.execute(
+                f"SELECT code, trade_date, close, amount FROM daily_bars {where} ORDER BY trade_date, code",
+                params,
+            ).df()
+        finally:
+            con.close()
+    except QuantDataError:
+        raise
+    except Exception as exc:
+        raise QuantDataError(f"Unable to read daily_bars: {exc}") from exc
+    if bars.empty:
+        raise QuantDataError("daily_bars returned no rows")
+    bars["ticker"] = bars["code"].astype(str).str.extract(r"(\d{6})", expand=False)
+    bars = bars[bars["ticker"].str.startswith(MAINBOARD_PREFIXES, na=False)].copy()
+    bars["trade_date"] = pd.to_datetime(bars["trade_date"], errors="coerce")
+    bars["close"] = pd.to_numeric(bars["close"], errors="coerce")
+    bars["amount"] = pd.to_numeric(bars["amount"], errors="coerce")
+    bars = bars.dropna(subset=["trade_date", "ticker", "close"])
+    bars = bars[bars["close"] > 0].sort_values(["ticker", "trade_date"])
+    bars["return"] = bars.groupby("ticker", sort=False)["close"].pct_change()
+    bars = bars.replace([np.inf, -np.inf], np.nan).dropna(subset=["return"])
+    if bars.empty:
+        raise QuantDataError("No valid main-board daily returns after cleaning")
+    grouped = bars.groupby("trade_date", sort=True)
+    daily = grouped.agg(
+        equal_weight_return=("return", "mean"),
+        advance_ratio=("return", lambda x: float((x > 0).mean())),
+        decline_ratio=("return", lambda x: float((x < 0).mean())),
+        total_turnover=("amount", "sum"),
+        symbols=("ticker", "nunique"),
+    )
+    daily["breadth_balance"] = daily["advance_ratio"] - daily["decline_ratio"]
+    daily["volatility_20d"] = daily["equal_weight_return"].rolling(20, min_periods=15).std(ddof=1)
+    daily["log_turnover_change"] = np.log(daily["total_turnover"].where(daily["total_turnover"] > 0)).diff()
+    daily = daily.replace([np.inf, -np.inf], np.nan).dropna(subset=list(FEATURES))
+    daily.index.name = "trade_date"
+    if len(daily) < 300:
+        raise QuantDataError(f"Only {len(daily)} usable market feature rows; at least 300 required")
+    return daily
+
+
+def _standardize(train: np.ndarray, values: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    mean = train.mean(axis=0)
+    scale = train.std(axis=0, ddof=1)
+    scale = np.where(scale < 1e-8, 1.0, scale)
+    return (train - mean) / scale, (values - mean) / scale, mean, scale
+
+
+def walk_forward_hmm(features: pd.DataFrame, n_states: int = 3,
+                     train_window: int = 756, refit_every: int = 21,
+                     min_train: int = 300) -> pd.DataFrame:
+    """Produce out-of-sample filtered probabilities; fit only on prior observations."""
+    x = features.loc[:, FEATURES].to_numpy(dtype=float)
+    dates = pd.to_datetime(features.index)
+    if len(x) <= min_train:
+        raise ValueError("Not enough observations for walk-forward HMM")
+    output: list[dict[str, Any]] = []
+    cursor = min_train
+    while cursor < len(x):
+        train_start = max(0, cursor - train_window)
+        train_raw = x[train_start:cursor]
+        mean = train_raw.mean(axis=0)
+        scale = train_raw.std(axis=0, ddof=1)
+        scale = np.where(scale < 1e-8, 1.0, scale)
+        train = (train_raw - mean) / scale
+        model = GaussianHMM.fit(train, n_states=n_states)
+        end = min(len(x), cursor + refit_every)
+        block = (x[cursor:end] - mean) / scale
+        probabilities = model.filtered_probabilities(block)
+        for offset, probs in enumerate(probabilities):
+            row = {
+                "trade_date": dates[cursor + offset].date().isoformat(),
+                "state_probabilities": probs.tolist(),
+                "dominant_state": int(np.argmax(probs)),
+                "training_start": dates[train_start].date().isoformat(),
+                "training_end": dates[cursor - 1].date().isoformat(),
+                "is_out_of_sample": True,
+                "model_states": n_states,
+                "model_converged": model.converged,
+                "model_iterations": model.iterations,
+            }
+            for j, value in enumerate(probs):
+                row[f"state_{j}_probability"] = float(value)
+            output.append(row)
+        cursor = end
+    return pd.DataFrame(output)
+
+
+def fit_garch11(returns: np.ndarray, forecast_days: tuple[int, ...] = (5, 20)) -> dict[str, Any]:
+    """Fit Gaussian GARCH(1,1) by maximum likelihood and forecast conditional variance."""
+    r = np.asarray(returns, dtype=float)
+    r = r[np.isfinite(r)]
+    if len(r) < 250:
+        raise ValueError("GARCH(1,1) requires at least 250 finite daily returns")
+    # Work in percentage points to improve numerical conditioning.
+    y = r * 100.0
+    variance = max(float(np.var(y, ddof=1)), 1e-6)
+    try:
+        from scipy.optimize import minimize
+    except ImportError as exc:
+        raise RuntimeError("GARCH fitting requires scipy; install requirements.txt") from exc
+
+    def objective(params: np.ndarray) -> float:
+        omega, alpha, beta = params
+        h = variance
+        total = 0.0
+        for value in y:
+            h = max(omega + alpha * (value * value) + beta * h, 1e-10)
+            total += 0.5 * (math.log(2 * math.pi) + math.log(h) + value * value / h)
+        return total
+
+    result = minimize(
+        objective,
+        x0=np.array([variance * 0.05, 0.08, 0.88]),
+        method="SLSQP",
+        bounds=[(1e-8, variance), (1e-5, 0.35), (1e-5, 0.995)],
+        constraints=[{"type": "ineq", "fun": lambda p: 0.999 - p[1] - p[2]}],
+        options={"maxiter": 500, "ftol": 1e-9},
+    )
+    if not result.success or not np.isfinite(result.fun):
+        raise RuntimeError(f"GARCH optimizer did not converge: {result.message}")
+    omega, alpha, beta = map(float, result.x)
+    h = variance
+    for value in y:
+        h = omega + alpha * value * value + beta * h
+    forecasts = {}
+    for horizon in forecast_days:
+        if horizon < 1:
+            raise ValueError("forecast horizons must be positive")
+        current = h
+        path = []
+        unconditional = omega / max(1e-9, 1 - alpha - beta)
+        for _ in range(horizon):
+            current = omega + (alpha + beta) * current
+            path.append(current)
+        forecasts[str(horizon)] = {
+            "annualized_volatility_pct": float(math.sqrt(np.mean(path)) * math.sqrt(252)),
+            "cumulative_volatility_pct": float(math.sqrt(sum(path))),
+        }
+    return {
+        "omega": omega, "alpha": alpha, "beta": beta,
+        "persistence": alpha + beta,
+        "unconditional_variance_pct2": unconditional,
+        "last_conditional_variance_pct2": float(h),
+        "forecasts": forecasts,
+        "optimizer_success": bool(result.success),
+        "observations": int(len(y)),
+    }
+
+
+def summarize_regimes(features: pd.DataFrame, predictions: pd.DataFrame) -> list[dict[str, Any]]:
+    merged = features.copy()
+    pred = predictions.set_index(pd.to_datetime(predictions["trade_date"])) if not predictions.empty else None
+    if pred is None:
+        return []
+    pred.index.name = "trade_date"
+    common = merged.join(pred[["dominant_state"]], how="inner")
+    summaries = []
+    for state, group in common.groupby("dominant_state"):
+        summaries.append({
+            "state": int(state),
+            "observations": int(len(group)),
+            "mean_daily_return_pct": float(group["equal_weight_return"].mean() * 100),
+            "annualized_realized_volatility_pct": float(group["equal_weight_return"].std(ddof=1) * math.sqrt(252) * 100),
+            "mean_advance_ratio_pct": float(group["advance_ratio"].mean() * 100),
+            "mean_breadth_balance_pct": float(group["breadth_balance"].mean() * 100),
+            "mean_symbols": float(group["symbols"].mean()),
+        })
+    return summaries
+
+
+def run(args: argparse.Namespace) -> dict[str, Any]:
+    features = load_market_features(Path(args.db_path).expanduser(), args.start_date)
+    predictions = walk_forward_hmm(features, args.states, args.train_window, args.refit_every, args.min_train)
+    garch = fit_garch11(features["equal_weight_return"].to_numpy())
+    regimes = summarize_regimes(features, predictions)
+    result = {
+        "schema_version": 1,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "research_only": True,
+        "production_rules_changed": False,
+        "data": {
+            "source": "local DuckDB daily_bars",
+            "database": str(Path(args.db_path).expanduser()),
+            "start_date": features.index.min().date().isoformat(),
+            "end_date": features.index.max().date().isoformat(),
+            "feature_rows": int(len(features)),
+            "feature_names": list(FEATURES),
+            "universe": "沪深主板代码前缀；基于本地 daily_bars 可用数据",
+            "price_basis": "daily_bars close; verify the local warehouse adjustment convention before interpreting returns",
+        },
+        "hmm": {
+            "states": args.states,
+            "train_window": args.train_window,
+            "refit_every": args.refit_every,
+            "probability_type": "walk-forward filtered probability",
+            "future_data_used_for_prediction": False,
+            "predictions": predictions.to_dict(orient="records"),
+            "regime_summaries": regimes,
+        },
+        "garch": {
+            "model": "Gaussian GARCH(1,1)",
+            "fit_window": "full available feature history; research diagnostic only",
+            **garch,
+        },
+        "limitations": [
+            "This first implementation is a research prototype, not a trading signal.",
+            "HMM state labels are statistical clusters, not predefined bull/bear labels.",
+            "GARCH estimates market-level volatility only; stock-level risk budgets are not implemented yet.",
+            "HMM walk-forward refits use prior data only; full-history GARCH is a diagnostic and is not a historical trading signal.",
+            "Strategy value still requires a separate point-in-time, cost-aware comparison against the existing baseline.",
+        ],
+    }
+    output = Path(args.output).expanduser()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8")
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Run independent A-share HMM/GARCH research")
+    parser.add_argument("--db-path", default=str(DEFAULT_DB))
+    parser.add_argument("--output", default=str(DEFAULT_OUTPUT))
+    parser.add_argument("--start-date", default=None)
+    parser.add_argument("--states", type=int, choices=(2, 3, 4), default=3)
+    parser.add_argument("--train-window", type=int, default=756)
+    parser.add_argument("--refit-every", type=int, default=21)
+    parser.add_argument("--min-train", type=int, default=300)
+    args = parser.parse_args()
+    result = run(args)
+    print(json.dumps({
+        "output": str(Path(args.output).expanduser()),
+        "feature_rows": result["data"]["feature_rows"],
+        "prediction_rows": len(result["hmm"]["predictions"]),
+        "regimes": result["hmm"]["regime_summaries"],
+        "garch": result["garch"]["forecasts"],
+        "research_only": True,
+    }, ensure_ascii=False, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
