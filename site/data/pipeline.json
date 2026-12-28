@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-25T23:56:01",
+ "generated_at": "2026-12-28T19:54:23",
  "summary": {
   "opportunities": 260,
   "opp_verified": 161,
@@ -17,61 +17,61 @@
     "status": "ok",
     "seconds": 0.0,
     "changed": 0,
-    "ts": "2026-12-25T23:55:44"
+    "ts": "2026-12-28T19:54:08"
    },
    {
     "layer": "L4_research",
     "status": "ok",
     "seconds": 0.0,
     "changed": 0,
-    "ts": "2026-12-25T23:55:44"
+    "ts": "2026-12-28T19:54:08"
    },
    {
     "layer": "L4_enqueue",
     "status": "ok",
     "seconds": 0.01,
     "changed": 0,
-    "ts": "2026-12-25T23:55:44"
+    "ts": "2026-12-28T19:54:08"
    },
    {
     "layer": "L3_mapping",
     "status": "skipped",
-    "seconds": 1.63,
+    "seconds": 1.6,
     "changed": 0,
-    "ts": "2026-12-25T23:55:44"
+    "ts": "2026-12-28T19:54:08"
    },
    {
     "layer": "L2_opportunity",
     "status": "skipped",
     "seconds": 0.0,
     "changed": 0,
-    "ts": "2026-12-25T23:55:43"
+    "ts": "2026-12-28T19:54:07"
    },
    {
     "layer": "L1_scan",
     "status": "skipped",
     "seconds": 0.0,
     "changed": 0,
-    "ts": "2026-12-25T23:55:43"
+    "ts": "2026-12-28T19:54:07"
    },
    {
     "layer": "L5_track",
     "status": "ok",
     "seconds": 0.0,
     "changed": 0,
-    "ts": "2026-12-23T22:39:18"
+    "ts": "2026-12-25T23:55:44"
    },
    {
     "layer": "L4_research",
     "status": "ok",
     "seconds": 0.0,
     "changed": 0,
-    "ts": "2026-12-23T22:39:18"
+    "ts": "2026-12-25T23:55:44"
    }
   ]
  },
  "fixes": {
-  "generated_at": "2026-12-25T23:55:50",
+  "generated_at": "2026-12-28T19:54:14",
   "note": "保留 2.1/2.2 原始文件不变，本文件为 2.3 修正记录",
   "fixes": [
    {
@@ -395,7 +395,7 @@
   ]
  },
  "discovery": {
-  "generated_at": "2026-12-25T23:55:50",
+  "generated_at": "2026-12-28T19:54:14",
   "period": "2026-09-30",
   "scanned": 1145,
   "already_researched": 293,
@@ -6898,17 +6898,653 @@
    ],
    "status": "待验证",
    "hash": "8d9c6c2608a8"
+  },
+  {
+   "id": "FC-2026-12-28-002466",
+   "code": "sz.002466",
+   "name": "天齐锂业",
+   "created_at": "2026-12-28",
+   "period": "2026-09-30",
+   "industry": "锂资源（纯锂标的，100%暴露）",
+   "opportunity": "锂资源",
+   "exposure_pct": 99.85,
+   "grade": "直接受益",
+   "verdict_at_creation": "正式推荐研究",
+   "baseline": {
+    "period": "2026-09-30",
+    "revenue_yi": 60.37,
+    "gm": 63.21,
+    "net_profit_yi": 13.6,
+    "ttm_net_profit_yi": 58.84,
+    "cfo_np": 2.52,
+    "rev_yoy": 135.4,
+    "gm_chg": 25.6,
+    "np_yoy": 1324.0
+   },
+   "k_factor": 0.356,
+   "facts": [
+    "锂化合物 58.01% + 锂矿 41.84%，合计 99.85%",
+    "2026H1 归母净利 +4925.46%，锂矿毛利率 74.19%(+近20pct)",
+    "锂价 8.53 万元/吨 = 2022 峰值 60 万的 14.2%，处周期低位",
+    "反向：全球锂矿供应仍在释放（Greenbushes 2026-09 达产、Bald Hill 2026Q4 满产）"
+   ],
+   "scenarios": {
+    "悲观": {
+     "锂价变动": "-20%",
+     "说明": "价格情景，利润弹性未测算（分业务产量未披露绝对量）"
+    },
+    "基准": {
+     "锂价变动": "+0%",
+     "说明": "价格情景，利润弹性未测算（分业务产量未披露绝对量）"
+    },
+    "乐观": {
+     "锂价变动": "+20%",
+     "说明": "价格情景，利润弹性未测算（分业务产量未披露绝对量）"
+    }
+   },
+   "valuation": {
+    "pe": 8.0,
+    "pct": 0.0,
+    "min": 8.1,
+    "max": 234.9,
+    "median": 21.5,
+    "n": 8,
+    "note": "分位基于 2023 年至今的季度重建序列"
+   },
+   "expectation": null,
+   "verify_by": "2027-04-30",
+   "verify_metrics": [
+    "碳酸锂季度均价",
+    "锂矿/锂化合物分业务毛利率"
+   ],
+   "uncertainty": [
+    "外部产业事实部分为机构研判（PCB排产至2028）",
+    "k 系数假设期间费用率不变",
+    "毛利率情景为假设值，非公司指引"
+   ],
+   "invalidation": [
+    "相关业务收入转负",
+    "毛利率连续两季回落",
+    "产业涨价链条中断"
+   ],
+   "status": "待验证",
+   "hash": "12fa12a7647c"
+  },
+  {
+   "id": "FC-2026-12-28-002738",
+   "code": "sz.002738",
+   "name": "中矿资源",
+   "created_at": "2026-12-28",
+   "period": "2026-09-30",
+   "industry": "锂资源",
+   "opportunity": "锂/稀有金属",
+   "exposure_pct": 80.66,
+   "grade": "直接受益",
+   "verdict_at_creation": "正式推荐研究",
+   "baseline": {
+    "period": "2026-09-30",
+    "revenue_yi": 23.56,
+    "gm": 59.4,
+    "net_profit_yi": 5.14,
+    "ttm_net_profit_yi": 18.79,
+    "cfo_np": 1.76,
+    "rev_yoy": 51.9,
+    "gm_chg": 36.2,
+    "np_yoy": 346.5
+   },
+   "k_factor": 0.367,
+   "facts": [
+    "锂电原料占 80.66%",
+    "锂价 8.53 万元/吨 = 峰值的 14.2%",
+    "较低点 5.99 万反弹 42.4%",
+    "全球锂矿供应仍在释放（反向证据）"
+   ],
+   "scenarios": {
+    "悲观": {
+     "锂价变动": "-20%",
+     "说明": "价格情景，利润弹性未测算（分业务产量未披露绝对量）"
+    },
+    "基准": {
+     "锂价变动": "+0%",
+     "说明": "价格情景，利润弹性未测算（分业务产量未披露绝对量）"
+    },
+    "乐观": {
+     "锂价变动": "+20%",
+     "说明": "价格情景，利润弹性未测算（分业务产量未披露绝对量）"
+    }
+   },
+   "valuation": {
+    "pe": 11.9,
+    "pct": 0.333,
+    "min": 7.9,
+    "max": 126.9,
+    "median": 25.0,
+    "n": 12,
+    "note": "分位基于 2023 年至今的季度重建序列"
+   },
+   "expectation": null,
+   "verify_by": "2027-04-30",
+   "verify_metrics": [
+    "碳酸锂季度均价",
+    "公司锂业务毛利率"
+   ],
+   "uncertainty": [
+    "外部产业事实部分为机构研判（PCB排产至2028）",
+    "k 系数假设期间费用率不变",
+    "毛利率情景为假设值，非公司指引"
+   ],
+   "invalidation": [
+    "相关业务收入转负",
+    "毛利率连续两季回落",
+    "产业涨价链条中断"
+   ],
+   "status": "待验证",
+   "hash": "f4c2c5adb759"
+  },
+  {
+   "id": "FC-2026-12-28-002815",
+   "code": "sz.002815",
+   "name": "崇达技术",
+   "created_at": "2026-12-28",
+   "period": "2026-09-30",
+   "industry": "PCB",
+   "opportunity": "PCB",
+   "exposure_pct": 87.71,
+   "grade": "直接受益",
+   "verdict_at_creation": "正式推荐研究",
+   "baseline": {
+    "period": "2026-09-30",
+    "revenue_yi": 32.51,
+    "gm": 29.67,
+    "net_profit_yi": 4.98,
+    "ttm_net_profit_yi": 6.61,
+    "cfo_np": 0.84,
+    "rev_yoy": 57.8,
+    "gm_chg": 8.4,
+    "np_yoy": 441.0
+   },
+   "k_factor": 0.516,
+   "facts": [
+    "PCB 占 87.71%，毛利率仅 9.34%",
+    "覆铜板持续涨价、板厂盈利修复",
+    "高端 PCB 排产至 2028"
+   ],
+   "scenarios": {
+    "悲观": {
+     "收入变动(亿)": -1.63,
+     "毛利率": 29.7,
+     "毛利变动(亿)": -0.48,
+     "净利变动(亿)": -0.25,
+     "说明": "Δ净利 = Δ毛利 × k(0.516)，k=净利率/毛利率"
+    },
+    "基准": {
+     "收入变动(亿)": 4.88,
+     "毛利率": 31.2,
+     "毛利变动(亿)": 2.01,
+     "净利变动(亿)": 1.04,
+     "说明": "Δ净利 = Δ毛利 × k(0.516)，k=净利率/毛利率"
+    },
+    "乐观": {
+     "收入变动(亿)": 9.75,
+     "毛利率": 32.7,
+     "毛利变动(亿)": 4.16,
+     "净利变动(亿)": 2.15,
+     "说明": "Δ净利 = Δ毛利 × k(0.516)，k=净利率/毛利率"
+    }
+   },
+   "valuation": {
+    "pe": 19.1,
+    "pct": 0.333,
+    "min": 7.5,
+    "max": 67.8,
+    "median": 25.7,
+    "n": 12,
+    "note": "分位基于 2023 年至今的季度重建序列"
+   },
+   "expectation": {
+    "implied_g": 0.0453,
+    "my_growth": 0.1316,
+    "gap": 0.0863,
+    "label": "潜在正预期差",
+    "note": "「我的增速」为情景中值（推断），「隐含增速」由当前 PE 反解（计算），二者之差仅为线索"
+   },
+   "verify_by": "2027-04-30",
+   "verify_metrics": [
+    "2026年报PCB毛利率",
+    "营收增速"
+   ],
+   "uncertainty": [
+    "外部产业事实部分为机构研判（PCB排产至2028）",
+    "k 系数假设期间费用率不变",
+    "毛利率情景为假设值，非公司指引"
+   ],
+   "invalidation": [
+    "相关业务收入转负",
+    "毛利率连续两季回落",
+    "产业涨价链条中断"
+   ],
+   "status": "待验证",
+   "hash": "60d2df4c19bb"
+  },
+  {
+   "id": "FC-2026-12-28-600183",
+   "code": "sh.600183",
+   "name": "生益科技",
+   "created_at": "2026-12-28",
+   "period": "2026-09-30",
+   "industry": "PCB/覆铜板（CCL）",
+   "opportunity": "PCB/覆铜板上游·覆铜板CCL",
+   "exposure_pct": 64.95,
+   "grade": "直接受益",
+   "verdict_at_creation": "正式推荐研究",
+   "baseline": {
+    "period": "2026-09-30",
+    "revenue_yi": 141.82,
+    "gm": 41.63,
+    "net_profit_yi": 34.4,
+    "ttm_net_profit_yi": 76.18,
+    "cfo_np": 0.9,
+    "rev_yoy": 78.8,
+    "gm_chg": 13.5,
+    "np_yoy": 238.4
+   },
+   "k_factor": 0.583,
+   "facts": [
+    "覆铜板与粘结片占 64.95%，毛利率 29.16%(+5.47pp)",
+    "销量 +14.24% 而收入 +47.74% → 价格与产品结构综合变化 +29.3%（不可拆分）",
+    "外部：PCB 高端排产至 2028，覆铜板持续涨价",
+    "反向：板厂毛利率被压缩，涨价向下的传导能力有限"
+   ],
+   "scenarios": {
+    "悲观": {
+     "收入变动(亿)": 7.09,
+     "毛利率": 37.6,
+     "毛利变动(亿)": -3.0,
+     "净利变动(亿)": -1.75,
+     "说明": "Δ净利 = Δ毛利 × k(0.583)，k=净利率/毛利率"
+    },
+    "基准": {
+     "收入变动(亿)": 28.36,
+     "毛利率": 40.1,
+     "毛利变动(亿)": 9.26,
+     "净利变动(亿)": 5.4,
+     "说明": "Δ净利 = Δ毛利 × k(0.583)，k=净利率/毛利率"
+    },
+    "乐观": {
+     "收入变动(亿)": 49.64,
+     "毛利率": 43.1,
+     "毛利变动(亿)": 23.54,
+     "净利变动(亿)": 13.72,
+     "说明": "Δ净利 = Δ毛利 × k(0.583)，k=净利率/毛利率"
+    }
+   },
+   "valuation": {
+    "pe": 20.7,
+    "pct": 0.083,
+    "min": 19.2,
+    "max": 94.6,
+    "median": 36.0,
+    "n": 12,
+    "note": "分位基于 2023 年至今的季度重建序列"
+   },
+   "expectation": null,
+   "verify_by": "2027-04-30",
+   "verify_metrics": [
+    "覆铜板分业务毛利率",
+    "覆铜板销量与均价",
+    "粘结片收入"
+   ],
+   "uncertainty": [
+    "外部产业事实部分为机构研判（PCB排产至2028）",
+    "k 系数假设期间费用率不变",
+    "毛利率情景为假设值，非公司指引"
+   ],
+   "invalidation": [
+    "相关业务收入转负",
+    "毛利率连续两季回落",
+    "产业涨价链条中断"
+   ],
+   "status": "待验证",
+   "hash": "cef02f815ba6"
+  },
+  {
+   "id": "FC-2026-12-28-601869",
+   "code": "sh.601869",
+   "name": "长飞光纤",
+   "created_at": "2026-12-28",
+   "period": "2026-09-30",
+   "industry": "光通信（光纤光缆）",
+   "opportunity": "光通信",
+   "exposure_pct": 85.27,
+   "grade": "直接受益",
+   "verdict_at_creation": "正式推荐研究",
+   "baseline": {
+    "period": "2026-09-30",
+    "revenue_yi": 93.16,
+    "gm": 57.35,
+    "net_profit_yi": 32.03,
+    "ttm_net_profit_yi": 64.72,
+    "cfo_np": 0.86,
+    "rev_yoy": 139.4,
+    "gm_chg": 27.7,
+    "np_yoy": 1741.5
+   },
+   "k_factor": 0.6,
+   "facts": [
+    "光传输 62.45% + 光互联 22.82%，合计 85.27%",
+    "营收 +59.2%/+55.0%，毛利率 63.11%/48.97%",
+    "外部：2026 全球光模块 285 亿美元 +60%，订单能见度至 2028",
+    "反向：财务费用受汇兑拖累 +144%"
+   ],
+   "scenarios": {
+    "悲观": {
+     "收入变动(亿)": 9.32,
+     "毛利率": 53.4,
+     "毛利变动(亿)": 1.24,
+     "净利变动(亿)": 0.75,
+     "说明": "Δ净利 = Δ毛利 × k(0.6)，k=净利率/毛利率"
+    },
+    "基准": {
+     "收入变动(亿)": 27.95,
+     "毛利率": 56.4,
+     "毛利变动(亿)": 14.82,
+     "净利变动(亿)": 8.89,
+     "说明": "Δ净利 = Δ毛利 × k(0.6)，k=净利率/毛利率"
+    },
+    "乐观": {
+     "收入变动(亿)": 46.58,
+     "毛利率": 59.4,
+     "毛利变动(亿)": 29.51,
+     "净利变动(亿)": 17.71,
+     "说明": "Δ净利 = Δ毛利 × k(0.6)，k=净利率/毛利率"
+    }
+   },
+   "valuation": {
+    "pe": 15.7,
+    "pct": 0.417,
+    "min": 5.6,
+    "max": 188.5,
+    "median": 18.5,
+    "n": 12,
+    "note": "分位基于 2023 年至今的季度重建序列"
+   },
+   "expectation": null,
+   "verify_by": "2027-04-30",
+   "verify_metrics": [
+    "光传输/光互联分业务收入",
+    "毛利率",
+    "汇兑损益"
+   ],
+   "uncertainty": [
+    "外部产业事实部分为机构研判（PCB排产至2028）",
+    "k 系数假设期间费用率不变",
+    "毛利率情景为假设值，非公司指引"
+   ],
+   "invalidation": [
+    "相关业务收入转负",
+    "毛利率连续两季回落",
+    "产业涨价链条中断"
+   ],
+   "status": "待验证",
+   "hash": "0958fdfabbdd"
+  },
+  {
+   "id": "FC-2026-12-28-603129",
+   "code": "sh.603129",
+   "name": "春风动力",
+   "created_at": "2026-12-28",
+   "period": "2026-09-30",
+   "industry": "汽车·全地形车出口",
+   "opportunity": "出口链",
+   "exposure_pct": 53.4,
+   "grade": "直接受益",
+   "verdict_at_creation": "正式推荐研究",
+   "baseline": {
+    "period": "2026-09-30",
+    "revenue_yi": 75.56,
+    "gm": 33.48,
+    "net_profit_yi": 9.56,
+    "ttm_net_profit_yi": 22.81,
+    "cfo_np": 2.38,
+    "rev_yoy": 49.9,
+    "gm_chg": 7.3,
+    "np_yoy": 131.3
+   },
+   "k_factor": 0.378,
+   "facts": [
+    "全地形车占 53.40%，2026H1 +51.05%",
+    "出口占全国 72.47%",
+    "2026 内销 -10%、出口 +40%（机构预测）"
+   ],
+   "scenarios": {
+    "悲观": {
+     "收入变动(亿)": 7.56,
+     "毛利率": 31.5,
+     "毛利变动(亿)": 0.87,
+     "净利变动(亿)": 0.33,
+     "说明": "Δ净利 = Δ毛利 × k(0.378)，k=净利率/毛利率"
+    },
+    "基准": {
+     "收入变动(亿)": 21.16,
+     "毛利率": 33.5,
+     "毛利变动(亿)": 7.08,
+     "净利变动(亿)": 2.68,
+     "说明": "Δ净利 = Δ毛利 × k(0.378)，k=净利率/毛利率"
+    },
+    "乐观": {
+     "收入变动(亿)": 34.0,
+     "毛利率": 35.0,
+     "毛利变动(亿)": 13.03,
+     "净利变动(亿)": 4.92,
+     "说明": "Δ净利 = Δ毛利 × k(0.378)，k=净利率/毛利率"
+    }
+   },
+   "valuation": {
+    "pe": 21.3,
+    "pct": 0.583,
+    "min": 10.8,
+    "max": 26.9,
+    "median": 20.7,
+    "n": 12,
+    "note": "分位基于 2023 年至今的季度重建序列"
+   },
+   "expectation": {
+    "implied_g": 0.0507,
+    "my_growth": 0.1602,
+    "gap": 0.1095,
+    "label": "潜在正预期差",
+    "note": "「我的增速」为情景中值（推断），「隐含增速」由当前 PE 反解（计算），二者之差仅为线索"
+   },
+   "verify_by": "2027-04-30",
+   "verify_metrics": [
+    "2026年报全地形车收入",
+    "出口占比"
+   ],
+   "uncertainty": [
+    "外部产业事实部分为机构研判（PCB排产至2028）",
+    "k 系数假设期间费用率不变",
+    "毛利率情景为假设值，非公司指引"
+   ],
+   "invalidation": [
+    "相关业务收入转负",
+    "毛利率连续两季回落",
+    "产业涨价链条中断"
+   ],
+   "status": "待验证",
+   "hash": "8802b60ef631"
+  },
+  {
+   "id": "FC-2026-12-28-603256",
+   "code": "sh.603256",
+   "name": "宏和科技",
+   "created_at": "2026-12-28",
+   "period": "2026-09-30",
+   "industry": "PCB/覆铜板上游·电子布",
+   "opportunity": "PCB/覆铜板上游·电子级玻纤布",
+   "exposure_pct": 98.56,
+   "grade": "直接受益",
+   "verdict_at_creation": "正式推荐研究",
+   "baseline": {
+    "period": "2026-09-30",
+    "revenue_yi": 9.27,
+    "gm": 64.48,
+    "net_profit_yi": 3.64,
+    "ttm_net_profit_yi": 8.07,
+    "cfo_np": 1.01,
+    "rev_yoy": 206.8,
+    "gm_chg": 29.6,
+    "np_yoy": 607.7
+   },
+   "k_factor": 0.609,
+   "facts": [
+    "电子布占营收 98.56%",
+    "2026H1 毛利率 59.34%(+27.98pp)",
+    "普通电子布价格逐月上调、特种布价格高位（公司/券商披露）",
+    "高端 PCB 排产至 2028（机构研判，非公司订单）"
+   ],
+   "scenarios": {
+    "悲观": {
+     "收入变动(亿)": 0.0,
+     "毛利率": 56.5,
+     "毛利变动(亿)": -0.74,
+     "净利变动(亿)": -0.45,
+     "说明": "Δ净利 = Δ毛利 × k(0.609)，k=净利率/毛利率"
+    },
+    "基准": {
+     "收入变动(亿)": 1.85,
+     "毛利率": 62.5,
+     "毛利变动(亿)": 0.97,
+     "净利变动(亿)": 0.59,
+     "说明": "Δ净利 = Δ毛利 × k(0.609)，k=净利率/毛利率"
+    },
+    "乐观": {
+     "收入变动(亿)": 3.24,
+     "毛利率": 66.5,
+     "毛利变动(亿)": 2.34,
+     "净利变动(亿)": 1.43,
+     "说明": "Δ净利 = Δ毛利 × k(0.609)，k=净利率/毛利率"
+    }
+   },
+   "valuation": {
+    "pe": 84.0,
+    "pct": 0.125,
+    "min": 70.2,
+    "max": 637.1,
+    "median": 266.2,
+    "n": 8,
+    "note": "分位基于 2023 年至今的季度重建序列"
+   },
+   "expectation": null,
+   "verify_by": "2027-04-30",
+   "verify_metrics": [
+    "2026年报电子布收入增速",
+    "2026年报毛利率",
+    "存货去化"
+   ],
+   "uncertainty": [
+    "外部产业事实部分为机构研判（PCB排产至2028）",
+    "k 系数假设期间费用率不变",
+    "毛利率情景为假设值，非公司指引"
+   ],
+   "invalidation": [
+    "相关业务收入转负",
+    "毛利率连续两季回落",
+    "产业涨价链条中断"
+   ],
+   "status": "待验证",
+   "hash": "bca6a82503a3"
+  },
+  {
+   "id": "FC-2026-12-28-603986",
+   "code": "sh.603986",
+   "name": "兆易创新",
+   "created_at": "2026-12-28",
+   "period": "2026-09-30",
+   "industry": "存储芯片",
+   "opportunity": "存储芯片",
+   "exposure_pct": 84.97,
+   "grade": "直接受益",
+   "verdict_at_creation": "正式推荐研究",
+   "baseline": {
+    "period": "2026-09-30",
+    "revenue_yi": 87.32,
+    "gm": 70.32,
+    "net_profit_yi": 42.09,
+    "ttm_net_profit_yi": 116.3,
+    "cfo_np": 0.97,
+    "rev_yoy": 225.6,
+    "gm_chg": 29.6,
+    "np_yoy": 728.9
+   },
+   "k_factor": 0.685,
+   "facts": [
+    "存储芯片占 84.97%，2026H1 营收 +245.44%，毛利率 67.57%",
+    "利基型 DRAM 与 SLC NAND 高速增长",
+    "外部：存储 Q3 价格预计环比 +40~50%、Q4 再 +30%",
+    "反向：涨价停止时毛利率回落弹性同样大"
+   ],
+   "scenarios": {
+    "悲观": {
+     "收入变动(亿)": 4.37,
+     "毛利率": 64.3,
+     "毛利变动(亿)": -2.43,
+     "净利变动(亿)": -1.67,
+     "说明": "Δ净利 = Δ毛利 × k(0.685)，k=净利率/毛利率"
+    },
+    "基准": {
+     "收入变动(亿)": 21.83,
+     "毛利率": 68.3,
+     "毛利变动(亿)": 13.17,
+     "净利变动(亿)": 9.02,
+     "说明": "Δ净利 = Δ毛利 × k(0.685)，k=净利率/毛利率"
+    },
+    "乐观": {
+     "收入变动(亿)": 39.29,
+     "毛利率": 71.3,
+     "毛利变动(亿)": 28.9,
+     "净利变动(亿)": 19.79,
+     "说明": "Δ净利 = Δ毛利 × k(0.685)，k=净利率/毛利率"
+    }
+   },
+   "valuation": {
+    "pe": 12.6,
+    "pct": 0.083,
+    "min": 12.5,
+    "max": 340.7,
+    "median": 82.6,
+    "n": 12,
+    "note": "分位基于 2023 年至今的季度重建序列"
+   },
+   "expectation": null,
+   "verify_by": "2027-04-30",
+   "verify_metrics": [
+    "存储芯片分业务收入增速",
+    "存储毛利率",
+    "DRAM/NAND 价格"
+   ],
+   "uncertainty": [
+    "外部产业事实部分为机构研判（PCB排产至2028）",
+    "k 系数假设期间费用率不变",
+    "毛利率情景为假设值，非公司指引"
+   ],
+   "invalidation": [
+    "相关业务收入转负",
+    "毛利率连续两季回落",
+    "产业涨价链条中断"
+   ],
+   "status": "待验证",
+   "hash": "cfa0265c365f"
   }
  ],
  "ledger": {
-  "generated_at": "2026-12-25T23:55:53",
+  "generated_at": "2026-12-28T19:54:17",
   "note": "预测一旦写入不修改；到验证时点后追加 actual 字段，保留原预测。",
   "entries": [
    {
-    "id": "FC-2026-12-25-002738",
+    "id": "FC-2026-12-28-002738",
     "code": "sz.002738",
     "name": "中矿资源",
-    "created_at": "2026-12-25",
+    "created_at": "2026-12-28",
     "verify_by": "2027-04-30",
     "status": "待验证",
     "A_industry": {
@@ -6948,10 +7584,10 @@
     "revision": null
    },
    {
-    "id": "FC-2026-12-25-002815",
+    "id": "FC-2026-12-28-002815",
     "code": "sz.002815",
     "name": "崇达技术",
-    "created_at": "2026-12-25",
+    "created_at": "2026-12-28",
     "verify_by": "2027-04-30",
     "status": "待验证",
     "A_industry": {
@@ -6993,10 +7629,10 @@
     "revision": null
    },
    {
-    "id": "FC-2026-12-25-603129",
+    "id": "FC-2026-12-28-603129",
     "code": "sh.603129",
     "name": "春风动力",
-    "created_at": "2026-12-25",
+    "created_at": "2026-12-28",
     "verify_by": "2027-04-30",
     "status": "待验证",
     "A_industry": {
@@ -7038,10 +7674,10 @@
     "revision": null
    },
    {
-    "id": "FC-2026-12-25-603256",
+    "id": "FC-2026-12-28-603256",
     "code": "sh.603256",
     "name": "宏和科技",
-    "created_at": "2026-12-25",
+    "created_at": "2026-12-28",
     "verify_by": "2027-04-30",
     "status": "待验证",
     "A_industry": {
@@ -7084,10 +7720,10 @@
     "revision": null
    },
    {
-    "id": "FC-2026-12-25-002466",
+    "id": "FC-2026-12-28-002466",
     "code": "sz.002466",
     "name": "天齐锂业",
-    "created_at": "2026-12-25",
+    "created_at": "2026-12-28",
     "verify_by": "2027-04-30",
     "status": "待验证",
     "A_industry": {
@@ -7127,10 +7763,10 @@
     "revision": null
    },
    {
-    "id": "FC-2026-12-25-603986",
+    "id": "FC-2026-12-28-603986",
     "code": "sh.603986",
     "name": "兆易创新",
-    "created_at": "2026-12-25",
+    "created_at": "2026-12-28",
     "verify_by": "2027-04-30",
     "status": "待验证",
     "A_industry": {
@@ -7173,10 +7809,10 @@
     "revision": null
    },
    {
-    "id": "FC-2026-12-25-601869",
+    "id": "FC-2026-12-28-601869",
     "code": "sh.601869",
     "name": "长飞光纤",
-    "created_at": "2026-12-25",
+    "created_at": "2026-12-28",
     "verify_by": "2027-04-30",
     "status": "待验证",
     "A_industry": {
@@ -7219,10 +7855,10 @@
     "revision": null
    },
    {
-    "id": "FC-2026-12-25-600183",
+    "id": "FC-2026-12-28-600183",
     "code": "sh.600183",
     "name": "生益科技",
-    "created_at": "2026-12-25",
+    "created_at": "2026-12-28",
     "verify_by": "2027-04-30",
     "status": "待验证",
     "A_industry": {
@@ -7267,7 +7903,7 @@
   ]
  },
  "priority": {
-  "generated_at": "2026-12-25T23:55:54",
+  "generated_at": "2026-12-28T19:54:17",
   "period": "2026-09-30",
   "weights": {
    "A_产业": 25,
@@ -11706,146 +12342,6 @@
     "grade": null
    },
    {
-    "code": "sh.605376",
-    "name": "博迁新材",
-    "industry": "有色金属",
-    "tier": "需补关键证据",
-    "score": 81.1,
-    "coverage": 0.55,
-    "missing": [
-     "B1 受益等级",
-     "B2 业务占比",
-     "B3 业务增速",
-     "D1 PE历史分位",
-     "D2 周期位置"
-    ],
-    "items": [
-     {
-      "dim": "A_产业",
-      "name": "A1 产业状态",
-      "weight": 12,
-      "score": 100,
-      "raw": "已验证",
-      "source": "ledger_87",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A2 行业毛利改善",
-      "weight": 8,
-      "score": 59.835348947904876,
-      "raw": 1.9670697895809752,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A3 行业营收动能",
-      "weight": 5,
-      "score": 100,
-      "raw": 94.72791733687329,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "B_受益",
-      "name": "B1 受益等级",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B2 业务占比",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B3 业务增速",
-      "weight": 6,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C1 营收增速",
-      "weight": 6,
-      "score": 100,
-      "raw": 94.72791733687329,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C2 毛利率变化",
-      "weight": 6,
-      "score": 59.835348947904876,
-      "raw": 1.9670697895809752,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C3 现金转化",
-      "weight": 4,
-      "score": 100,
-      "raw": 2.8189028664132314,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C4 库存健康",
-      "weight": 4,
-      "score": 80.82319326121923,
-      "raw": "库存63.90472407565406% vs 营收94.72791733687329%",
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "D_估值",
-      "name": "D1 PE历史分位",
-      "weight": 10,
-      "score": null,
-      "raw": null,
-      "source": "2023至今重建序列",
-      "missing": true
-     },
-     {
-      "dim": "D_估值",
-      "name": "D2 周期位置",
-      "weight": 5,
-      "score": null,
-      "raw": "未知",
-      "source": "scenarios.json",
-      "missing": true
-     },
-     {
-      "dim": "E_风险",
-      "name": "E1 反向信号",
-      "weight": 10,
-      "score": 60,
-      "raw": "库存/错配/周期",
-      "source": "综合",
-      "missing": false
-     }
-    ],
-    "verdict": null,
-    "source": "2.3全市场扫描",
-    "rev_yoy": 94.72791733687329,
-    "gm_chg": 1.9670697895809752,
-    "exposure_pct": null,
-    "grade": null
-   },
-   {
     "code": "sh.603083",
     "name": "剑桥科技",
     "industry": "通信",
@@ -11982,6 +12478,146 @@
     "source": "2.3全市场扫描",
     "rev_yoy": 67.25795293715177,
     "gm_chg": 11.410872378209532,
+    "exposure_pct": null,
+    "grade": null
+   },
+   {
+    "code": "sh.605376",
+    "name": "博迁新材",
+    "industry": "有色金属",
+    "tier": "需补关键证据",
+    "score": 81.1,
+    "coverage": 0.55,
+    "missing": [
+     "B1 受益等级",
+     "B2 业务占比",
+     "B3 业务增速",
+     "D1 PE历史分位",
+     "D2 周期位置"
+    ],
+    "items": [
+     {
+      "dim": "A_产业",
+      "name": "A1 产业状态",
+      "weight": 12,
+      "score": 100,
+      "raw": "已验证",
+      "source": "ledger_87",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A2 行业毛利改善",
+      "weight": 8,
+      "score": 59.835348947904876,
+      "raw": 1.9670697895809752,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A3 行业营收动能",
+      "weight": 5,
+      "score": 100,
+      "raw": 94.72791733687329,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "B_受益",
+      "name": "B1 受益等级",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B2 业务占比",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B3 业务增速",
+      "weight": 6,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C1 营收增速",
+      "weight": 6,
+      "score": 100,
+      "raw": 94.72791733687329,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C2 毛利率变化",
+      "weight": 6,
+      "score": 59.835348947904876,
+      "raw": 1.9670697895809752,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C3 现金转化",
+      "weight": 4,
+      "score": 100,
+      "raw": 2.8189028664132314,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C4 库存健康",
+      "weight": 4,
+      "score": 80.82319326121923,
+      "raw": "库存63.90472407565406% vs 营收94.72791733687329%",
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "D_估值",
+      "name": "D1 PE历史分位",
+      "weight": 10,
+      "score": null,
+      "raw": null,
+      "source": "2023至今重建序列",
+      "missing": true
+     },
+     {
+      "dim": "D_估值",
+      "name": "D2 周期位置",
+      "weight": 5,
+      "score": null,
+      "raw": "未知",
+      "source": "scenarios.json",
+      "missing": true
+     },
+     {
+      "dim": "E_风险",
+      "name": "E1 反向信号",
+      "weight": 10,
+      "score": 60,
+      "raw": "库存/错配/周期",
+      "source": "综合",
+      "missing": false
+     }
+    ],
+    "verdict": null,
+    "source": "2.3全市场扫描",
+    "rev_yoy": 94.72791733687329,
+    "gm_chg": 1.9670697895809752,
     "exposure_pct": null,
     "grade": null
    },
@@ -13666,146 +14302,6 @@
     "grade": null
    },
    {
-    "code": "sz.003018",
-    "name": "金富科技",
-    "industry": "轻工制造",
-    "tier": "需补关键证据",
-    "score": 74.4,
-    "coverage": 0.55,
-    "missing": [
-     "B1 受益等级",
-     "B2 业务占比",
-     "B3 业务增速",
-     "D1 PE历史分位",
-     "D2 周期位置"
-    ],
-    "items": [
-     {
-      "dim": "A_产业",
-      "name": "A1 产业状态",
-      "weight": 12,
-      "score": 30,
-      "raw": "未验证",
-      "source": "ledger_87",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A2 行业毛利改善",
-      "weight": 8,
-      "score": 100,
-      "raw": 10.371786731413891,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A3 行业营收动能",
-      "weight": 5,
-      "score": 100,
-      "raw": 166.48285738799507,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "B_受益",
-      "name": "B1 受益等级",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B2 业务占比",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B3 业务增速",
-      "weight": 6,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C1 营收增速",
-      "weight": 6,
-      "score": 100,
-      "raw": 166.48285738799507,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C2 毛利率变化",
-      "weight": 6,
-      "score": 100,
-      "raw": 10.371786731413891,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C3 现金转化",
-      "weight": 4,
-      "score": 58.36606809912358,
-      "raw": 1.4591517024780896,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C4 库存健康",
-      "weight": 4,
-      "score": 100,
-      "raw": "库存59.85643255063766% vs 营收166.48285738799507%",
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "D_估值",
-      "name": "D1 PE历史分位",
-      "weight": 10,
-      "score": null,
-      "raw": null,
-      "source": "2023至今重建序列",
-      "missing": true
-     },
-     {
-      "dim": "D_估值",
-      "name": "D2 周期位置",
-      "weight": 5,
-      "score": null,
-      "raw": "未知",
-      "source": "scenarios.json",
-      "missing": true
-     },
-     {
-      "dim": "E_风险",
-      "name": "E1 反向信号",
-      "weight": 10,
-      "score": 60,
-      "raw": "库存/错配/周期",
-      "source": "综合",
-      "missing": false
-     }
-    ],
-    "verdict": null,
-    "source": "2.3全市场扫描",
-    "rev_yoy": 166.48285738799507,
-    "gm_chg": 10.371786731413891,
-    "exposure_pct": null,
-    "grade": null
-   },
-   {
     "code": "sz.000758",
     "name": "中色股份",
     "industry": "有色金属",
@@ -13942,6 +14438,146 @@
     "source": "2.3全市场扫描",
     "rev_yoy": 89.24952934317896,
     "gm_chg": 4.744792269674678,
+    "exposure_pct": null,
+    "grade": null
+   },
+   {
+    "code": "sz.003018",
+    "name": "金富科技",
+    "industry": "轻工制造",
+    "tier": "需补关键证据",
+    "score": 74.4,
+    "coverage": 0.55,
+    "missing": [
+     "B1 受益等级",
+     "B2 业务占比",
+     "B3 业务增速",
+     "D1 PE历史分位",
+     "D2 周期位置"
+    ],
+    "items": [
+     {
+      "dim": "A_产业",
+      "name": "A1 产业状态",
+      "weight": 12,
+      "score": 30,
+      "raw": "未验证",
+      "source": "ledger_87",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A2 行业毛利改善",
+      "weight": 8,
+      "score": 100,
+      "raw": 10.371786731413891,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A3 行业营收动能",
+      "weight": 5,
+      "score": 100,
+      "raw": 166.48285738799507,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "B_受益",
+      "name": "B1 受益等级",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B2 业务占比",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B3 业务增速",
+      "weight": 6,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C1 营收增速",
+      "weight": 6,
+      "score": 100,
+      "raw": 166.48285738799507,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C2 毛利率变化",
+      "weight": 6,
+      "score": 100,
+      "raw": 10.371786731413891,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C3 现金转化",
+      "weight": 4,
+      "score": 58.36606809912358,
+      "raw": 1.4591517024780896,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C4 库存健康",
+      "weight": 4,
+      "score": 100,
+      "raw": "库存59.85643255063766% vs 营收166.48285738799507%",
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "D_估值",
+      "name": "D1 PE历史分位",
+      "weight": 10,
+      "score": null,
+      "raw": null,
+      "source": "2023至今重建序列",
+      "missing": true
+     },
+     {
+      "dim": "D_估值",
+      "name": "D2 周期位置",
+      "weight": 5,
+      "score": null,
+      "raw": "未知",
+      "source": "scenarios.json",
+      "missing": true
+     },
+     {
+      "dim": "E_风险",
+      "name": "E1 反向信号",
+      "weight": 10,
+      "score": 60,
+      "raw": "库存/错配/周期",
+      "source": "综合",
+      "missing": false
+     }
+    ],
+    "verdict": null,
+    "source": "2.3全市场扫描",
+    "rev_yoy": 166.48285738799507,
+    "gm_chg": 10.371786731413891,
     "exposure_pct": null,
     "grade": null
    },
@@ -16326,146 +16962,6 @@
     "grade": null
    },
    {
-    "code": "sz.001311",
-    "name": "多利科技",
-    "industry": "汽车",
-    "tier": "需补关键证据",
-    "score": 68.2,
-    "coverage": 0.55,
-    "missing": [
-     "B1 受益等级",
-     "B2 业务占比",
-     "B3 业务增速",
-     "D1 PE历史分位",
-     "D2 周期位置"
-    ],
-    "items": [
-     {
-      "dim": "A_产业",
-      "name": "A1 产业状态",
-      "weight": 12,
-      "score": 60,
-      "raw": "部分验证",
-      "source": "ledger_87",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A2 行业毛利改善",
-      "weight": 8,
-      "score": 49.204437686188776,
-      "raw": -0.1591124627622449,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A3 行业营收动能",
-      "weight": 5,
-      "score": 100,
-      "raw": 60.3883908412578,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "B_受益",
-      "name": "B1 受益等级",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B2 业务占比",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B3 业务增速",
-      "weight": 6,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C1 营收增速",
-      "weight": 6,
-      "score": 100,
-      "raw": 60.3883908412578,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C2 毛利率变化",
-      "weight": 6,
-      "score": 49.204437686188776,
-      "raw": -0.1591124627622449,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C3 现金转化",
-      "weight": 4,
-      "score": 67.08414008619056,
-      "raw": 1.677103502154764,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C4 库存健康",
-      "weight": 4,
-      "score": 93.68021948044498,
-      "raw": "库存16.70817136081282% vs 营收60.3883908412578%",
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "D_估值",
-      "name": "D1 PE历史分位",
-      "weight": 10,
-      "score": null,
-      "raw": null,
-      "source": "2023至今重建序列",
-      "missing": true
-     },
-     {
-      "dim": "D_估值",
-      "name": "D2 周期位置",
-      "weight": 5,
-      "score": null,
-      "raw": "未知",
-      "source": "scenarios.json",
-      "missing": true
-     },
-     {
-      "dim": "E_风险",
-      "name": "E1 反向信号",
-      "weight": 10,
-      "score": 60,
-      "raw": "库存/错配/周期",
-      "source": "综合",
-      "missing": false
-     }
-    ],
-    "verdict": null,
-    "source": "2.3全市场扫描",
-    "rev_yoy": 60.3883908412578,
-    "gm_chg": -0.1591124627622449,
-    "exposure_pct": null,
-    "grade": null
-   },
-   {
     "code": "sh.605222",
     "name": "起帆电缆",
     "industry": "电力设备",
@@ -16606,11 +17102,11 @@
     "grade": null
    },
    {
-    "code": "sh.603855",
-    "name": "华荣股份",
-    "industry": "机械设备",
+    "code": "sz.001311",
+    "name": "多利科技",
+    "industry": "汽车",
     "tier": "需补关键证据",
-    "score": 68.1,
+    "score": 68.2,
     "coverage": 0.55,
     "missing": [
      "B1 受益等级",
@@ -16624,8 +17120,8 @@
       "dim": "A_产业",
       "name": "A1 产业状态",
       "weight": 12,
-      "score": 100,
-      "raw": "已验证",
+      "score": 60,
+      "raw": "部分验证",
       "source": "ledger_87",
       "missing": false
      },
@@ -16633,8 +17129,8 @@
       "dim": "A_产业",
       "name": "A2 行业毛利改善",
       "weight": 8,
-      "score": 35.55701318120324,
-      "raw": -2.8885973637593523,
+      "score": 49.204437686188776,
+      "raw": -0.1591124627622449,
       "source": "财报面板",
       "missing": false
      },
@@ -16642,8 +17138,8 @@
       "dim": "A_产业",
       "name": "A3 行业营收动能",
       "weight": 5,
-      "score": 83.35021732487155,
-      "raw": 16.67510866243578,
+      "score": 100,
+      "raw": 60.3883908412578,
       "source": "财报面板",
       "missing": false
      },
@@ -16678,8 +17174,8 @@
       "dim": "C_盈利",
       "name": "C1 营收增速",
       "weight": 6,
-      "score": 75.01266299365366,
-      "raw": 16.67510866243578,
+      "score": 100,
+      "raw": 60.3883908412578,
       "source": "财报面板",
       "missing": false
      },
@@ -16687,8 +17183,8 @@
       "dim": "C_盈利",
       "name": "C2 毛利率变化",
       "weight": 6,
-      "score": 35.55701318120324,
-      "raw": -2.8885973637593523,
+      "score": 49.204437686188776,
+      "raw": -0.1591124627622449,
       "source": "财报面板",
       "missing": false
      },
@@ -16696,8 +17192,8 @@
       "dim": "C_盈利",
       "name": "C3 现金转化",
       "weight": 4,
-      "score": 75.16275066860787,
-      "raw": 1.8790687667151966,
+      "score": 67.08414008619056,
+      "raw": 1.677103502154764,
       "source": "财报面板",
       "missing": false
      },
@@ -16705,8 +17201,8 @@
       "dim": "C_盈利",
       "name": "C4 库存健康",
       "weight": 4,
-      "score": 70.5111772701407,
-      "raw": "库存-3.8360686077049233% vs 营收16.67510866243578%",
+      "score": 93.68021948044498,
+      "raw": "库存16.70817136081282% vs 营收60.3883908412578%",
       "source": "财报面板",
       "missing": false
      },
@@ -16740,8 +17236,8 @@
     ],
     "verdict": null,
     "source": "2.3全市场扫描",
-    "rev_yoy": 16.67510866243578,
-    "gm_chg": -2.8885973637593523,
+    "rev_yoy": 60.3883908412578,
+    "gm_chg": -0.1591124627622449,
     "exposure_pct": null,
     "grade": null
    },
@@ -16882,6 +17378,146 @@
     "source": "2.3全市场扫描",
     "rev_yoy": 52.65001193911223,
     "gm_chg": -1.3072910186460973,
+    "exposure_pct": null,
+    "grade": null
+   },
+   {
+    "code": "sh.603855",
+    "name": "华荣股份",
+    "industry": "机械设备",
+    "tier": "需补关键证据",
+    "score": 68.1,
+    "coverage": 0.55,
+    "missing": [
+     "B1 受益等级",
+     "B2 业务占比",
+     "B3 业务增速",
+     "D1 PE历史分位",
+     "D2 周期位置"
+    ],
+    "items": [
+     {
+      "dim": "A_产业",
+      "name": "A1 产业状态",
+      "weight": 12,
+      "score": 100,
+      "raw": "已验证",
+      "source": "ledger_87",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A2 行业毛利改善",
+      "weight": 8,
+      "score": 35.55701318120324,
+      "raw": -2.8885973637593523,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A3 行业营收动能",
+      "weight": 5,
+      "score": 83.35021732487155,
+      "raw": 16.67510866243578,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "B_受益",
+      "name": "B1 受益等级",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B2 业务占比",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B3 业务增速",
+      "weight": 6,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C1 营收增速",
+      "weight": 6,
+      "score": 75.01266299365366,
+      "raw": 16.67510866243578,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C2 毛利率变化",
+      "weight": 6,
+      "score": 35.55701318120324,
+      "raw": -2.8885973637593523,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C3 现金转化",
+      "weight": 4,
+      "score": 75.16275066860787,
+      "raw": 1.8790687667151966,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C4 库存健康",
+      "weight": 4,
+      "score": 70.5111772701407,
+      "raw": "库存-3.8360686077049233% vs 营收16.67510866243578%",
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "D_估值",
+      "name": "D1 PE历史分位",
+      "weight": 10,
+      "score": null,
+      "raw": null,
+      "source": "2023至今重建序列",
+      "missing": true
+     },
+     {
+      "dim": "D_估值",
+      "name": "D2 周期位置",
+      "weight": 5,
+      "score": null,
+      "raw": "未知",
+      "source": "scenarios.json",
+      "missing": true
+     },
+     {
+      "dim": "E_风险",
+      "name": "E1 反向信号",
+      "weight": 10,
+      "score": 60,
+      "raw": "库存/错配/周期",
+      "source": "综合",
+      "missing": false
+     }
+    ],
+    "verdict": null,
+    "source": "2.3全市场扫描",
+    "rev_yoy": 16.67510866243578,
+    "gm_chg": -2.8885973637593523,
     "exposure_pct": null,
     "grade": null
    },
@@ -17726,146 +18362,6 @@
     "grade": null
    },
    {
-    "code": "sz.002624",
-    "name": "完美世界",
-    "industry": "传媒",
-    "tier": "需补关键证据",
-    "score": 66.0,
-    "coverage": 0.55,
-    "missing": [
-     "B1 受益等级",
-     "B2 业务占比",
-     "B3 业务增速",
-     "D1 PE历史分位",
-     "D2 周期位置"
-    ],
-    "items": [
-     {
-      "dim": "A_产业",
-      "name": "A1 产业状态",
-      "weight": 12,
-      "score": 30,
-      "raw": "未验证",
-      "source": "ledger_87",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A2 行业毛利改善",
-      "weight": 8,
-      "score": 72.51115862305284,
-      "raw": 4.502231724610567,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A3 行业营收动能",
-      "weight": 5,
-      "score": 100,
-      "raw": 36.85206357037618,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "B_受益",
-      "name": "B1 受益等级",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B2 业务占比",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B3 业务增速",
-      "weight": 6,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C1 营收增速",
-      "weight": 6,
-      "score": 100,
-      "raw": 36.85206357037618,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C2 毛利率变化",
-      "weight": 6,
-      "score": 72.51115862305284,
-      "raw": 4.502231724610567,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C3 现金转化",
-      "weight": 4,
-      "score": 42.22813270591977,
-      "raw": 1.0557033176479942,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C4 库存健康",
-      "weight": 4,
-      "score": 96.88858983618653,
-      "raw": "库存-10.036526265810352% vs 营收36.85206357037618%",
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "D_估值",
-      "name": "D1 PE历史分位",
-      "weight": 10,
-      "score": null,
-      "raw": null,
-      "source": "2023至今重建序列",
-      "missing": true
-     },
-     {
-      "dim": "D_估值",
-      "name": "D2 周期位置",
-      "weight": 5,
-      "score": null,
-      "raw": "未知",
-      "source": "scenarios.json",
-      "missing": true
-     },
-     {
-      "dim": "E_风险",
-      "name": "E1 反向信号",
-      "weight": 10,
-      "score": 60,
-      "raw": "库存/错配/周期",
-      "source": "综合",
-      "missing": false
-     }
-    ],
-    "verdict": null,
-    "source": "2.3全市场扫描",
-    "rev_yoy": 36.85206357037618,
-    "gm_chg": 4.502231724610567,
-    "exposure_pct": null,
-    "grade": null
-   },
-   {
     "code": "sh.600930",
     "name": "华电新能",
     "industry": "公用事业",
@@ -18002,6 +18498,146 @@
     "source": "2.3全市场扫描",
     "rev_yoy": 14.43407613680041,
     "gm_chg": -3.1903476982651497,
+    "exposure_pct": null,
+    "grade": null
+   },
+   {
+    "code": "sz.002624",
+    "name": "完美世界",
+    "industry": "传媒",
+    "tier": "需补关键证据",
+    "score": 66.0,
+    "coverage": 0.55,
+    "missing": [
+     "B1 受益等级",
+     "B2 业务占比",
+     "B3 业务增速",
+     "D1 PE历史分位",
+     "D2 周期位置"
+    ],
+    "items": [
+     {
+      "dim": "A_产业",
+      "name": "A1 产业状态",
+      "weight": 12,
+      "score": 30,
+      "raw": "未验证",
+      "source": "ledger_87",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A2 行业毛利改善",
+      "weight": 8,
+      "score": 72.51115862305284,
+      "raw": 4.502231724610567,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A3 行业营收动能",
+      "weight": 5,
+      "score": 100,
+      "raw": 36.85206357037618,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "B_受益",
+      "name": "B1 受益等级",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B2 业务占比",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B3 业务增速",
+      "weight": 6,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C1 营收增速",
+      "weight": 6,
+      "score": 100,
+      "raw": 36.85206357037618,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C2 毛利率变化",
+      "weight": 6,
+      "score": 72.51115862305284,
+      "raw": 4.502231724610567,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C3 现金转化",
+      "weight": 4,
+      "score": 42.22813270591977,
+      "raw": 1.0557033176479942,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C4 库存健康",
+      "weight": 4,
+      "score": 96.88858983618653,
+      "raw": "库存-10.036526265810352% vs 营收36.85206357037618%",
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "D_估值",
+      "name": "D1 PE历史分位",
+      "weight": 10,
+      "score": null,
+      "raw": null,
+      "source": "2023至今重建序列",
+      "missing": true
+     },
+     {
+      "dim": "D_估值",
+      "name": "D2 周期位置",
+      "weight": 5,
+      "score": null,
+      "raw": "未知",
+      "source": "scenarios.json",
+      "missing": true
+     },
+     {
+      "dim": "E_风险",
+      "name": "E1 反向信号",
+      "weight": 10,
+      "score": 60,
+      "raw": "库存/错配/周期",
+      "source": "综合",
+      "missing": false
+     }
+    ],
+    "verdict": null,
+    "source": "2.3全市场扫描",
+    "rev_yoy": 36.85206357037618,
+    "gm_chg": 4.502231724610567,
     "exposure_pct": null,
     "grade": null
    },
@@ -18286,146 +18922,6 @@
     "grade": null
    },
    {
-    "code": "sz.002034",
-    "name": "旺能环境",
-    "industry": "环保",
-    "tier": "需补关键证据",
-    "score": 65.6,
-    "coverage": 0.55,
-    "missing": [
-     "B1 受益等级",
-     "B2 业务占比",
-     "B3 业务增速",
-     "D1 PE历史分位",
-     "D2 周期位置"
-    ],
-    "items": [
-     {
-      "dim": "A_产业",
-      "name": "A1 产业状态",
-      "weight": 12,
-      "score": 60,
-      "raw": "部分验证",
-      "source": "ledger_87",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A2 行业毛利改善",
-      "weight": 8,
-      "score": 72.84617662409158,
-      "raw": 4.569235324818315,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A3 行业营收动能",
-      "weight": 5,
-      "score": 66.45786786302543,
-      "raw": 8.228933931512717,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "B_受益",
-      "name": "B1 受益等级",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B2 业务占比",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B3 业务增速",
-      "weight": 6,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C1 营收增速",
-      "weight": 6,
-      "score": 62.34340089726908,
-      "raw": 8.228933931512717,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C2 毛利率变化",
-      "weight": 6,
-      "score": 72.84617662409158,
-      "raw": 4.569235324818315,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C3 现金转化",
-      "weight": 4,
-      "score": 82.2016307079138,
-      "raw": 2.055040767697845,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C4 库存健康",
-      "weight": 4,
-      "score": 57.92484087659253,
-      "raw": "库存0.3040930549201848% vs 营收8.228933931512717%",
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "D_估值",
-      "name": "D1 PE历史分位",
-      "weight": 10,
-      "score": null,
-      "raw": null,
-      "source": "2023至今重建序列",
-      "missing": true
-     },
-     {
-      "dim": "D_估值",
-      "name": "D2 周期位置",
-      "weight": 5,
-      "score": null,
-      "raw": "未知",
-      "source": "scenarios.json",
-      "missing": true
-     },
-     {
-      "dim": "E_风险",
-      "name": "E1 反向信号",
-      "weight": 10,
-      "score": 60,
-      "raw": "库存/错配/周期",
-      "source": "综合",
-      "missing": false
-     }
-    ],
-    "verdict": null,
-    "source": "2.3全市场扫描",
-    "rev_yoy": 8.228933931512717,
-    "gm_chg": 4.569235324818315,
-    "exposure_pct": null,
-    "grade": null
-   },
-   {
     "code": "sz.000685",
     "name": "中山公用",
     "industry": "环保",
@@ -18562,6 +19058,146 @@
     "source": "2.3全市场扫描",
     "rev_yoy": 25.102083360811832,
     "gm_chg": 1.5374970890984763,
+    "exposure_pct": null,
+    "grade": null
+   },
+   {
+    "code": "sz.002034",
+    "name": "旺能环境",
+    "industry": "环保",
+    "tier": "需补关键证据",
+    "score": 65.6,
+    "coverage": 0.55,
+    "missing": [
+     "B1 受益等级",
+     "B2 业务占比",
+     "B3 业务增速",
+     "D1 PE历史分位",
+     "D2 周期位置"
+    ],
+    "items": [
+     {
+      "dim": "A_产业",
+      "name": "A1 产业状态",
+      "weight": 12,
+      "score": 60,
+      "raw": "部分验证",
+      "source": "ledger_87",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A2 行业毛利改善",
+      "weight": 8,
+      "score": 72.84617662409158,
+      "raw": 4.569235324818315,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A3 行业营收动能",
+      "weight": 5,
+      "score": 66.45786786302543,
+      "raw": 8.228933931512717,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "B_受益",
+      "name": "B1 受益等级",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B2 业务占比",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B3 业务增速",
+      "weight": 6,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C1 营收增速",
+      "weight": 6,
+      "score": 62.34340089726908,
+      "raw": 8.228933931512717,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C2 毛利率变化",
+      "weight": 6,
+      "score": 72.84617662409158,
+      "raw": 4.569235324818315,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C3 现金转化",
+      "weight": 4,
+      "score": 82.2016307079138,
+      "raw": 2.055040767697845,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C4 库存健康",
+      "weight": 4,
+      "score": 57.92484087659253,
+      "raw": "库存0.3040930549201848% vs 营收8.228933931512717%",
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "D_估值",
+      "name": "D1 PE历史分位",
+      "weight": 10,
+      "score": null,
+      "raw": null,
+      "source": "2023至今重建序列",
+      "missing": true
+     },
+     {
+      "dim": "D_估值",
+      "name": "D2 周期位置",
+      "weight": 5,
+      "score": null,
+      "raw": "未知",
+      "source": "scenarios.json",
+      "missing": true
+     },
+     {
+      "dim": "E_风险",
+      "name": "E1 反向信号",
+      "weight": 10,
+      "score": 60,
+      "raw": "库存/错配/周期",
+      "source": "综合",
+      "missing": false
+     }
+    ],
+    "verdict": null,
+    "source": "2.3全市场扫描",
+    "rev_yoy": 8.228933931512717,
+    "gm_chg": 4.569235324818315,
     "exposure_pct": null,
     "grade": null
    },
@@ -18846,146 +19482,6 @@
     "grade": null
    },
    {
-    "code": "sz.002240",
-    "name": "盛新锂能",
-    "industry": "有色金属",
-    "tier": "需补关键证据",
-    "score": 64.8,
-    "coverage": 0.55,
-    "missing": [
-     "B1 受益等级",
-     "B2 业务占比",
-     "B3 业务增速",
-     "D1 PE历史分位",
-     "D2 周期位置"
-    ],
-    "items": [
-     {
-      "dim": "A_产业",
-      "name": "A1 产业状态",
-      "weight": 12,
-      "score": 100,
-      "raw": "已验证",
-      "source": "ledger_87",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A2 行业毛利改善",
-      "weight": 8,
-      "score": 19.02974752250179,
-      "raw": -6.194050495499642,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A3 行业营收动能",
-      "weight": 5,
-      "score": 100,
-      "raw": 188.2181123799238,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "B_受益",
-      "name": "B1 受益等级",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B2 业务占比",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B3 业务增速",
-      "weight": 6,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C1 营收增速",
-      "weight": 6,
-      "score": 100,
-      "raw": 188.2181123799238,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C2 毛利率变化",
-      "weight": 6,
-      "score": 19.02974752250179,
-      "raw": -6.194050495499642,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C3 现金转化",
-      "weight": 4,
-      "score": 0,
-      "raw": -1.6923826746311588,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C4 库存健康",
-      "weight": 4,
-      "score": 100,
-      "raw": "库存20.54829841997572% vs 营收188.2181123799238%",
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "D_估值",
-      "name": "D1 PE历史分位",
-      "weight": 10,
-      "score": null,
-      "raw": null,
-      "source": "2023至今重建序列",
-      "missing": true
-     },
-     {
-      "dim": "D_估值",
-      "name": "D2 周期位置",
-      "weight": 5,
-      "score": null,
-      "raw": "未知",
-      "source": "scenarios.json",
-      "missing": true
-     },
-     {
-      "dim": "E_风险",
-      "name": "E1 反向信号",
-      "weight": 10,
-      "score": 60,
-      "raw": "库存/错配/周期",
-      "source": "综合",
-      "missing": false
-     }
-    ],
-    "verdict": null,
-    "source": "2.3全市场扫描",
-    "rev_yoy": 188.2181123799238,
-    "gm_chg": -6.194050495499642,
-    "exposure_pct": null,
-    "grade": null
-   },
-   {
     "code": "sh.603619",
     "name": "中曼石油",
     "industry": "石油石化",
@@ -19122,6 +19618,146 @@
     "source": "2.3全市场扫描",
     "rev_yoy": 14.04069108933841,
     "gm_chg": -4.0030865021732325,
+    "exposure_pct": null,
+    "grade": null
+   },
+   {
+    "code": "sz.002240",
+    "name": "盛新锂能",
+    "industry": "有色金属",
+    "tier": "需补关键证据",
+    "score": 64.8,
+    "coverage": 0.55,
+    "missing": [
+     "B1 受益等级",
+     "B2 业务占比",
+     "B3 业务增速",
+     "D1 PE历史分位",
+     "D2 周期位置"
+    ],
+    "items": [
+     {
+      "dim": "A_产业",
+      "name": "A1 产业状态",
+      "weight": 12,
+      "score": 100,
+      "raw": "已验证",
+      "source": "ledger_87",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A2 行业毛利改善",
+      "weight": 8,
+      "score": 19.02974752250179,
+      "raw": -6.194050495499642,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A3 行业营收动能",
+      "weight": 5,
+      "score": 100,
+      "raw": 188.2181123799238,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "B_受益",
+      "name": "B1 受益等级",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B2 业务占比",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B3 业务增速",
+      "weight": 6,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C1 营收增速",
+      "weight": 6,
+      "score": 100,
+      "raw": 188.2181123799238,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C2 毛利率变化",
+      "weight": 6,
+      "score": 19.02974752250179,
+      "raw": -6.194050495499642,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C3 现金转化",
+      "weight": 4,
+      "score": 0,
+      "raw": -1.6923826746311588,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C4 库存健康",
+      "weight": 4,
+      "score": 100,
+      "raw": "库存20.54829841997572% vs 营收188.2181123799238%",
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "D_估值",
+      "name": "D1 PE历史分位",
+      "weight": 10,
+      "score": null,
+      "raw": null,
+      "source": "2023至今重建序列",
+      "missing": true
+     },
+     {
+      "dim": "D_估值",
+      "name": "D2 周期位置",
+      "weight": 5,
+      "score": null,
+      "raw": "未知",
+      "source": "scenarios.json",
+      "missing": true
+     },
+     {
+      "dim": "E_风险",
+      "name": "E1 反向信号",
+      "weight": 10,
+      "score": 60,
+      "raw": "库存/错配/周期",
+      "source": "综合",
+      "missing": false
+     }
+    ],
+    "verdict": null,
+    "source": "2.3全市场扫描",
+    "rev_yoy": 188.2181123799238,
+    "gm_chg": -6.194050495499642,
     "exposure_pct": null,
     "grade": null
    },
@@ -23186,9 +23822,9 @@
     "grade": null
    },
    {
-    "code": "sz.000408",
-    "name": "藏格矿业",
-    "industry": "基础化工",
+    "code": "sh.603019",
+    "name": "中科曙光",
+    "industry": "计算机",
     "tier": "需补关键证据",
     "score": 55.6,
     "coverage": 0.55,
@@ -23204,8 +23840,8 @@
       "dim": "A_产业",
       "name": "A1 产业状态",
       "weight": 12,
-      "score": 0,
-      "raw": "反向证据",
+      "score": 30,
+      "raw": "未验证",
       "source": "ledger_87",
       "missing": false
      },
@@ -23213,8 +23849,8 @@
       "dim": "A_产业",
       "name": "A2 行业毛利改善",
       "weight": 8,
-      "score": 64.94813572453445,
-      "raw": 2.9896271449068905,
+      "score": 85.84197647954348,
+      "raw": 7.168395295908695,
       "source": "财报面板",
       "missing": false
      },
@@ -23223,7 +23859,7 @@
       "name": "A3 行业营收动能",
       "weight": 5,
       "score": 100,
-      "raw": 73.46114791871163,
+      "raw": 60.68227348346542,
       "source": "财报面板",
       "missing": false
      },
@@ -23259,7 +23895,7 @@
       "name": "C1 营收增速",
       "weight": 6,
       "score": 100,
-      "raw": 73.46114791871163,
+      "raw": 60.68227348346542,
       "source": "财报面板",
       "missing": false
      },
@@ -23267,8 +23903,8 @@
       "dim": "C_盈利",
       "name": "C2 毛利率变化",
       "weight": 6,
-      "score": 64.94813572453445,
-      "raw": 2.9896271449068905,
+      "score": 85.84197647954348,
+      "raw": 7.168395295908695,
       "source": "财报面板",
       "missing": false
      },
@@ -23276,8 +23912,8 @@
       "dim": "C_盈利",
       "name": "C3 现金转化",
       "weight": 4,
-      "score": 12.419471593121381,
-      "raw": 0.3104867898280345,
+      "score": 24.0362656116738,
+      "raw": 0.600906640291845,
       "source": "财报面板",
       "missing": false
      },
@@ -23285,8 +23921,8 @@
       "dim": "C_盈利",
       "name": "C4 库存健康",
       "weight": 4,
-      "score": 100,
-      "raw": "库存-27.02328984890737% vs 营收73.46114791871163%",
+      "score": 0,
+      "raw": "库存149.7816331040161% vs 营收60.68227348346542%",
       "source": "财报面板",
       "missing": false
      },
@@ -23312,7 +23948,7 @@
       "dim": "E_风险",
       "name": "E1 反向信号",
       "weight": 10,
-      "score": 60,
+      "score": 30,
       "raw": "库存/错配/周期",
       "source": "综合",
       "missing": false
@@ -23320,8 +23956,8 @@
     ],
     "verdict": null,
     "source": "2.3全市场扫描",
-    "rev_yoy": 73.46114791871163,
-    "gm_chg": 2.9896271449068905,
+    "rev_yoy": 60.68227348346542,
+    "gm_chg": 7.168395295908695,
     "exposure_pct": null,
     "grade": null
    },
@@ -23466,151 +24102,11 @@
     "grade": null
    },
    {
-    "code": "sh.603019",
-    "name": "中科曙光",
-    "industry": "计算机",
+    "code": "sz.000408",
+    "name": "藏格矿业",
+    "industry": "基础化工",
     "tier": "需补关键证据",
     "score": 55.6,
-    "coverage": 0.55,
-    "missing": [
-     "B1 受益等级",
-     "B2 业务占比",
-     "B3 业务增速",
-     "D1 PE历史分位",
-     "D2 周期位置"
-    ],
-    "items": [
-     {
-      "dim": "A_产业",
-      "name": "A1 产业状态",
-      "weight": 12,
-      "score": 30,
-      "raw": "未验证",
-      "source": "ledger_87",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A2 行业毛利改善",
-      "weight": 8,
-      "score": 85.84197647954348,
-      "raw": 7.168395295908695,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A3 行业营收动能",
-      "weight": 5,
-      "score": 100,
-      "raw": 60.68227348346542,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "B_受益",
-      "name": "B1 受益等级",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B2 业务占比",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B3 业务增速",
-      "weight": 6,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C1 营收增速",
-      "weight": 6,
-      "score": 100,
-      "raw": 60.68227348346542,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C2 毛利率变化",
-      "weight": 6,
-      "score": 85.84197647954348,
-      "raw": 7.168395295908695,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C3 现金转化",
-      "weight": 4,
-      "score": 24.0362656116738,
-      "raw": 0.600906640291845,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C4 库存健康",
-      "weight": 4,
-      "score": 0,
-      "raw": "库存149.7816331040161% vs 营收60.68227348346542%",
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "D_估值",
-      "name": "D1 PE历史分位",
-      "weight": 10,
-      "score": null,
-      "raw": null,
-      "source": "2023至今重建序列",
-      "missing": true
-     },
-     {
-      "dim": "D_估值",
-      "name": "D2 周期位置",
-      "weight": 5,
-      "score": null,
-      "raw": "未知",
-      "source": "scenarios.json",
-      "missing": true
-     },
-     {
-      "dim": "E_风险",
-      "name": "E1 反向信号",
-      "weight": 10,
-      "score": 30,
-      "raw": "库存/错配/周期",
-      "source": "综合",
-      "missing": false
-     }
-    ],
-    "verdict": null,
-    "source": "2.3全市场扫描",
-    "rev_yoy": 60.68227348346542,
-    "gm_chg": 7.168395295908695,
-    "exposure_pct": null,
-    "grade": null
-   },
-   {
-    "code": "sh.601666",
-    "name": "平煤股份",
-    "industry": "煤炭",
-    "tier": "需补关键证据",
-    "score": 54.9,
     "coverage": 0.55,
     "missing": [
      "B1 受益等级",
@@ -23633,8 +24129,8 @@
       "dim": "A_产业",
       "name": "A2 行业毛利改善",
       "weight": 8,
-      "score": 65.52444668620824,
-      "raw": 3.104889337241648,
+      "score": 64.94813572453445,
+      "raw": 2.9896271449068905,
       "source": "财报面板",
       "missing": false
      },
@@ -23643,7 +24139,7 @@
       "name": "A3 行业营收动能",
       "weight": 5,
       "score": 100,
-      "raw": 49.747865552533966,
+      "raw": 73.46114791871163,
       "source": "财报面板",
       "missing": false
      },
@@ -23679,7 +24175,7 @@
       "name": "C1 营收增速",
       "weight": 6,
       "score": 100,
-      "raw": 49.747865552533966,
+      "raw": 73.46114791871163,
       "source": "财报面板",
       "missing": false
      },
@@ -23687,8 +24183,8 @@
       "dim": "C_盈利",
       "name": "C2 毛利率变化",
       "weight": 6,
-      "score": 65.52444668620824,
-      "raw": 3.104889337241648,
+      "score": 64.94813572453445,
+      "raw": 2.9896271449068905,
       "source": "财报面板",
       "missing": false
      },
@@ -23696,8 +24192,8 @@
       "dim": "C_盈利",
       "name": "C3 现金转化",
       "weight": 4,
-      "score": 0,
-      "raw": -0.6961306287575851,
+      "score": 12.419471593121381,
+      "raw": 0.3104867898280345,
       "source": "财报面板",
       "missing": false
      },
@@ -23706,7 +24202,7 @@
       "name": "C4 库存健康",
       "weight": 4,
       "score": 100,
-      "raw": "库存-41.047479186709246% vs 营收49.747865552533966%",
+      "raw": "库存-27.02328984890737% vs 营收73.46114791871163%",
       "source": "财报面板",
       "missing": false
      },
@@ -23740,8 +24236,8 @@
     ],
     "verdict": null,
     "source": "2.3全市场扫描",
-    "rev_yoy": 49.747865552533966,
-    "gm_chg": 3.104889337241648,
+    "rev_yoy": 73.46114791871163,
+    "gm_chg": 2.9896271449068905,
     "exposure_pct": null,
     "grade": null
    },
@@ -23882,6 +24378,146 @@
     "source": "2.3全市场扫描",
     "rev_yoy": 12.246621194152674,
     "gm_chg": -6.696960413420598,
+    "exposure_pct": null,
+    "grade": null
+   },
+   {
+    "code": "sh.601666",
+    "name": "平煤股份",
+    "industry": "煤炭",
+    "tier": "需补关键证据",
+    "score": 54.9,
+    "coverage": 0.55,
+    "missing": [
+     "B1 受益等级",
+     "B2 业务占比",
+     "B3 业务增速",
+     "D1 PE历史分位",
+     "D2 周期位置"
+    ],
+    "items": [
+     {
+      "dim": "A_产业",
+      "name": "A1 产业状态",
+      "weight": 12,
+      "score": 0,
+      "raw": "反向证据",
+      "source": "ledger_87",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A2 行业毛利改善",
+      "weight": 8,
+      "score": 65.52444668620824,
+      "raw": 3.104889337241648,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A3 行业营收动能",
+      "weight": 5,
+      "score": 100,
+      "raw": 49.747865552533966,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "B_受益",
+      "name": "B1 受益等级",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B2 业务占比",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B3 业务增速",
+      "weight": 6,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C1 营收增速",
+      "weight": 6,
+      "score": 100,
+      "raw": 49.747865552533966,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C2 毛利率变化",
+      "weight": 6,
+      "score": 65.52444668620824,
+      "raw": 3.104889337241648,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C3 现金转化",
+      "weight": 4,
+      "score": 0,
+      "raw": -0.6961306287575851,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C4 库存健康",
+      "weight": 4,
+      "score": 100,
+      "raw": "库存-41.047479186709246% vs 营收49.747865552533966%",
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "D_估值",
+      "name": "D1 PE历史分位",
+      "weight": 10,
+      "score": null,
+      "raw": null,
+      "source": "2023至今重建序列",
+      "missing": true
+     },
+     {
+      "dim": "D_估值",
+      "name": "D2 周期位置",
+      "weight": 5,
+      "score": null,
+      "raw": "未知",
+      "source": "scenarios.json",
+      "missing": true
+     },
+     {
+      "dim": "E_风险",
+      "name": "E1 反向信号",
+      "weight": 10,
+      "score": 60,
+      "raw": "库存/错配/周期",
+      "source": "综合",
+      "missing": false
+     }
+    ],
+    "verdict": null,
+    "source": "2.3全市场扫描",
+    "rev_yoy": 49.747865552533966,
+    "gm_chg": 3.104889337241648,
     "exposure_pct": null,
     "grade": null
    },
@@ -25566,146 +26202,6 @@
     "grade": null
    },
    {
-    "code": "sh.600639",
-    "name": "浦东金桥",
-    "industry": "房地产",
-    "tier": "需补关键证据",
-    "score": 46.3,
-    "coverage": 0.55,
-    "missing": [
-     "B1 受益等级",
-     "B2 业务占比",
-     "B3 业务增速",
-     "D1 PE历史分位",
-     "D2 周期位置"
-    ],
-    "items": [
-     {
-      "dim": "A_产业",
-      "name": "A1 产业状态",
-      "weight": 12,
-      "score": 30,
-      "raw": "未验证",
-      "source": "ledger_87",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A2 行业毛利改善",
-      "weight": 8,
-      "score": 0,
-      "raw": -23.195796213825297,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "A_产业",
-      "name": "A3 行业营收动能",
-      "weight": 5,
-      "score": 98.54391224350528,
-      "raw": 24.271956121752638,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "B_受益",
-      "name": "B1 受益等级",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B2 业务占比",
-      "weight": 12,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "B_受益",
-      "name": "B3 业务增速",
-      "weight": 6,
-      "score": null,
-      "raw": null,
-      "source": "未核验",
-      "missing": true
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C1 营收增速",
-      "weight": 6,
-      "score": 86.40793418262896,
-      "raw": 24.271956121752638,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C2 毛利率变化",
-      "weight": 6,
-      "score": 0,
-      "raw": -23.195796213825297,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C3 现金转化",
-      "weight": 4,
-      "score": 60.23612152385362,
-      "raw": 1.5059030380963405,
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "C_盈利",
-      "name": "C4 库存健康",
-      "weight": 4,
-      "score": 83.99102646289361,
-      "raw": "库存-9.719070341140979% vs 营收24.271956121752638%",
-      "source": "财报面板",
-      "missing": false
-     },
-     {
-      "dim": "D_估值",
-      "name": "D1 PE历史分位",
-      "weight": 10,
-      "score": null,
-      "raw": null,
-      "source": "2023至今重建序列",
-      "missing": true
-     },
-     {
-      "dim": "D_估值",
-      "name": "D2 周期位置",
-      "weight": 5,
-      "score": null,
-      "raw": "未知",
-      "source": "scenarios.json",
-      "missing": true
-     },
-     {
-      "dim": "E_风险",
-      "name": "E1 反向信号",
-      "weight": 10,
-      "score": 60,
-      "raw": "库存/错配/周期",
-      "source": "综合",
-      "missing": false
-     }
-    ],
-    "verdict": null,
-    "source": "2.3全市场扫描",
-    "rev_yoy": 24.271956121752638,
-    "gm_chg": -23.195796213825297,
-    "exposure_pct": null,
-    "grade": null
-   },
-   {
     "code": "sh.600063",
     "name": "皖维高新",
     "industry": "基础化工",
@@ -25842,6 +26338,146 @@
     "source": "2.3全市场扫描",
     "rev_yoy": 6.081831784980585,
     "gm_chg": 0.47112744232985015,
+    "exposure_pct": null,
+    "grade": null
+   },
+   {
+    "code": "sh.600639",
+    "name": "浦东金桥",
+    "industry": "房地产",
+    "tier": "需补关键证据",
+    "score": 46.3,
+    "coverage": 0.55,
+    "missing": [
+     "B1 受益等级",
+     "B2 业务占比",
+     "B3 业务增速",
+     "D1 PE历史分位",
+     "D2 周期位置"
+    ],
+    "items": [
+     {
+      "dim": "A_产业",
+      "name": "A1 产业状态",
+      "weight": 12,
+      "score": 30,
+      "raw": "未验证",
+      "source": "ledger_87",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A2 行业毛利改善",
+      "weight": 8,
+      "score": 0,
+      "raw": -23.195796213825297,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "A_产业",
+      "name": "A3 行业营收动能",
+      "weight": 5,
+      "score": 98.54391224350528,
+      "raw": 24.271956121752638,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "B_受益",
+      "name": "B1 受益等级",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B2 业务占比",
+      "weight": 12,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "B_受益",
+      "name": "B3 业务增速",
+      "weight": 6,
+      "score": null,
+      "raw": null,
+      "source": "未核验",
+      "missing": true
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C1 营收增速",
+      "weight": 6,
+      "score": 86.40793418262896,
+      "raw": 24.271956121752638,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C2 毛利率变化",
+      "weight": 6,
+      "score": 0,
+      "raw": -23.195796213825297,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C3 现金转化",
+      "weight": 4,
+      "score": 60.23612152385362,
+      "raw": 1.5059030380963405,
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "C_盈利",
+      "name": "C4 库存健康",
+      "weight": 4,
+      "score": 83.99102646289361,
+      "raw": "库存-9.719070341140979% vs 营收24.271956121752638%",
+      "source": "财报面板",
+      "missing": false
+     },
+     {
+      "dim": "D_估值",
+      "name": "D1 PE历史分位",
+      "weight": 10,
+      "score": null,
+      "raw": null,
+      "source": "2023至今重建序列",
+      "missing": true
+     },
+     {
+      "dim": "D_估值",
+      "name": "D2 周期位置",
+      "weight": 5,
+      "score": null,
+      "raw": "未知",
+      "source": "scenarios.json",
+      "missing": true
+     },
+     {
+      "dim": "E_风险",
+      "name": "E1 反向信号",
+      "weight": 10,
+      "score": 60,
+      "raw": "库存/错配/周期",
+      "source": "综合",
+      "missing": false
+     }
+    ],
+    "verdict": null,
+    "source": "2.3全市场扫描",
+    "rev_yoy": 24.271956121752638,
+    "gm_chg": -23.195796213825297,
     "exposure_pct": null,
     "grade": null
    },
@@ -26408,7 +27044,7 @@
   ]
  },
  "evidence": {
-  "generated_at": "2026-12-25T23:55:54",
+  "generated_at": "2026-12-28T19:54:17",
   "field_rules": {
    "segment_revenue": {
     "name": "分业务收入",
@@ -29082,7 +29718,7 @@
   }
  },
  "themes": {
-  "generated_at": "2026-12-25T23:55:54",
+  "generated_at": "2026-12-28T19:54:17",
   "period": "2026-09-30",
   "theme_count": 6,
   "total_expansion": 107,
@@ -30967,7 +31603,7 @@
   "note": "主题按「产品—产业链环节」组织，不按行业分类；扩展候选仍需走证据核验"
  },
  "workqueue": {
-  "generated_at": "2026-12-25T23:55:56",
+  "generated_at": "2026-12-28T19:54:19",
   "actions": [
    "优先深度研究",
    "批量补充业务证据",
@@ -31505,9 +32141,9 @@
     "feasibility": "中"
    },
    {
-    "code": "sh.605376",
-    "name": "博迁新材",
-    "industry": "有色金属",
+    "code": "sh.603083",
+    "name": "剑桥科技",
+    "industry": "通信",
     "theme": null,
     "score": 81.1,
     "core_coverage": null,
@@ -31521,9 +32157,9 @@
     "feasibility": "中"
    },
    {
-    "code": "sh.603083",
-    "name": "剑桥科技",
-    "industry": "通信",
+    "code": "sh.605376",
+    "name": "博迁新材",
+    "industry": "有色金属",
     "theme": null,
     "score": 81.1,
     "core_coverage": null,
@@ -31855,9 +32491,9 @@
     "feasibility": "中"
    },
    {
-    "code": "sz.003018",
-    "name": "金富科技",
-    "industry": "轻工制造",
+    "code": "sz.000758",
+    "name": "中色股份",
+    "industry": "有色金属",
     "theme": null,
     "score": 74.4,
     "core_coverage": null,
@@ -31871,9 +32507,9 @@
     "feasibility": "中"
    },
    {
-    "code": "sz.000758",
-    "name": "中色股份",
-    "industry": "有色金属",
+    "code": "sz.003018",
+    "name": "金富科技",
+    "industry": "轻工制造",
     "theme": null,
     "score": 74.4,
     "core_coverage": null,
@@ -32143,22 +32779,6 @@
     "feasibility": "中"
    },
    {
-    "code": "sz.001311",
-    "name": "多利科技",
-    "industry": "汽车",
-    "theme": null,
-    "score": 68.2,
-    "core_coverage": null,
-    "verdict": null,
-    "action": "等待新公告或数据",
-    "reasons": [
-     "需下一期财报或公告才能推进"
-    ],
-    "gap_value": null,
-    "missing": null,
-    "feasibility": "中"
-   },
-   {
     "code": "sh.605222",
     "name": "起帆电缆",
     "industry": "电力设备",
@@ -32175,11 +32795,11 @@
     "feasibility": "中"
    },
    {
-    "code": "sh.603855",
-    "name": "华荣股份",
-    "industry": "机械设备",
+    "code": "sz.001311",
+    "name": "多利科技",
+    "industry": "汽车",
     "theme": null,
-    "score": 68.1,
+    "score": 68.2,
     "core_coverage": null,
     "verdict": null,
     "action": "等待新公告或数据",
@@ -32194,6 +32814,22 @@
     "code": "sz.000989",
     "name": "九芝堂",
     "industry": "医药生物",
+    "theme": null,
+    "score": 68.1,
+    "core_coverage": null,
+    "verdict": null,
+    "action": "等待新公告或数据",
+    "reasons": [
+     "需下一期财报或公告才能推进"
+    ],
+    "gap_value": null,
+    "missing": null,
+    "feasibility": "中"
+   },
+   {
+    "code": "sh.603855",
+    "name": "华荣股份",
+    "industry": "机械设备",
     "theme": null,
     "score": 68.1,
     "core_coverage": null,
@@ -32303,9 +32939,9 @@
     "feasibility": "中"
    },
    {
-    "code": "sz.002624",
-    "name": "完美世界",
-    "industry": "传媒",
+    "code": "sh.600930",
+    "name": "华电新能",
+    "industry": "公用事业",
     "theme": null,
     "score": 66.0,
     "core_coverage": null,
@@ -32319,9 +32955,9 @@
     "feasibility": "中"
    },
    {
-    "code": "sh.600930",
-    "name": "华电新能",
-    "industry": "公用事业",
+    "code": "sz.002624",
+    "name": "完美世界",
+    "industry": "传媒",
     "theme": null,
     "score": 66.0,
     "core_coverage": null,
@@ -32351,8 +32987,8 @@
     "feasibility": "中"
    },
    {
-    "code": "sz.002034",
-    "name": "旺能环境",
+    "code": "sz.000685",
+    "name": "中山公用",
     "industry": "环保",
     "theme": null,
     "score": 65.6,
@@ -32367,8 +33003,8 @@
     "feasibility": "中"
    },
    {
-    "code": "sz.000685",
-    "name": "中山公用",
+    "code": "sz.002034",
+    "name": "旺能环境",
     "industry": "环保",
     "theme": null,
     "score": 65.6,
@@ -32863,9 +33499,9 @@
     "feasibility": "中"
    },
    {
-    "code": "sz.000408",
-    "name": "藏格矿业",
-    "industry": "基础化工",
+    "code": "sh.603019",
+    "name": "中科曙光",
+    "industry": "计算机",
     "theme": null,
     "score": 55.6,
     "core_coverage": null,
@@ -32895,27 +33531,11 @@
     "feasibility": "中"
    },
    {
-    "code": "sh.603019",
-    "name": "中科曙光",
-    "industry": "计算机",
+    "code": "sz.000408",
+    "name": "藏格矿业",
+    "industry": "基础化工",
     "theme": null,
     "score": 55.6,
-    "core_coverage": null,
-    "verdict": null,
-    "action": "等待新公告或数据",
-    "reasons": [
-     "需下一期财报或公告才能推进"
-    ],
-    "gap_value": null,
-    "missing": null,
-    "feasibility": "中"
-   },
-   {
-    "code": "sh.601666",
-    "name": "平煤股份",
-    "industry": "煤炭",
-    "theme": null,
-    "score": 54.9,
     "core_coverage": null,
     "verdict": null,
     "action": "等待新公告或数据",
@@ -32930,6 +33550,22 @@
     "code": "sh.600269",
     "name": "赣粤高速",
     "industry": "交通运输",
+    "theme": null,
+    "score": 54.9,
+    "core_coverage": null,
+    "verdict": null,
+    "action": "等待新公告或数据",
+    "reasons": [
+     "需下一期财报或公告才能推进"
+    ],
+    "gap_value": null,
+    "missing": null,
+    "feasibility": "中"
+   },
+   {
+    "code": "sh.601666",
+    "name": "平煤股份",
+    "industry": "煤炭",
     "theme": null,
     "score": 54.9,
     "core_coverage": null,
@@ -33135,9 +33771,9 @@
     "feasibility": "中"
    },
    {
-    "code": "sh.600639",
-    "name": "浦东金桥",
-    "industry": "房地产",
+    "code": "sh.600063",
+    "name": "皖维高新",
+    "industry": "基础化工",
     "theme": null,
     "score": 46.3,
     "core_coverage": null,
@@ -33151,9 +33787,9 @@
     "feasibility": "中"
    },
    {
-    "code": "sh.600063",
-    "name": "皖维高新",
-    "industry": "基础化工",
+    "code": "sh.600639",
+    "name": "浦东金桥",
+    "industry": "房地产",
     "theme": null,
     "score": 46.3,
     "core_coverage": null,
@@ -33276,18 +33912,6 @@
   ],
   "note": "分配依据：证据覆盖 + 缺口价值 + 已有优先级 + 结论状态；每次运行记录快照以保留历史",
   "history": [
-   {
-    "at": "2026-12-08T22:13:23",
-    "distribution": {
-     "等待新公告或数据": 94,
-     "批量补充业务证据": 21,
-     "优先深度研究": 13,
-     "产业主题研究": 7,
-     "低优先级观察": 1,
-     "暂停投入": 1
-    },
-    "total": 137
-   },
    {
     "at": "2026-12-08T22:13:40",
     "distribution": {
@@ -33419,11 +34043,23 @@
      "暂停投入": 1
     },
     "total": 137
+   },
+   {
+    "at": "2026-12-28T19:54:19",
+    "distribution": {
+     "等待新公告或数据": 93,
+     "批量补充业务证据": 21,
+     "优先深度研究": 13,
+     "产业主题研究": 8,
+     "低优先级观察": 1,
+     "暂停投入": 1
+    },
+    "total": 137
    }
   ]
  },
  "reverse": {
-  "generated_at": "2026-12-25T23:55:56",
+  "generated_at": "2026-12-28T19:54:19",
   "count": 20,
   "candidates": [
    {
@@ -33650,14 +34286,14 @@
   "note": "这是「公司→产业」的候选假设，不是已确认的产业机会"
  },
  "metrics26": {
-  "generated_at": "2026-12-25T23:55:56",
+  "generated_at": "2026-12-28T19:54:19",
   "funnel": {
    "全市场扫描": 1145,
    "经营异常候选": 701,
    "进入优先级评分": 137,
    "业务证据已核验": 17,
    "核心覆盖≥75%": 15,
-   "形成预测": 48,
+   "形成预测": 56,
    "形成投资结论": 17
   },
   "verdicts": {
@@ -33670,21 +34306,21 @@
   "theme_expansion": 107,
   "efficiency": {
    "核验转化率": 0.124,
-   "预测转化率": 2.824,
+   "预测转化率": 3.294,
    "平均核心覆盖": 0.838
   },
   "bottleneck": "深度字段（订单/客户/产能）在免费公开资料中几乎不可得 → 深度覆盖接近 0",
   "note": "这些是研究产能指标，不代表投资收益能力"
  },
  "fixes27": {
-  "generated_at": "2026-12-25T23:55:56",
+  "generated_at": "2026-12-28T19:54:19",
   "note": "保留 2.6 原文件不变，本文件为 2.7 定点修正",
   "fixes": [
    {
     "id": "F7-1",
     "topic": "研究漏斗分母口径",
     "before": "核验转化率用 16/135 与 16/1145 混用；预测转化率分母不清",
-    "after": "统一三级分母：扫描 1145 → 经营异常候选 701 → 评分池 137；核验率 17/137=12.4%（对评分池）、17/701=2.4%（对候选）；预测率 48/17=282.4%（对已核验）",
+    "after": "统一三级分母：扫描 1145 → 经营异常候选 701 → 评分池 137；核验率 17/137=12.4%（对评分池）、17/701=2.4%（对候选）；预测率 56/17=329.4%（对已核验）",
     "note": "对全市场扫描的比率（16/1145）只适合描述覆盖率，不适合描述转化效率"
    },
    {
@@ -33743,8 +34379,8 @@
   ]
  },
  "tracking27": {
-  "generated_at": "2026-12-25T23:55:56",
-  "count": 48,
+  "generated_at": "2026-12-28T19:54:19",
+  "count": 56,
   "items": [
    {
     "id": "FC-2026-12-08-002466",
@@ -35197,15 +35833,257 @@
      "note": "尚无结论形成日之后的行情（数据截止 2026-12-07），C层待首个交易日收盘后更新；股价变化≠预测对错"
     },
     "overall": "待验证"
+   },
+   {
+    "id": "FC-2026-12-28-002466",
+    "code": "sz.002466",
+    "name": "天齐锂业",
+    "created_at": "2026-12-28",
+    "verify_by": "2027-04-30",
+    "A_industry": {
+     "status": "待验证",
+     "claim": "锂化合物 58.01% + 锂矿 41.84%，合计 99.85%"
+    },
+    "B_company": {
+     "status": "待验证",
+     "predicted": {
+      "锂价变动": "+0%",
+      "说明": "价格情景，利润弹性未测算（分业务产量未披露绝对量）"
+     },
+     "actual": null,
+     "missing": "2026 年报（2027-04 披露）"
+    },
+    "C_investment": {
+     "status": "可每日跟踪",
+     "entry_price": 32.48,
+     "latest_price": 32.48,
+     "ret_since": 0.0,
+     "note": "尚无结论形成日之后的行情（数据截止 2026-12-07），C层待首个交易日收盘后更新；股价变化≠预测对错"
+    },
+    "overall": "待验证"
+   },
+   {
+    "id": "FC-2026-12-28-002738",
+    "code": "sz.002738",
+    "name": "中矿资源",
+    "created_at": "2026-12-28",
+    "verify_by": "2027-04-30",
+    "A_industry": {
+     "status": "待验证",
+     "claim": "锂电原料占 80.66%"
+    },
+    "B_company": {
+     "status": "待验证",
+     "predicted": {
+      "锂价变动": "+0%",
+      "说明": "价格情景，利润弹性未测算（分业务产量未披露绝对量）"
+     },
+     "actual": null,
+     "missing": "2026 年报（2027-04 披露）"
+    },
+    "C_investment": {
+     "status": "可每日跟踪",
+     "entry_price": 32.87,
+     "latest_price": 32.87,
+     "ret_since": 0.0,
+     "note": "尚无结论形成日之后的行情（数据截止 2026-12-07），C层待首个交易日收盘后更新；股价变化≠预测对错"
+    },
+    "overall": "待验证"
+   },
+   {
+    "id": "FC-2026-12-28-002815",
+    "code": "sz.002815",
+    "name": "崇达技术",
+    "created_at": "2026-12-28",
+    "verify_by": "2027-04-30",
+    "A_industry": {
+     "status": "待验证",
+     "claim": "PCB 占 87.71%，毛利率仅 9.34%"
+    },
+    "B_company": {
+     "status": "待验证",
+     "predicted": {
+      "收入变动(亿)": 4.88,
+      "毛利率": 31.2,
+      "毛利变动(亿)": 2.01,
+      "净利变动(亿)": 1.04,
+      "说明": "Δ净利 = Δ毛利 × k(0.516)，k=净利率/毛利率"
+     },
+     "actual": null,
+     "missing": "2026 年报（2027-04 披露）"
+    },
+    "C_investment": {
+     "status": "可每日跟踪",
+     "entry_price": 16.82,
+     "latest_price": 16.82,
+     "ret_since": 0.0,
+     "note": "尚无结论形成日之后的行情（数据截止 2026-12-07），C层待首个交易日收盘后更新；股价变化≠预测对错"
+    },
+    "overall": "待验证"
+   },
+   {
+    "id": "FC-2026-12-28-600183",
+    "code": "sh.600183",
+    "name": "生益科技",
+    "created_at": "2026-12-28",
+    "verify_by": "2027-04-30",
+    "A_industry": {
+     "status": "待验证",
+     "claim": "覆铜板与粘结片占 64.95%，毛利率 29.16%(+5.47pp)"
+    },
+    "B_company": {
+     "status": "待验证",
+     "predicted": {
+      "收入变动(亿)": 28.36,
+      "毛利率": 40.1,
+      "毛利变动(亿)": 9.26,
+      "净利变动(亿)": 5.4,
+      "说明": "Δ净利 = Δ毛利 × k(0.583)，k=净利率/毛利率"
+     },
+     "actual": null,
+     "missing": "2026 年报（2027-04 披露）"
+    },
+    "C_investment": {
+     "status": "可每日跟踪",
+     "entry_price": 66.7,
+     "latest_price": 66.7,
+     "ret_since": 0.0,
+     "note": "尚无结论形成日之后的行情（数据截止 2026-12-07），C层待首个交易日收盘后更新；股价变化≠预测对错"
+    },
+    "overall": "待验证"
+   },
+   {
+    "id": "FC-2026-12-28-601869",
+    "code": "sh.601869",
+    "name": "长飞光纤",
+    "created_at": "2026-12-28",
+    "verify_by": "2027-04-30",
+    "A_industry": {
+     "status": "待验证",
+     "claim": "光传输 62.45% + 光互联 22.82%，合计 85.27%"
+    },
+    "B_company": {
+     "status": "待验证",
+     "predicted": {
+      "收入变动(亿)": 27.95,
+      "毛利率": 56.4,
+      "毛利变动(亿)": 14.82,
+      "净利变动(亿)": 8.89,
+      "说明": "Δ净利 = Δ毛利 × k(0.6)，k=净利率/毛利率"
+     },
+     "actual": null,
+     "missing": "2026 年报（2027-04 披露）"
+    },
+    "C_investment": {
+     "status": "可每日跟踪",
+     "entry_price": 258.61,
+     "latest_price": 258.61,
+     "ret_since": 0.0,
+     "note": "尚无结论形成日之后的行情（数据截止 2026-12-07），C层待首个交易日收盘后更新；股价变化≠预测对错"
+    },
+    "overall": "待验证"
+   },
+   {
+    "id": "FC-2026-12-28-603129",
+    "code": "sh.603129",
+    "name": "春风动力",
+    "created_at": "2026-12-28",
+    "verify_by": "2027-04-30",
+    "A_industry": {
+     "status": "待验证",
+     "claim": "全地形车占 53.40%，2026H1 +51.05%"
+    },
+    "B_company": {
+     "status": "待验证",
+     "predicted": {
+      "收入变动(亿)": 21.16,
+      "毛利率": 33.5,
+      "毛利变动(亿)": 7.08,
+      "净利变动(亿)": 2.68,
+      "说明": "Δ净利 = Δ毛利 × k(0.378)，k=净利率/毛利率"
+     },
+     "actual": null,
+     "missing": "2026 年报（2027-04 披露）"
+    },
+    "C_investment": {
+     "status": "可每日跟踪",
+     "entry_price": 321.51,
+     "latest_price": 321.51,
+     "ret_since": 0.0,
+     "note": "尚无结论形成日之后的行情（数据截止 2026-12-07），C层待首个交易日收盘后更新；股价变化≠预测对错"
+    },
+    "overall": "待验证"
+   },
+   {
+    "id": "FC-2026-12-28-603256",
+    "code": "sh.603256",
+    "name": "宏和科技",
+    "created_at": "2026-12-28",
+    "verify_by": "2027-04-30",
+    "A_industry": {
+     "status": "待验证",
+     "claim": "电子布占营收 98.56%"
+    },
+    "B_company": {
+     "status": "待验证",
+     "predicted": {
+      "收入变动(亿)": 1.85,
+      "毛利率": 62.5,
+      "毛利变动(亿)": 0.97,
+      "净利变动(亿)": 0.59,
+      "说明": "Δ净利 = Δ毛利 × k(0.609)，k=净利率/毛利率"
+     },
+     "actual": null,
+     "missing": "2026 年报（2027-04 披露）"
+    },
+    "C_investment": {
+     "status": "可每日跟踪",
+     "entry_price": 76.28,
+     "latest_price": 76.28,
+     "ret_since": 0.0,
+     "note": "尚无结论形成日之后的行情（数据截止 2026-12-07），C层待首个交易日收盘后更新；股价变化≠预测对错"
+    },
+    "overall": "待验证"
+   },
+   {
+    "id": "FC-2026-12-28-603986",
+    "code": "sh.603986",
+    "name": "兆易创新",
+    "created_at": "2026-12-28",
+    "verify_by": "2027-04-30",
+    "A_industry": {
+     "status": "待验证",
+     "claim": "存储芯片占 84.97%，2026H1 营收 +245.44%，毛利率 67.57%"
+    },
+    "B_company": {
+     "status": "待验证",
+     "predicted": {
+      "收入变动(亿)": 21.83,
+      "毛利率": 68.3,
+      "毛利变动(亿)": 13.17,
+      "净利变动(亿)": 9.02,
+      "说明": "Δ净利 = Δ毛利 × k(0.685)，k=净利率/毛利率"
+     },
+     "actual": null,
+     "missing": "2026 年报（2027-04 披露）"
+    },
+    "C_investment": {
+     "status": "可每日跟踪",
+     "entry_price": 225.68,
+     "latest_price": 225.68,
+     "ret_since": 0.0,
+     "note": "尚无结论形成日之后的行情（数据截止 2026-12-07），C层待首个交易日收盘后更新；股价变化≠预测对错"
+    },
+    "overall": "待验证"
    }
   ],
   "verdict_summary": {
-   "待验证": "48"
+   "待验证": "56"
   },
   "note": "三层分离：A产业 / B公司经营 / C投资判断；B 层必须等财报，C 层可日更"
  },
  "conclusions27": {
-  "generated_at": "2026-12-25T23:55:56",
+  "generated_at": "2026-12-28T19:54:19",
   "count": 17,
   "items": [
    {
@@ -35213,7 +36091,7 @@
     "name": "中矿资源",
     "original_verdict": "正式推荐研究",
     "current_verdict": "正式推荐研究",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": 0.0,
     "suggestion": "维持",
     "reasons": [
@@ -35226,7 +36104,7 @@
     "name": "云铝股份",
     "original_verdict": "正式推荐研究",
     "current_verdict": "重点观察",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": null,
     "suggestion": "维持",
     "reasons": [
@@ -35239,7 +36117,7 @@
     "name": "神火股份",
     "original_verdict": "正式推荐研究",
     "current_verdict": "重点观察",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": null,
     "suggestion": "维持",
     "reasons": [
@@ -35252,7 +36130,7 @@
     "name": "崇达技术",
     "original_verdict": "正式推荐研究",
     "current_verdict": "正式推荐研究",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": 0.0,
     "suggestion": "维持",
     "reasons": [
@@ -35265,7 +36143,7 @@
     "name": "风华高科",
     "original_verdict": "重点观察",
     "current_verdict": "重点观察",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": null,
     "suggestion": "维持",
     "reasons": [
@@ -35278,7 +36156,7 @@
     "name": "亨通光电",
     "original_verdict": "重点观察",
     "current_verdict": "重点观察",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": null,
     "suggestion": "维持",
     "reasons": [
@@ -35291,7 +36169,7 @@
     "name": "安图生物",
     "original_verdict": "重点观察",
     "current_verdict": "重点观察",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": null,
     "suggestion": "维持",
     "reasons": [
@@ -35304,7 +36182,7 @@
     "name": "春风动力",
     "original_verdict": "正式推荐研究",
     "current_verdict": "正式推荐研究",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": 0.0,
     "suggestion": "维持",
     "reasons": [
@@ -35317,7 +36195,7 @@
     "name": "孚日股份",
     "original_verdict": "暂不推荐",
     "current_verdict": "暂不推荐",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": null,
     "suggestion": "维持",
     "reasons": [
@@ -35330,7 +36208,7 @@
     "name": "杰瑞股份",
     "original_verdict": "排除",
     "current_verdict": "排除",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": null,
     "suggestion": "维持",
     "reasons": [
@@ -35343,7 +36221,7 @@
     "name": "宏和科技",
     "original_verdict": "正式推荐研究",
     "current_verdict": "正式推荐研究",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": 0.0,
     "suggestion": "维持",
     "reasons": [
@@ -35356,7 +36234,7 @@
     "name": "云南锗业",
     "original_verdict": "重点观察",
     "current_verdict": "重点观察",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": null,
     "suggestion": "维持",
     "reasons": [
@@ -35369,7 +36247,7 @@
     "name": "天齐锂业",
     "original_verdict": "正式推荐研究",
     "current_verdict": "正式推荐研究",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": 0.0,
     "suggestion": "维持",
     "reasons": [
@@ -35382,7 +36260,7 @@
     "name": "兆易创新",
     "original_verdict": "正式推荐研究",
     "current_verdict": "正式推荐研究",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": 0.0,
     "suggestion": "维持",
     "reasons": [
@@ -35395,7 +36273,7 @@
     "name": "长飞光纤",
     "original_verdict": "正式推荐研究",
     "current_verdict": "正式推荐研究",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": 0.0,
     "suggestion": "维持",
     "reasons": [
@@ -35408,7 +36286,7 @@
     "name": "生益科技",
     "original_verdict": "正式推荐研究",
     "current_verdict": "正式推荐研究",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": 0.0,
     "suggestion": "维持",
     "reasons": [
@@ -35421,7 +36299,7 @@
     "name": "招商轮船",
     "original_verdict": "重点观察",
     "current_verdict": "重点观察",
-    "last_updated": "2026-12-25",
+    "last_updated": "2026-12-28",
     "price_since": null,
     "suggestion": "维持",
     "reasons": [
@@ -35433,7 +36311,7 @@
   "rule": "结论变更只能由「经营/产业证据」触发，不能由股价涨跌触发"
  },
  "scorecard27": {
-  "generated_at": "2026-12-25T23:55:56",
+  "generated_at": "2026-12-28T19:54:19",
   "1_产业机会发现": {
    "主题数": 6,
    "链上扩展候选": 107,
@@ -35456,7 +36334,7 @@
   },
   "4_盈利预测准确性": {
    "状态": "无样本",
-   "份数": 48,
+   "份数": 56,
    "最早验证日": "2027-04-30",
    "原因": "全部未到期"
   },
@@ -35479,7 +36357,7 @@
   },
   "9_投入产出": {
    "核验公司": 17,
-   "形成预测": 48,
+   "形成预测": 56,
    "形成结论": 17,
    "评价": "投入产出比无法计算——缺少「产出」的兑现数据"
   },
@@ -35516,7 +36394,7 @@
    "retained": "2.7 原始表述保留在 data/business_exposure.json，本文件为修正记录"
   },
   "chain_attr": {
-   "generated_at": "2026-12-25T23:55:55",
+   "generated_at": "2026-12-28T19:54:19",
    "chain": "PCB材料链",
    "rows": [
     {
@@ -35669,7 +36547,7 @@
    }
   },
   "dual": {
-   "generated_at": "2026-12-25T23:55:55",
+   "generated_at": "2026-12-28T19:54:19",
    "rule": "基本面层判断产业地位与盈利质量；投资价值层判断估值与预期差；两层不混用",
    "rows": [
     {
@@ -35981,7 +36859,7 @@
    ]
   },
   "track3": {
-   "generated_at": "2026-12-25T23:55:56",
+   "generated_at": "2026-12-28T19:54:19",
    "data_as_of": "2026-12-08",
    "note": "这是「若在 N 周前持有」的事后表现，不是预测验证；预测验证需等 2027-04 财报",
    "rows": [
@@ -36328,11 +37206,11 @@
    ]
   },
   "quality": {
-   "generated_at": "2026-12-25T23:55:56",
+   "generated_at": "2026-12-28T19:54:19",
    "预测验证": {
-    "总数": 40,
+    "总数": 48,
     "状态": {
-     "待验证": "40"
+     "待验证": "48"
     },
     "最早验证日": "2027-04-30",
     "可评价": 0
@@ -37014,7 +37892,7 @@
     {
      "code": "sz.002738",
      "name": "中矿资源",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "正式推荐研究",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37024,7 +37902,7 @@
     {
      "code": "sz.000807",
      "name": "云铝股份",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "重点观察",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37034,7 +37912,7 @@
     {
      "code": "sz.000933",
      "name": "神火股份",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "重点观察",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37044,7 +37922,7 @@
     {
      "code": "sz.002815",
      "name": "崇达技术",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "正式推荐研究",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37054,7 +37932,7 @@
     {
      "code": "sz.000636",
      "name": "风华高科",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "重点观察",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37064,7 +37942,7 @@
     {
      "code": "sh.600487",
      "name": "亨通光电",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "重点观察",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37074,7 +37952,7 @@
     {
      "code": "sh.603658",
      "name": "安图生物",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "重点观察",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37084,7 +37962,7 @@
     {
      "code": "sh.603129",
      "name": "春风动力",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "正式推荐研究",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37094,7 +37972,7 @@
     {
      "code": "sz.002083",
      "name": "孚日股份",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "暂不推荐",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37104,7 +37982,7 @@
     {
      "code": "sz.002353",
      "name": "杰瑞股份",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "排除",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37114,7 +37992,7 @@
     {
      "code": "sh.603256",
      "name": "宏和科技",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "正式推荐研究",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37124,7 +38002,7 @@
     {
      "code": "sz.002428",
      "name": "云南锗业",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "重点观察",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37134,7 +38012,7 @@
     {
      "code": "sz.002466",
      "name": "天齐锂业",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "正式推荐研究",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37144,7 +38022,7 @@
     {
      "code": "sh.603986",
      "name": "兆易创新",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "正式推荐研究",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37154,7 +38032,7 @@
     {
      "code": "sh.601869",
      "name": "长飞光纤",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "正式推荐研究",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37164,7 +38042,7 @@
     {
      "code": "sh.600183",
      "name": "生益科技",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "正式推荐研究",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37174,7 +38052,7 @@
     {
      "code": "sh.601872",
      "name": "招商轮船",
-     "conclusion_date": "2026-12-25",
+     "conclusion_date": "2026-12-28",
      "verdict": "重点观察",
      "elapsed_trading_days": 0,
      "status_3w": "待验证（需至 2026-12-29 之后）",
@@ -37185,7 +38063,7 @@
    "note": "结论形成日晚于最后一根行情，0 个交易日，任何 3/6/12 周结果都不能计算"
   },
   "themes": {
-   "generated_at": "2026-12-25T23:55:55",
+   "generated_at": "2026-12-28T19:54:18",
    "themes": [
     {
      "id": "T06",
@@ -37268,7 +38146,7 @@
    "rule": "阶段判断必须能追溯到原始证据条目，不能只更新文字"
   },
   "fundamental": {
-   "generated_at": "2026-12-25T23:55:55",
+   "generated_at": "2026-12-28T19:54:18",
    "rule": "基本面状态由经营数据决定；投资价值由估值决定；两者独立更新，不互相自动触发",
    "rows": [
     {
@@ -37563,7 +38441,7 @@
    ]
   },
   "quality": {
-   "generated_at": "2026-12-25T23:55:55",
+   "generated_at": "2026-12-28T19:54:18",
    "偏差案例": [
     {
      "case": "亨通光电",
@@ -37634,7 +38512,7 @@
   }
  },
  "evidence_gaps": {
-  "generated_at": "2026-12-25T23:55:54",
+  "generated_at": "2026-12-28T19:54:17",
   "companies": 17,
   "avg_core_coverage": 0.838,
   "avg_deep_coverage": 0.0,
@@ -39066,7 +39944,7 @@
    "warning": "跨产业比较不能只用 PE 排序：周期股低 PE 常为峰值利润，制造业低 PE 可能是低毛利。"
   },
   "decisions": {
-   "generated_at": "2026-12-25T23:55:54",
+   "generated_at": "2026-12-28T19:54:18",
    "note": "研究结论 ≠ 买入指令；买入需通过独立决策规则",
    "items": [
     {
@@ -39831,7 +40709,7 @@
    ]
   },
   "conditions": {
-   "generated_at": "2026-12-25T23:55:54",
+   "generated_at": "2026-12-28T19:54:18",
    "independent_of_production": true,
    "items": [
     {
@@ -39879,35 +40757,13 @@
      "sim_note": "仅研究观察，不进入生产模拟组合；如需模拟需独立账本"
     },
     {
-     "code": "sh.601869",
-     "name": "长飞光纤",
+     "code": "sh.603129",
+     "name": "春风动力",
      "current_verdict": "正式推荐研究",
      "verify_by": "2027-04-30",
      "支持逻辑的指标": [
-      "光传输/光互联分业务收入",
-      "毛利率",
-      "汇兑损益"
-     ],
-     "升级条件": [
-      "相关业务收入增速 ≥ 基准情景",
-      "毛利率不低于基准情景假设"
-     ],
-     "降级条件": [
-      "相关业务收入转负",
-      "毛利率连续两季回落",
-      "产业涨价链条中断"
-     ],
-     "比较方式": "2027-04-30 用年报实际值对比 forecast 中的基准情景，记录偏差",
-     "sim_note": "仅研究观察，不进入生产模拟组合；如需模拟需独立账本"
-    },
-    {
-     "code": "sz.002815",
-     "name": "崇达技术",
-     "current_verdict": "正式推荐研究",
-     "verify_by": "2027-04-30",
-     "支持逻辑的指标": [
-      "2026年报PCB毛利率",
-      "营收增速"
+      "2026年报全地形车收入",
+      "出口占比"
      ],
      "升级条件": [
       "相关业务收入增速 ≥ 基准情景",
@@ -39944,13 +40800,14 @@
      "sim_note": "仅研究观察，不进入生产模拟组合；如需模拟需独立账本"
     },
     {
-     "code": "sh.603129",
-     "name": "春风动力",
+     "code": "sh.601869",
+     "name": "长飞光纤",
      "current_verdict": "正式推荐研究",
      "verify_by": "2027-04-30",
      "支持逻辑的指标": [
-      "2026年报全地形车收入",
-      "出口占比"
+      "光传输/光互联分业务收入",
+      "毛利率",
+      "汇兑损益"
      ],
      "升级条件": [
       "相关业务收入增速 ≥ 基准情景",
@@ -39993,6 +40850,27 @@
      "支持逻辑的指标": [
       "碳酸锂季度均价",
       "公司锂业务毛利率"
+     ],
+     "升级条件": [
+      "相关业务收入增速 ≥ 基准情景",
+      "毛利率不低于基准情景假设"
+     ],
+     "降级条件": [
+      "相关业务收入转负",
+      "毛利率连续两季回落",
+      "产业涨价链条中断"
+     ],
+     "比较方式": "2027-04-30 用年报实际值对比 forecast 中的基准情景，记录偏差",
+     "sim_note": "仅研究观察，不进入生产模拟组合；如需模拟需独立账本"
+    },
+    {
+     "code": "sz.002815",
+     "name": "崇达技术",
+     "current_verdict": "正式推荐研究",
+     "verify_by": "2027-04-30",
+     "支持逻辑的指标": [
+      "2026年报PCB毛利率",
+      "营收增速"
      ],
      "升级条件": [
       "相关业务收入增速 ≥ 基准情景",
@@ -41221,10 +42099,10 @@
     }
    }
   ],
-  "generated_at": "2026-12-25T23:55:49.591327"
+  "generated_at": "2026-12-28T19:54:13.167775"
  },
  "revisions": {
-  "generated_at": "2026-12-25T23:55:49",
+  "generated_at": "2026-12-28T19:54:13",
   "note": "2.1 原结论保留在 exposure_verified.json；本文件仅记录修正。",
   "revisions": [
    {
@@ -41237,7 +42115,7 @@
     "reasons": [
      "锂价 8.53 万元/吨 = 2022 峰值 60 万的 14.2%（较峰值低 85.8%），较低点 5.99 万反弹 42.4%，处周期低位；当前利润非峰值利润，周期方向有利（但全球锂矿供应仍在释放，是明确反向风险）。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sz.000807",
@@ -41249,7 +42127,7 @@
     "reasons": [
      "周期高位：当前 PE 5.4 基于峰值利润；价格 -15% 情景下利润 -72% 至 14.5 亿，正常化 PE 升至 19.6。低 PE 不是安全边际。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sz.000933",
@@ -41261,7 +42139,7 @@
     "reasons": [
      "周期高位：当前 PE 5.9 基于峰值利润；价格 -15% 情景下利润 -48% 至 18.8 亿，正常化 PE 升至 11.3。低 PE 不是安全边际。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sz.002815",
@@ -41273,7 +42151,7 @@
     "reasons": [
      "隐含增速 4.5% vs 相关业务贡献 13.2% → 潜在正预期差（代理指标，非一致预期）。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sz.000636",
@@ -41285,7 +42163,7 @@
     "reasons": [
      "隐含增速 7.9% vs 相关业务贡献 10.0% → 基本相符（代理指标，非一致预期）。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sh.600487",
@@ -41297,7 +42175,7 @@
     "reasons": [
      "隐含增速 2.8% vs 相关业务贡献 8.4% → 潜在正预期差（代理指标，非一致预期）。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sh.603658",
@@ -41309,7 +42187,7 @@
     "reasons": [
      "本次复核未触发修正条件，维持原结论。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sh.603129",
@@ -41321,7 +42199,7 @@
     "reasons": [
      "隐含增速 5.1% vs 相关业务贡献 16.0% → 潜在正预期差（代理指标，非一致预期）。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sz.002083",
@@ -41333,7 +42211,7 @@
     "reasons": [
      "本次复核未触发修正条件，维持原结论。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sz.002353",
@@ -41345,7 +42223,7 @@
     "reasons": [
      "本次复核未触发修正条件，维持原结论。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sh.603256",
@@ -41357,7 +42235,7 @@
     "reasons": [
      "本次复核未触发修正条件，维持原结论。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sz.002428",
@@ -41369,7 +42247,7 @@
     "reasons": [
      "本次复核未触发修正条件，维持原结论。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sz.002466",
@@ -41381,7 +42259,7 @@
     "reasons": [
      "锂价 8.53 万元/吨 = 2022 峰值 60 万的 14.2%（较峰值低 85.8%），较低点 5.99 万反弹 42.4%，处周期低位；当前利润非峰值利润，周期方向有利（但全球锂矿供应仍在释放，是明确反向风险）。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sh.603986",
@@ -41393,7 +42271,7 @@
     "reasons": [
      "存储芯片占 84.97%、2026H1 营收 +245.44%、毛利率 67.57%；外部证据显示存储 Q3 价格预计再涨 40-50%、Q4 再涨 30%，处周期上行中段；反向风险：涨价一旦停止，毛利率回落弹性同样大。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sh.601869",
@@ -41405,7 +42283,7 @@
     "reasons": [
      "光传输+光互联占 85.27%，营收 +59.2%/+55.0%，毛利率 63.11%/48.97%；反向：财务费用受汇兑拖累 +144%。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sh.600183",
@@ -41417,7 +42295,7 @@
     "reasons": [
      "本次复核未触发修正条件，维持原结论。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    },
    {
     "code": "sh.601872",
@@ -41429,7 +42307,7 @@
     "reasons": [
      "本次复核未触发修正条件，维持原结论。"
     ],
-    "reviewed_at": "2026-12-25"
+    "reviewed_at": "2026-12-28"
    }
   ],
   "summary": {
@@ -41438,7 +42316,7 @@
   }
  },
  "portfolio": {
-  "days": 6,
+  "days": 7,
   "nav": 206028.68,
   "ret": 0.0301,
   "mdd": 0.0,
@@ -41446,7 +42324,7 @@
   "buys": 5,
   "sells": 0,
   "first": "2026-12-08",
-  "last": "2026-12-25"
+  "last": "2026-12-28"
  },
  "positions": [
   {
@@ -41528,6 +42406,13 @@
   },
   {
    "date": "2026-12-25",
+   "nav": 206028.67544450006,
+   "cash": 11542.67544450004,
+   "mv": 194486.0,
+   "n": 5
+  },
+  {
+   "date": "2026-12-28",
    "nav": 206028.67544450006,
    "cash": 11542.67544450004,
    "mv": 194486.0,
@@ -92894,6 +93779,54 @@
    "seconds": 0.0,
    "changed": 0,
    "note": "事件 0",
+   "ts": "2026-12-28T19:54:08"
+  },
+  {
+   "layer": "L4_research",
+   "status": "ok",
+   "seconds": 0.0,
+   "changed": 0,
+   "note": "研究 0",
+   "ts": "2026-12-28T19:54:08"
+  },
+  {
+   "layer": "L4_enqueue",
+   "status": "ok",
+   "seconds": 0.01,
+   "changed": 0,
+   "note": "入队 0",
+   "ts": "2026-12-28T19:54:08"
+  },
+  {
+   "layer": "L3_mapping",
+   "status": "skipped",
+   "seconds": 1.6,
+   "changed": 0,
+   "note": "无新数据",
+   "ts": "2026-12-28T19:54:08"
+  },
+  {
+   "layer": "L2_opportunity",
+   "status": "skipped",
+   "seconds": 0.0,
+   "changed": 0,
+   "note": "无新数据",
+   "ts": "2026-12-28T19:54:07"
+  },
+  {
+   "layer": "L1_scan",
+   "status": "skipped",
+   "seconds": 0.0,
+   "changed": 0,
+   "note": "面板未变化",
+   "ts": "2026-12-28T19:54:07"
+  },
+  {
+   "layer": "L5_track",
+   "status": "ok",
+   "seconds": 0.0,
+   "changed": 0,
+   "note": "事件 0",
    "ts": "2026-12-25T23:55:44"
   },
   {
@@ -92999,54 +93932,6 @@
    "changed": 0,
    "note": "研究 0",
    "ts": "2026-12-11T23:16:45"
-  },
-  {
-   "layer": "L4_enqueue",
-   "status": "ok",
-   "seconds": 0.01,
-   "changed": 0,
-   "note": "入队 0",
-   "ts": "2026-12-11T23:16:45"
-  },
-  {
-   "layer": "L3_mapping",
-   "status": "skipped",
-   "seconds": 0.15,
-   "changed": 0,
-   "note": "无新数据",
-   "ts": "2026-12-11T23:16:45"
-  },
-  {
-   "layer": "L2_opportunity",
-   "status": "skipped",
-   "seconds": 0.0,
-   "changed": 0,
-   "note": "无新数据",
-   "ts": "2026-12-11T23:16:45"
-  },
-  {
-   "layer": "L1_scan",
-   "status": "skipped",
-   "seconds": 0.0,
-   "changed": 0,
-   "note": "面板未变化",
-   "ts": "2026-12-11T23:16:45"
-  },
-  {
-   "layer": "L5_track",
-   "status": "ok",
-   "seconds": 0.0,
-   "changed": 0,
-   "note": "事件 0",
-   "ts": "2026-12-10T23:48:18"
-  },
-  {
-   "layer": "L4_research",
-   "status": "ok",
-   "seconds": 0.0,
-   "changed": 0,
-   "note": "研究 0",
-   "ts": "2026-12-10T23:48:18"
   }
  ],
  "note": "本页数据来自本地流水线实际运行，AI 层默认关闭"
